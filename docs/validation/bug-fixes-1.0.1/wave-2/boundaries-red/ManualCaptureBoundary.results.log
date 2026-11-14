@@ -1,0 +1,10 @@
+FAIL invalid capture must not enter visible list: CMTime(value: 120000, timescale: 60000, flags: __C.CMTimeFlags(rawValue: 1), epoch: 0)
+FAIL invalid capture must not enter visible list: CMTime(value: 126000, timescale: 60000, flags: __C.CMTimeFlags(rawValue: 1), epoch: 0)
+FAIL invalid capture must not enter visible list: CMTime(value: 119994, timescale: 60000, flags: __C.CMTimeFlags(rawValue: 1), epoch: 0)
+FAIL invalid capture must not enter visible list: CMTime(value: -60000, timescale: 60000, flags: __C.CMTimeFlags(rawValue: 1), epoch: 0)
+FAIL invalid capture must not enter visible list: CMTime(value: 0, timescale: 0, flags: __C.CMTimeFlags(rawValue: 0), epoch: 0)
+FAIL invalid capture must not enter visible list: CMTime(value: 0, timescale: 0, flags: __C.CMTimeFlags(rawValue: 5), epoch: 0)
+FAIL rejection uses existing status surface
+FAIL sort and exact dedup retain original timestamps
+FAIL pre-existing exact capture dedup policy remains
+FAIL: 13 manual capture checks; 9 failures

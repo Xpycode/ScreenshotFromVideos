@@ -1,0 +1,8 @@
+FAIL 30fps ordinal 11: expected 220/600 got 219/600
+FAIL 30fps ordinal 22: expected 440/600 got 439/600
+FAIL 30fps ordinal 23: expected 460/600 got 459/600
+FAIL 30fps ordinal 31: expected 620/600 got 619/600
+FAIL 30fps ordinal 44: expected 880/600 got 879/600
+FAIL 30fps ordinal 46: expected 920/600 got 919/600
+FAIL 2s/30fps has 60 requests
+FAIL: conversion characterization; 7 failures

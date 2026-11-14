@@ -1,0 +1,5 @@
+2026-11-14T03:35:23.865355+00:00
+cwd=/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos
+command=bash scripts/tests/run-filename-containment-tests.sh
+exit=0
+PASS: filename containment; invalid expansions, PNG writes, tokens, file/symlink collisions, selected symlink folder

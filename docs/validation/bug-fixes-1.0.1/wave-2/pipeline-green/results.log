@@ -1,0 +1,5 @@
+PASS: serial recovery, same sample, request labels/names, exact tolerance, progress
+PASS: permanent decode and write failures, bounded retries, ordinal gaps
+PASS: integrated late-invalid preflight and frozen date/time names
+PASS: normal/retry cancellation, registration races, final decode/write/success boundaries
+PASS: ExtractionPipeline production loop suite

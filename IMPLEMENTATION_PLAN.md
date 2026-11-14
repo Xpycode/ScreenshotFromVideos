@@ -1,6 +1,6 @@
 # 1.0.1 bug-fix implementation plan
 
-**Status:** selected Wave 1 scope complete; later waves not started. **Progress:** 3/8 tasks complete across five waves.
+**Status:** selected Wave 2 scope complete; later waves not started. **Progress:** 5/8 tasks complete across five waves.
 **External acceptance:** E1 product/real-media acceptance, E2 clean-account release artifact, E3 About Website, E4 publication/update verification remain open.
 Unchecked tasks are pending unless explicitly marked implemented-unverified or blocked. This plan owns task status and evidence; `TASKS.md` retains the finding mapping and unrelated backlog.
 
@@ -68,14 +68,14 @@ New test commands below are deliverables to create, not commands already present
 
 ### Wave 2 — request boundaries and ordered recovery
 
-- [ ] **2.1 — Exclude the clip endpoint consistently**
+- [x] **2.1 — Exclude the clip endpoint consistently**
   - Dependencies: 1.1 (timing policy). External gates: none for deterministic tests; real-media proof in E1.
   - Owns: `Core/TimeListGenerator.swift`, `Core/VideoMetadataLoader.swift` finite-value validation only if needed, `App/ExtractionViewModel.swift` Manual insertion only, `scripts/tests/TimeListGeneratorTests.swift`, `scripts/tests/ManualCaptureBoundaryTests.swift`, `scripts/tests/run-time-list-generator-tests.sh`.
   - Apply half-open semantics before and after timescale conversion, guard nonfinite/unsafe arithmetic, retain O(1) interval-count calculation consistent with generated requests. Derive interval times from request ordinals with explicit rational/tick rounding semantics, avoiding floating-point undershoot at exactly representable frame boundaries; for 30 fps at scale 600, request i must equal i*20 ticks. Characterize the current conversion defect with a failing production test rather than assuming its precise floating-point cause. Do not scan all video samples or clamp the endpoint to an invented final-frame time. Reject Manual captures that are at the endpoint either before or after scale-600 conversion via existing status text. Keep finite positive fractional metadata FPS intact.
   - Success: 2s/1s => `[0,1]`; 2s/30fps/every-frame => 60; 12s/0.25fps => `[0,4,8]`; short/nonmultiple durations, just-below/exact/above endpoint, scale-600 rounding, invalid values and manual sorting/deduplication are covered. `count == times.count` across boundary cases. For the 2s/30fps fixture assert all 60 exact request values i*20/600, not only length; include the interior positions associated with saved failures (indices 11, 22, 31, 44 and 46). Fractional-rate cases must follow a documented ordinal/rounding rule without changing Manual request labels or sample deduplication. Capture path cannot visibly queue a known-invalid endpoint. All twelve original valid reconstructed requests survive.
   - Backpressure: `bash scripts/tests/run-time-list-generator-tests.sh`; the same runner must compile and run `ManualCaptureBoundaryTests.swift` against the production view model with no-op Preferences and controlled pipeline stubs, no AVPlayer/app startup.
 
-- [ ] **2.2 — Recover decodable frames in stable order**
+- [x] **2.2 — Recover decodable frames in stable order**
   - Dependencies: 1.1 and 1.2; consumes validated destination interface. External gates: none for injected tests; original clip proof in E1.
   - Owns: `Core/ExtractionPipeline.swift`, `Core/FrameExtractor.swift` only if a narrow decoder seam is needed, `scripts/tests/ExtractionPipelineTests.swift`, `scripts/tests/run-extraction-pipeline-tests.sh`.
   - Replace batch iteration with sequential async single-image requests and a maximum of one fresh-generator retry on a decode failure. Reuse the normal generator only within its own job; retry generator is also job-local. Copy transform/tolerance configuration. Never widen tolerance. Keep only bounded full-resolution images in memory.
@@ -138,10 +138,11 @@ Three fresh-context agents reviewed timing, export/state and schedule/release co
 
 ## Blocked work and next action
 
-No implementation task has an unresolved prerequisite outside this schedule. Wave 1 tasks 1.1–1.3 are complete. Wave 2 tasks 2.1–2.2 are dependency-ready; the current request ends at Wave 1. Original fixture/service access can block E1 evidence only; signing/user/website/publication gates cannot be waived by unit tests. Plan review checks dependencies, ownership and acceptance coverage; it is not product validation.
+No implementation task has an unresolved prerequisite outside this schedule. Wave 1 tasks 1.1–1.3 are complete. The November 14 “Please execute wave 2” request authorizes tasks 2.1–2.2; fresh agents `boundaries` and `ordered_decode` own these independent tasks in parallel. Coordinator owns integration, including removal of obsolete RequestOrdinals assertions from FilenameContainmentTests, tracking and Git. Tasks 2.1–2.2 are now validated and independently reviewed. The current request ends at Wave 2; task 3.1 is dependency-ready. Original fixture/service access can block E1 evidence only; signing/user/website/publication gates cannot be waived by unit tests. Plan review checks dependencies, ownership and acceptance coverage; it is not product validation.
 
 ## Execution log
 
 | Wave / task IDs | Assignments or serial reason | Validation / evidence | Commits or exception | Remaining gates / next action |
 |---|---|---|---|---|
 | 1 / 1.1–1.3 | Fresh `formatter`, `containment`, `release` in parallel; coordinator integration/Git; independent `wave1_review` | All three focused runners and shell/whitespace checks passed; [evidence and review](docs/validation/bug-fixes-1.0.1/wave-1/README.md) | `e108c2a` maps to 1.1, 1.2, 1.3; prior accepted overlay deliberately remains uncommitted | E1–E4 open; selected scope complete; 2.1/2.2 ready next |
+| 2 / 2.1–2.2 | Fresh `boundaries` and `ordered_decode` in parallel; coordinator adapted obsolete containment assertions and owned Git/tracking; independent `wave2_review` | 1031 generator + 13 production-VM checks; pipeline suite and integrated containment passed; [evidence/review](docs/validation/bug-fixes-1.0.1/wave-2/README.md) | `eb04c0c` maps to 2.1 and 2.2, including preserved prior accepted overlay expression in refactored loop | E1–E4 open; selected scope complete; 3.1 ready next |
