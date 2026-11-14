@@ -1,0 +1,3 @@
+Release verification failed: Version argument does not match configured marketing version
+
+EXIT=1

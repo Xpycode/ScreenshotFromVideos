@@ -1,0 +1,26 @@
+Release staging and complete logs: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/success/build/release-staging/1.0-1000-BkCU1ywk
+eH6joIk0G+i5Hur25e/9B4hF3jN8q5lBqXzMxuOfcxw=
+{"status": "Accepted"}
+sparkle:edSignature="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==" length="16"
+Prepared: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/success/releases/StillsFromVideo-1.0.dmg
+Draft only: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/success/build/release-staging/1.0-1000-BkCU1ywk/appcast-item.xml
+Upload the exact DMG, verify its public download, then publish the feed. See docs/RELEASE.md.
+Preparation exit: 0; retained staging: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/success/build/release-staging/1.0-1000-BkCU1ywk
+
+EXIT=0
+Release staging and complete logs: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/success/build/release-staging/1.0-1000-eZOcEWvx
+eH6joIk0G+i5Hur25e/9B4hF3jN8q5lBqXzMxuOfcxw=
+{"status": "Accepted"}
+sparkle:edSignature="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==" length="16"
+Release verification failed: [Errno 17] File exists: '/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/success/build/release-staging/1.0-1000-eZOcEWvx/StillsFromVideo-1.0.dmg' -> '/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/success/releases/StillsFromVideo-1.0.dmg'
+Preparation exit: 1; retained staging: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/success/build/release-staging/1.0-1000-eZOcEWvx
+
+EXIT=1
+Release staging and complete logs: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/success/build/release-staging/1.0-1000-B05m5hPp
+eH6joIk0G+i5Hur25e/9B4hF3jN8q5lBqXzMxuOfcxw=
+{"status": "Accepted"}
+sparkle:edSignature="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==" length="16"
+Release verification failed: [Errno 17] File exists: '/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/success/build/release-staging/1.0-1000-B05m5hPp/StillsFromVideo-1.0.dmg' -> '/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/success/releases/StillsFromVideo-1.0.dmg'
+Preparation exit: 1; retained staging: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/success/build/release-staging/1.0-1000-B05m5hPp
+
+EXIT=1

@@ -1,0 +1,6 @@
+Release staging and complete logs: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/archive-CFBundleShortVersionString/build/release-staging/1.0-1000-TfUJxpzn
+eH6joIk0G+i5Hur25e/9B4hF3jN8q5lBqXzMxuOfcxw=
+Release verification failed: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/archive-CFBundleShortVersionString/build/release-staging/1.0-1000-TfUJxpzn/ScreenshotFromVideos.xcarchive/Products/Applications/Stills From Video.app: mismatch for CFBundleShortVersionString
+Preparation exit: 1; retained staging: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/archive-CFBundleShortVersionString/build/release-staging/1.0-1000-TfUJxpzn
+
+EXIT=1

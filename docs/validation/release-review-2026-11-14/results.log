@@ -1,0 +1,54 @@
+METADATA VideoMetadata(duration: 8.608333333333333, width: 740, height: 2160, nominalFrameRate: 42.31884)
+TRACK CMTimeRange(start: __C.CMTime(value: 0, timescale: 1, flags: __C.CMTimeFlags(rawValue: 1), epoch: 0), duration: __C.CMTime(value: 5165, timescale: 600, flags: __C.CMTimeFlags(rawValue: 1), epoch: 0)) minFrameDuration CMTime(value: 5, timescale: 600, flags: __C.CMTimeFlags(rawValue: 1), epoch: 0)
+SAMPLES 368 status 2
+TARGET 00:00:03:04 frame 130 reconstructed 3.0719178483508105 matching ["1850/600=3.0833333333333335"]
+TARGET 00:00:03:05 frame 131 reconstructed 3.0955479856458163 matching ["1860/600=3.1"]
+TARGET 00:00:03:06 frame 132 reconstructed 3.1191781229408226 matching []
+TARGET 00:00:03:07 frame 133 reconstructed 3.142808260235829 matching []
+TARGET 00:00:04:30 frame 198 reconstructed 4.678767184411234 matching ["2805/600=4.675"]
+TARGET 00:00:04:31 frame 199 reconstructed 4.702397321706241 matching ["2815/600=4.691666666666666", "2825/600=4.708333333333333"]
+TARGET 00:00:04:32 frame 200 reconstructed 4.726027459001247 matching ["2830/600=4.716666666666667"]
+TARGET 00:00:04:33 frame 201 reconstructed 4.749657596296253 matching []
+TARGET 00:00:05:31 frame 241 reconstructed 5.694863088096502 matching ["3410/600=5.683333333333334"]
+TARGET 00:00:05:32 frame 242 reconstructed 5.718493225391509 matching ["3425/600=5.708333333333333", "3435/600=5.725"]
+TARGET 00:00:05:33 frame 243 reconstructed 5.742123362686515 matching ["3440/600=5.733333333333333"]
+TARGET 00:00:05:34 frame 244 reconstructed 5.765753499981521 matching []
+BEGIN direct
+OK direct 1850 600 3.0833333333333335 actual 1850 600 3.0833333333333335
+OK direct 1860 600 3.1 actual 1860 600 3.1
+OK direct 1860 600 3.1 actual 1860 600 3.1
+OK direct 1895 600 3.158333333333333 actual 1895 600 3.158333333333333
+OK direct 2805 600 4.675 actual 2805 600 4.675
+OK direct 2825 600 4.708333333333333 actual 2825 600 4.708333333333333
+OK direct 2830 600 4.716666666666667 actual 2830 600 4.716666666666667
+OK direct 2830 600 4.716666666666667 actual 2830 600 4.716666666666667
+OK direct 3410 600 5.683333333333334 actual 3410 600 5.683333333333334
+OK direct 3435 600 5.725 actual 3435 600 5.725
+OK direct 3440 600 5.733333333333333 actual 3440 600 5.733333333333333
+OK direct 3440 600 5.733333333333333 actual 3440 600 5.733333333333333
+BEGIN resampled600
+OK resampled600 1850 600 3.0833333333333335 actual 1850 600 3.0833333333333335
+OK resampled600 1860 600 3.1 actual 1860 600 3.1
+OK resampled600 1895 600 3.158333333333333 actual 1895 600 3.158333333333333
+OK resampled600 2805 600 4.675 actual 2805 600 4.675
+OK resampled600 2825 600 4.708333333333333 actual 2825 600 4.708333333333333
+OK resampled600 2830 600 4.716666666666667 actual 2830 600 4.716666666666667
+OK resampled600 3410 600 5.683333333333334 actual 3410 600 5.683333333333334
+OK resampled600 3435 600 5.725 actual 3435 600 5.725
+OK resampled600 3440 600 5.733333333333333 actual 3440 600 5.733333333333333
+BEGIN reconstructed600
+OK reconstructed600 1843 600 3.0716666666666668 actual 1835 600 3.058333333333333
+OK reconstructed600 1857 600 3.095 actual 1850 600 3.0833333333333335
+OK reconstructed600 1871 600 3.118333333333333 actual 1860 600 3.1
+FAIL reconstructed600 1885 600 3.1416666666666666 Error Domain=AVFoundationErrorDomain Code=-11821 "Cannot Decode" UserInfo={NSLocalizedFailureReason=The media data could not be decoded. It may be damaged., NSLocalizedDescription=Cannot Decode, NSUnderlyingError=0x7acc8077b0 {Error Domain=NSOSStatusErrorDomain Code=-12911 "(null)"}}
+OK reconstructed600 2807 600 4.678333333333334 actual 2805 600 4.675
+OK reconstructed600 2821 600 4.701666666666667 actual 2815 600 4.691666666666666
+OK reconstructed600 2835 600 4.725 actual 2830 600 4.716666666666667
+FAIL reconstructed600 2849 600 4.748333333333333 Error Domain=AVFoundationErrorDomain Code=-11821 "Cannot Decode" UserInfo={NSLocalizedFailureReason=The media data could not be decoded. It may be damaged., NSLocalizedDescription=Cannot Decode, NSUnderlyingError=0x7acc9d6940 {Error Domain=NSOSStatusErrorDomain Code=-12911 "(null)"}}
+OK reconstructed600 3416 600 5.693333333333333 actual 3410 600 5.683333333333334
+OK reconstructed600 3431 600 5.718333333333334 actual 3425 600 5.708333333333333
+OK reconstructed600 3445 600 5.741666666666666 actual 3440 600 5.733333333333333
+FAIL reconstructed600 3459 600 5.765 Error Domain=AVFoundationErrorDomain Code=-11821 "Cannot Decode" UserInfo={NSLocalizedFailureReason=The media data could not be decoded. It may be damaged., NSLocalizedDescription=Cannot Decode, NSUnderlyingError=0x7acc9d42d0 {Error Domain=NSOSStatusErrorDomain Code=-12911 "(null)"}}
+RETRY OK reconstructed600 3.1416666666666666 actual 3.1
+RETRY OK reconstructed600 4.748333333333333 actual 4.716666666666667
+RETRY OK reconstructed600 5.765 actual 5.733333333333333

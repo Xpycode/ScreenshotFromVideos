@@ -1,0 +1,8 @@
+Release staging and complete logs: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/sign-malformed/build/release-staging/1.0-1000-ARcKsfVW
+eH6joIk0G+i5Hur25e/9B4hF3jN8q5lBqXzMxuOfcxw=
+{"status": "Accepted"}
+bad
+Release verification failed: Malformed Sparkle signature output
+Preparation exit: 1; retained staging: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-we00e7qz/sign-malformed/build/release-staging/1.0-1000-ARcKsfVW
+
+EXIT=1

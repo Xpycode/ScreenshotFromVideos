@@ -1,0 +1,19 @@
+/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/scripts/tests/FilenameContainmentTests.swift:39:27: warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
+37 |             var rejected = false
+38 |             do {
+39 |                 let url = try ImageExportService.nextAvailableURL(folder: folder, basename: basename, ext: "png")
+   |                           `- warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
+40 |                 try ImageExportService.writeImage(image, to: url, format: .png, quality: 1, lossless: true)
+41 |             } catch { rejected = true }
+
+[#UnnecessaryEffectMarker]: <https://docs.swift.org/compiler/documentation/diagnostics/unnecessary-effect-marker>
+FAIL: unsafe expansion accepted: "../{counter}"
+FAIL: unsafe expansion accepted: ""
+FAIL: unsafe expansion accepted: "."
+FAIL: unsafe expansion accepted: ".."
+FAIL: unsafe expansion accepted: "bad:name"
+FAIL: unsafe expansion accepted: "bad\nname"
+FAIL: unsafe expansion accepted: "bad\tname"
+FAIL: unsafe expansion accepted: "bad\u{7F}name"
+FAIL: invalid names wrote images
+FAIL: traversal wrote outside selected folder

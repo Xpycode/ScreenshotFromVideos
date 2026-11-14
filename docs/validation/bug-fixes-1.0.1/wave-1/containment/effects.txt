@@ -1,0 +1,7 @@
+Command: bash scripts/tests/run-filename-containment-tests.sh
+CWD: /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos
+Headless executable, Swift 6 complete strict concurrency; GREEN warnings-as-errors.
+No app host/startup, preferences, network, signing, desktop control.
+Unique disposable fixture and compiler-cache roots, cleaned on exit.
+Production destination validation and PNG encoder execute; production pipeline and collaborators compile but decoder/pipeline run is not exercised (integrated preflight coverage belongs to task 2.2). WebP encoder is a fail-if-called stub.
+RED exit 1: 10 assertions fail, including actual traversal PNG write. GREEN exit 0.

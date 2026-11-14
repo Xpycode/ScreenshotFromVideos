@@ -1,0 +1,47 @@
+=== Releasing Stills From Video 1.0 ===
+
+🛠  Step 0: xcodegen generate...
+✅ Project regenerated
+✅ Signing key verified (eH6joIk0G+i5Hur25e/9B4hF3jN8q5lBqXzMxuOfcxw=)
+
+📦 Step 1: Archiving...
+✅ Archive created
+
+📤 Step 2: Exporting (developer-id)...
+✅ App exported
+
+💿 Step 3: Building DMG...
+✅ DMG created: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-iuyjqctc/archive-fail/build/StillsFromVideo-1.0.dmg
+
+🔏 Step 4: Notarizing (a few minutes)...
+{"status": "Accepted"}
+✅ Notarized + stapled
+
+🔑 Step 5: Signing for Sparkle...
+   sparkle:edSignature="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==" length="16"
+
+=== Add this to appcast.xml (newest first) ===
+
+        <item>
+            <title>Version 1.0</title>
+            <pubDate>Sat, 14 Nov 2026 04:23:23 +0100</pubDate>
+            <sparkle:version>1000</sparkle:version>
+            <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/Xpycode/ScreenshotFromVideos/releases/download/v1.0/StillsFromVideo-1.0.dmg"
+                sparkle:edSignature="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==" length="16"
+                type="application/octet-stream"
+            />
+        </item>
+
+=== Next steps ===
+1. Paste the <item> above into appcast.xml (newest first), commit + push to main.
+2. Create GitHub Release v1.0 on Xpycode/ScreenshotFromVideos.
+3. Upload releases/StillsFromVideo-1.0.dmg to that release.
+4. Done — installed apps will see the next release via the feed.
+
+✅ Release build complete!
+unfiltered archive stderr
+
+EXIT=0

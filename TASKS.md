@@ -1,6 +1,9 @@
 # Tasks
 
 ## Active plan
+**1.0.1 bug fixes and release preparation** — [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), 3/8 tasks complete. Wave 1 tasks 1.1–1.3 validated; Wave 2 tasks 2.1–2.2 are ready for a later execution request. The plan owns task status and evidence. E1–E4 remain open; no release authorized.
+
+## Prior v1.0 release closeout (preserved)
 **v1.0 release** (from `/check ship`, 2026-11-09). Done-for-v1.0 criteria live in `docs/PROJECT_STATE.md`.
 - [x] **Report export failures (#4)** — implemented 2026-11-09 (`ExtractionPipeline.Outcome` + output-folder pre-check); **user-passed 2026-11-12**: normal export, deleted folder, read-only folder (Manual mode). Partial-failure wording verified by code reading only.
 - [ ] **About Website link (#6).** `apps.lucesumbrarum.com/stillsfromvideo` 404s (`apps.json` row `portalPage: false`). Publish the portal page, or drop `websiteURL` for v1.0. Feedback, tips and `/privacy` already work.
@@ -9,7 +12,21 @@
 - [ ] **Artifact smoke test (gate 3).** Install the signed DMG on a clean account/fresh prefs; run Interval and Manual exports and check frame counts.
 
 ## Standalone follow-up
-None. Compact footer and native hover tooltips accepted November 6; strict build and all finite user checks passed. See [evidence](docs/validation/window-width-2026-10-29/README.md).
+- [x] **Timestamp preview/export format mismatch (2026-11-14) — user-accepted.** User screenshot shows frame timecode in the preview and manual list (`HH:MM:SS:FF`). Inspected `/Users/sim/ProgrammingProjects/1-macOS/LLM-UsageStatus/03_Screenshots/Screen Recording 2026-11-14 at 01.07.17_00-00-05-33.png`: filename uses frame timecode, but burned-in text is `00:05.740` (milliseconds). Before the fix, `LeftPaneView.currentTimeString` used `TimestampFormatter.timecode`, whereas `ExtractionPipeline` burned in `TimestampFormatter.string`.
+  - Implemented change: use the existing frame-timecode formatter and source nominal frame rate for the exported overlay, matching preview/manual list and `{timecode}` filenames. Preserve the explicit `{seconds}` filename token's millisecond semantics. User authorized this direction on November 14.
+  - Validation: Debug build and strict signature verification passed; four headless formatter/filename cases passed (including fractional FPS and hour rollover), plus unchanged millisecond formatting. User confirmed “works” on November 14; accepted timestamp fix. Specific mode/fractional-rate coverage was not enumerated. See [session and artifact](docs/sessions/2026-11-14.md#resume).
+
+Compact footer and native hover tooltips accepted November 6; strict build and all finite user checks passed. See [evidence](docs/validation/window-width-2026-10-29/README.md).
+
+## 1.0.1 findings — plan mapping
+Planning requested and completed November 14 using three agents, repository evidence and official web documentation. The linked plan now owns status; these entries preserve the finding-to-task mapping. Wave 1 foundations are implemented and validated; remaining implementation and external gates stay open. Release remains on hold. Evidence: [independent review and probes](docs/validation/release-review-2026-11-14/README.md).
+
+- **Recover batch decode failures.** → plan 2.2. Original video reproduces exactly 9/12; fresh single-image retries recover all three. Plan bounded retry preserving requested labels/order/count and cancellation; keep failure reporting for unrecoverable frames.
+- **Prevent low-FPS timecode crash.** → plan 1.1. Valid 0.25 fps clip rounds the formatter denominator to zero; reproduced trap. Define safe formatting semantics and regression coverage.
+- **Exclude invalid clip endpoint.** → plan 2.1. 60-frame clip generates 61 requests; final request fails or duplicates last frame. Align generation, count preview, and manual endpoint handling.
+- **Isolate export-job state.** → plan 3.1. Controlled production-view-model harness proves cancelled A can clear B's busy state and cancellation handle. Plan job identity/lifetime protection.
+- **Constrain generated filenames to output folder.** → plan 1.2. Editable `../{counter}` resolves outside the selected folder. Define filename-component validation and user-visible error behavior.
+- **Harden release preparation.** → plan 1.3 / 4.1; E2–E4. Preserve accepted builds in dedicated staging; propagate archive/export failure; validate version 1.0.1/build 1010; publish/verify release asset before live appcast. Do not run current script's whole-build-directory deletion.
 
 ## Backlog
 - Thumbnail drag scrubbing (2026-10-29): holding the mouse button and dragging across thumbnails leaves the original selected frame active. User clarification confirms the symptom; source currently supports click-to-seek only (`ThumbnailCellView.onTapGesture`), with no drag-selection handler. Add continuous selection/seek while dragging as a future interaction improvement; preserve plain-click and Command-click capture. Not implemented or runtime-reproduced by agent.

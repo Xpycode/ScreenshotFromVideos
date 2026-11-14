@@ -1,0 +1,9 @@
+Sat Nov 14 03:23:28 UTC 2026
+cwd=/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos
+command=bash scripts/tests/run-timestamp-formatter-tests.sh
+3ea8eacdf0d9a0e2dc5184ad6ec70d0f475c6fb6cb7d7eac98519a6381c6c4a0  /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T//timestamp-formatter-tests.tkzNf1/TimestampFormatter.swift
+f688752854f1daf1d52ea144501b38edfa6196f108135d5b8e1ac7141f775942  /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T//timestamp-formatter-tests.tkzNf1/TimestampFormatterTests.swift
+Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Target: arm64-apple-macosx27.2.0
+compiler_exit=0
+test_exit=0

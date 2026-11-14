@@ -1,0 +1,18 @@
+Evidence recorded 2026-11-14T02:03:12.126500+01:00
+Headless scratch executable; no app entry point. Preferences no-op; pipeline continuation-controlled double. Real unchanged ExtractionViewModel and value/helper sources. No source load, AVPlayer creation, Finder, clipboard, defaults access, image writes or desktop control executed.
+Swift 6 compile succeeded (macro compiler required escalation after sandbox-exec operation-not-permitted). Harness execution exit=0.
+Observed output:
+B suspended, before A exits: isRunning=true
+B still suspended, after A exits: isRunning=false, status=Cancelled — partial frames remain on disk
+B cancellation observed after vm.cancel(): false
+Filename URL: /tmp/sfv-export-review-20261114/output/../0001.png
+Resolved filename URL: /tmp/sfv-export-review-20261114/0001.png
+PASS: reproduced stale busy state, lost cancellation handle, and folder escape; no export files written
+Source SHA256:
+8fad806f37453497bf37a2ca864f00a30f4a5e6b3b5b0124f5f454f6be1faa75  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/01_Project/ScreenshotFromVideos/App/ExtractionViewModel.swift
+a910ba7f667d677368cabb8b57030a92e5c8b07e588b922fbe037dc0c4541a56  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/01_Project/ScreenshotFromVideos/Models/ExtractionRequest.swift
+c6f04e0bee7366f36c5a6af9585464fff6ae47125bd71e512c262593715f1191  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/01_Project/ScreenshotFromVideos/Models/ExportFormat.swift
+2d097e649b51656b10432cd6e4f05c75d8377364469e8827a615e0320ff5ed6a  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/01_Project/ScreenshotFromVideos/Services/FilenameTemplater.swift
+445d6c4a513728eb305ea73216129a6beba5c323217715917f1513ac6a45717f  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/01_Project/ScreenshotFromVideos/Core/TimestampFormatter.swift
+967942bbfbb21f21437fe6188baf5d4714530c678aca1287a52557a12524c30e  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/01_Project/ScreenshotFromVideos/Core/TimeListGenerator.swift
+f1bce4ebbc67f75166aaa35b49e93e1dbb503c454cd341e7c37117738476121c  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/01_Project/ScreenshotFromVideos/Core/VideoMetadataLoader.swift
