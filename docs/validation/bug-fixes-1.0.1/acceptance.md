@@ -1,6 +1,6 @@
 # 1.0.1 finite acceptance batch — E1 remains open
 
-Prepared for Wave 4, November 14, 2026. Every case below is **not run** for this candidate. Wave 5 independent integration review remains prerequisite to closing E1. Headless regression passes do not establish product, codec, performance or UI acceptance.
+Prepared for Wave 4, November 14, 2026. Every case below is **not run** for this candidate. [Wave 5 independent integration review](review.md) is complete with no unresolved in-scope correctness findings. Headless regression passes do not establish product, codec, performance or UI acceptance.
 
 ## Candidate and setup
 

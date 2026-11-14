@@ -1,6 +1,6 @@
 # 1.0.1 bug-fix implementation plan
 
-**Status:** selected Wave 4 scope complete; Wave 5 ready. **Progress:** 7/8 tasks complete across five waves.
+**Status:** selected Wave 5 scope complete; awaiting external acceptance. **Progress:** 8/8 tasks complete across five waves.
 **External acceptance:** E1 product/real-media acceptance, E2 clean-account release artifact, E3 About Website, E4 publication/update verification remain open.
 Unchecked tasks are pending unless explicitly marked implemented-unverified or blocked. This plan owns task status and evidence; `TASKS.md` retains the finding mapping and unrelated backlog.
 
@@ -103,7 +103,7 @@ New test commands below are deliverables to create, not commands already present
 
 ### Wave 5 — independent review
 
-- [ ] **5.1 — Review integrated correctness and release safeguards**
+- [x] **5.1 — Review integrated correctness and release safeguards**
   - Dependencies: 4.1. External gates: none for code review; no substitute for E1–E4.
   - Owns: `docs/validation/bug-fixes-1.0.1/review.md`; source corrections return to original owner, coordinated serially.
   - Independent fresh-context reviewer checks final diff/evidence for timing conversion boundaries, ordering/counts, cancellation registration, stale state writes, filename path escape, destructive staging, swallowed producer status and publication order. Review preservation of the original dirty timestamp change.
@@ -138,7 +138,7 @@ Three fresh-context agents reviewed timing, export/state and schedule/release co
 
 ## Blocked work and next action
 
-Waves 1–4 (tasks 1.1–4.1) are complete. The November 14 “Please execute wave 4” request selected task 4.1 only: combined regression validation, 1.0.1/1010 candidate build and acceptance harness/checklist. Fresh `media_harness` implemented the harness; fresh `harness_review` reviewed it, with coordinator integration/tracking/Git. Wave 5 task 5.1 is dependency-ready and remains unperformed. E1–E4 remain open; real-media execution, user acceptance and release are not established by build/compile-only evidence. Fresh app launch is pending after automatic approval review blocked inspection of the running older app; no app was controlled.
+Waves 1–5 (tasks 1.1–5.1) are complete. The November 14 “Please execute wave 5” request selected task 5.1 only. Fresh `integrated_review` found no unresolved in-scope correctness defects; no source corrections or regression/build reruns were needed. [Independent review](docs/validation/bug-fixes-1.0.1/review.md) and [current source/artifact identity checks](docs/validation/bug-fixes-1.0.1/wave-5-evidence.json) support review closure. E1–E4 remain open, so this plan stays active. Next is the finite E1 real-media/user acceptance batch under its own scope. Candidate launch remains pending from Wave 4; no app control or publication occurred.
 
 ## Execution log
 
@@ -148,3 +148,4 @@ Waves 1–4 (tasks 1.1–4.1) are complete. The November 14 “Please execute wa
 | 2 / 2.1–2.2 | Fresh `boundaries` and `ordered_decode` in parallel; coordinator adapted obsolete containment assertions and owned Git/tracking; independent `wave2_review` | 1031 generator + 13 production-VM checks; pipeline suite and integrated containment passed; [evidence/review](docs/validation/bug-fixes-1.0.1/wave-2/README.md) | `eb04c0c` maps to 2.1 and 2.2, including preserved prior accepted overlay expression in refactored loop | E1–E4 open; selected scope complete; 3.1 ready next |
 | 3 / 3.1 | Fresh `job_state` implementation, independent `wave3_review`; coordinator integration/Git | 53 lifecycle checks, 1031 generator + 13 Manual checks; review finding corrected; [evidence/review](docs/validation/bug-fixes-1.0.1/wave-3/README.md) | `1b78cec` maps to 3.1 | E1–E4 open; selected scope complete; 4.1 ready next |
 | 4 / 4.1 | Fresh `media_harness`, narrow independent `harness_review`; coordinator project/version/build/checklist/Git | Nine regression runners pass; build/signature/version pass; media harness compile and failure-status control pass; [evidence](docs/validation/bug-fixes-1.0.1/wave-4/README.md), [acceptance](docs/validation/bug-fixes-1.0.1/acceptance.md) | `dc9bc23` maps to 4.1; local only | E1–E4 open; 5.1 ready; candidate launch pending blocked older-app inspection |
+| 5 / 5.1 | Fresh `integrated_review`; coordinator evidence identity/tracking/Git | [Independent integrated review](docs/validation/bug-fixes-1.0.1/review.md): no unresolved in-scope findings; 39 source hashes and candidate executable match Wave 4; prior validation reused | Wave 5 review/records commit (task mapping by commit subject: `Complete Wave 5 integrated review and acceptance handoff`) | E1–E4 open; next E1 finite acceptance; no source change, build, app launch or publication |

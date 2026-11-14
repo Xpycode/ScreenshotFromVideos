@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-11-14T14:57:26.027143+00:00",
+  "sourceCommit": "4292f9ae26794e4c0ef8e9150d3d576da74c1ceb",
+  "sourceManifest": "wave-4/source-sha256.json",
+  "entries": 39,
+  "mismatches": [],
+  "artifact": "/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/bug-fixes-1.0.1/DerivedData/Build/Products/Debug/Stills From Video.app",
+  "version": "1.0.1",
+  "build": "1010",
+  "bundleID": "com.lucesumbrarum.ScreenshotFromVideos",
+  "executableSHA256": "c568384f06a5377e85bd366242ffe9f96320b003b2a216d4fe61ce28b12959f2",
+  "matchesWave4Executable": true,
+  "effects": "Read-only hash/plist checks; no app launch, test, build, media export or release operation."
+}

@@ -1,7 +1,7 @@
 # Tasks
 
 ## Active plan
-**1.0.1 bug fixes and release preparation** — [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), 7/8 tasks complete. Wave 4 candidate integration validated; Wave 5 task 5.1 is ready for a later execution request. The plan owns task status and evidence. E1–E4 remain open; no release authorized.
+**1.0.1 bug fixes and release preparation** — [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), 8/8 tasks complete. Wave 5 independent integrated review found no unresolved in-scope correctness defects; external acceptance is next. The plan owns task status and evidence. E1–E4 remain open; no release authorized.
 
 ## Prior v1.0 release closeout (preserved)
 **v1.0 release** (from `/check ship`, 2026-11-09). Done-for-v1.0 criteria live in `docs/PROJECT_STATE.md`.
@@ -19,7 +19,7 @@
 Compact footer and native hover tooltips accepted November 6; strict build and all finite user checks passed. See [evidence](docs/validation/window-width-2026-10-29/README.md).
 
 ## 1.0.1 findings — plan mapping
-Planning requested and completed November 14 using three agents, repository evidence and official web documentation. The linked plan now owns status; these entries preserve the finding-to-task mapping. Wave 1 foundations, Wave 2 boundaries/recovery and Wave 3 job isolation are implemented and validated; remaining implementation and external gates stay open. Release remains on hold. Evidence: [independent review and probes](docs/validation/release-review-2026-11-14/README.md).
+Planning requested and completed November 14 using three agents, repository evidence and official web documentation. The linked plan now owns status; these entries preserve the finding-to-task mapping. Wave 1 foundations, Wave 2 boundaries/recovery and Wave 3 job isolation are implemented and validated; all implementation/review tasks are now complete; external gates stay open. Release remains on hold. Evidence: [independent review and probes](docs/validation/release-review-2026-11-14/README.md).
 
 - **Recover batch decode failures.** → plan 2.2. Original video reproduces exactly 9/12; fresh single-image retries recover all three. Plan bounded retry preserving requested labels/order/count and cancellation; keep failure reporting for unrecoverable frames.
 - **Prevent low-FPS timecode crash.** → plan 1.1. Valid 0.25 fps clip rounds the formatter denominator to zero; reproduced trap. Define safe formatting semantics and regression coverage.
