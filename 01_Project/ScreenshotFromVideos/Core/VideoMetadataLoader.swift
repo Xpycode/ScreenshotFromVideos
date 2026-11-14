@@ -43,10 +43,10 @@ enum VideoMetadataLoader {
         let transformed = naturalSize.applying(transform)
 
         let rawFPS = try await videoTrack.load(.nominalFrameRate)
-        let fps: Float = rawFPS > 0 ? rawFPS : 30
+        let fps: Float = rawFPS.isFinite && rawFPS > 0 ? rawFPS : 30
 
         return VideoMetadata(
-            duration: durationSeconds.isNaN ? 0 : durationSeconds,
+            duration: durationSeconds.isFinite && durationSeconds > 0 ? durationSeconds : 0,
             width: Int(abs(transformed.width)),
             height: Int(abs(transformed.height)),
             nominalFrameRate: fps

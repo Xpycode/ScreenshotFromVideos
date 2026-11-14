@@ -44,14 +44,7 @@ struct FilenameContainmentTests {
         }
         check(try fm.contentsOfDirectory(atPath: folder.path).isEmpty, "invalid names wrote images")
         check(!fm.fileExists(atPath: root.appendingPathComponent("0001.png").path), "traversal wrote outside selected folder")
-        // Quantization can produce repeated requested times. Both failures and
-        // successes consume an ordinal; out-of-order callbacks retain identity.
-        let one = CMTime(value: 1, timescale: 600)
-        var ordinals = ExtractionPipeline.RequestOrdinals(times: [.zero, .zero, one])
-        check(ordinals.take(for: one) == 2, "out-of-order request ordinal")
-        check(ordinals.take(for: .zero) == 0, "first equal request ordinal (failed decode)")
-        check(ordinals.take(for: .zero) == 1, "second equal request ordinal (successful decode)")
-        check(ordinals.take(for: .zero) == nil, "extra callback consumed an ordinal")
+        // Ordered request identity is covered by ExtractionPipelineTests.
         // Normal tokens, Unicode and spaces remain exact; all writes are in root.
         var templater = FilenameTemplater()
         templater.pattern = "{name}_{counter}_{index}_{timecode}_{frame}_{seconds}"

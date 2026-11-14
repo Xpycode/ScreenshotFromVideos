@@ -215,9 +215,13 @@ final class ExtractionViewModel {
 
     // Sorted insert: the right-pane list is a destination preview, so its
     // row order must match what export writes to disk (which sorts ascending
-    // in TimeListGenerator before feeding images(for:)).
+    // in TimeListGenerator before ordered decoding).
     private func insertManualTime(_ time: CMTime) {
-        guard time.isValid, time.isNumeric else { return }
+        guard let metadata,
+              TimeListGenerator.convertedManualTime(time, duration: metadata.duration) != nil else {
+            statusMessage = "Cannot capture here — choose a time before the end of the video"
+            return
+        }
         if manualTimes.contains(time) { return }
         let i = manualTimes.firstIndex {
             CMTimeGetSeconds($0) > CMTimeGetSeconds(time)

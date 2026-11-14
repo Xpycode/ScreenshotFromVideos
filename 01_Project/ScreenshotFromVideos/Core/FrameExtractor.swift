@@ -31,9 +31,8 @@ enum FrameExtractor {
         return cgImage
     }
 
-    /// Factory used by the batch pipeline. The actual `for await` over
-    /// `images(for:)` lives in `ExtractionPipeline` so cancellation handling
-    /// stays in one place.
+    /// Factory used by the serial pipeline and its one fresh-generator retry.
+    /// Single-image requests and cancellation handling live in ExtractionPipeline.
     static func makeGenerator(
         for asset: AVURLAsset,
         tolerance: CMTime = .zero

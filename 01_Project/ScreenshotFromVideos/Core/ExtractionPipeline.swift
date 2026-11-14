@@ -3,13 +3,13 @@
 //  ScreenshotFromVideos
 //
 //  Glue: one cancellable Task<[URL], Error> that pulls N frames via
-//  AVAssetImageGenerator.images(for:), optionally overlays a timestamp,
+//  AVAssetImageGenerator.image(at:), optionally overlays a timestamp,
 //  optionally numbers the filename, and writes each as PNG.
 //
 //  The output folder is checked up front (missing / not a folder / not
 //  writable → `ExtractionError.outputFolderUnavailable`, before any decode).
-//  Per-frame failures inside the AsyncSequence are counted and skipped — they
-//  don't abort the batch — and reported back in `Outcome` so the UI never
+//  Per-request decode/write failures are counted and skipped — they
+//  don't abort the job — and reported back in `Outcome` so the UI never
 //  claims a clean run that wasn't. Task cancellation triggers
 //  cancelAllCGImageGeneration and leaves already-written files on disk.
 //
@@ -37,12 +37,9 @@ enum ExtractionPipeline {
 
     enum ExtractionError: LocalizedError {
         case outputFolderUnavailable(name: String)
-        case unrecognizedFrameRequest
 
         var errorDescription: String? {
             switch self {
-            case .unrecognizedFrameRequest:
-                return "Decoder returned a frame that was not requested."
             case .outputFolderUnavailable(let name):
                 return "Output folder \u{201C}\(name)\u{201D} is missing or not writable — choose another folder."
             }
@@ -61,26 +58,54 @@ enum ExtractionPipeline {
         }
     }
 
-    /// AVAssetImageGenerator is non-Sendable, but cancelAllCGImageGeneration()
-    /// is thread-safe per Apple DTS — wrap only for the @Sendable onCancel hop.
-    private struct CancellableGenerator: @unchecked Sendable {
-        let raw: AVAssetImageGenerator
+    /// Only the cancellation call crosses executors; decoding is serial within
+    /// this job. Tests substitute a controlled decoder, never the request loop.
+    protocol Decoder: Sendable {
+        func image(at time: CMTime) async throws -> CGImage
+        func cancel()
     }
 
-    /// Batch callbacks carry times rather than ordinals. Equal quantized times
-    /// still represent separate requests; consume each matching ordinal once.
-    struct RequestOrdinals {
-        let times: [CMTime]
-        private var consumed: Set<Int> = []
+    private final class AssetDecoder: Decoder, @unchecked Sendable {
+        let generator: AVAssetImageGenerator
+        init(request: ExtractionRequest) {
+            generator = FrameExtractor.makeGenerator(
+                for: AVURLAsset(url: request.sourceURL), tolerance: request.tolerance
+            )
+        }
+        func image(at time: CMTime) async throws -> CGImage {
+            let (image, _) = try await generator.image(at: time)
+            return image
+        }
+        func cancel() { generator.cancelAllCGImageGeneration() }
+    }
 
-        init(times: [CMTime]) { self.times = times }
-
-        mutating func take(for time: CMTime) -> Int? {
-            guard let ordinal = times.indices.first(where: {
-                !consumed.contains($0) && CMTimeCompare(times[$0], time) == 0
-            }) else { return nil }
-            consumed.insert(ordinal)
-            return ordinal
+    /// Narrow I/O seams. The production preflight, destination validation,
+    /// ordering, retry, cancellation and accounting run unchanged in tests.
+    struct Dependencies {
+        var loadMetadata: (URL) async throws -> VideoMetadata = VideoMetadataLoader.load
+        var makeDecoder: (ExtractionRequest) -> any Decoder = { AssetDecoder(request: $0) }
+        var expandName: (ExtractionRequest, Int, CMTime, Float) -> String = { request, ordinal, time, fps in
+            if request.numbering.enabled {
+                return request.numbering.templater.filename(
+                    originalName: request.sourceURL.deletingPathExtension().lastPathComponent,
+                    index: ordinal, time: time, fps: fps
+                )
+            }
+            return TimestampFormatter.string(from: time).replacingOccurrences(of: ":", with: "-")
+        }
+        var overlay: (CGImage, String, OverlaySettings) -> CGImage = { image, text, settings in
+            ImageExportService.applyTextOverlay(
+                image, text: text, position: settings.position,
+                fontSize: CGFloat(image.height) * CGFloat(settings.fontPercent)
+            )
+        }
+        var write: (CGImage, URL, ExtractionRequest) throws -> Void = { image, url, request in
+            try autoreleasepool {
+                try ImageExportService.writeImage(
+                    image, to: url, format: request.format,
+                    quality: request.quality, lossless: request.lossless
+                )
+            }
         }
     }
 
@@ -88,131 +113,98 @@ enum ExtractionPipeline {
         _ request: ExtractionRequest,
         onProgress: @escaping @MainActor (Progress) -> Void
     ) async throws -> Outcome {
-        // 0. Output folder — before spending any time decoding.
+        try await run(request, dependencies: Dependencies(), onProgress: onProgress)
+    }
+
+    private static func checkCancellation(_ error: Error) throws {
+        if Task.isCancelled || error is CancellationError ||
+            (error as NSError).domain == AVFoundationErrorDomain &&
+            (error as NSError).code == AVError.operationCancelled.rawValue {
+            throw CancellationError()
+        }
+    }
+
+    private static func decode(_ decoder: any Decoder, at time: CMTime) async throws -> CGImage {
+        try await withTaskCancellationHandler {
+            // The handler runs immediately for an already-cancelled task. This
+            // check covers cancellation between factory creation and registration.
+            try Task.checkCancellation()
+            let image = try await decoder.image(at: time)
+            try Task.checkCancellation()
+            return image
+        } onCancel: {
+            decoder.cancel()
+        }
+    }
+
+    static func run(
+        _ request: ExtractionRequest,
+        dependencies: Dependencies,
+        onProgress: @escaping @MainActor (Progress) -> Void
+    ) async throws -> Outcome {
+        try Task.checkCancellation()
         try validateOutputFolder(request.outputFolder)
-
-        // 1. Metadata — also surfaces "no video track" as a typed error early.
-        let metadata = try await VideoMetadataLoader.load(request.sourceURL)
-
-        // 2. Resolve the requested mode to a sorted [CMTime].
+        let metadata = try await dependencies.loadMetadata(request.sourceURL)
+        try Task.checkCancellation()
         let times = TimeListGenerator.times(
-            for: request.mode,
-            duration: metadata.duration,
-            fps: metadata.nominalFrameRate
+            for: request.mode, duration: metadata.duration, fps: metadata.nominalFrameRate
         )
+        // Expand once, before even creating a decoder. Date/time names are kept
+        // by request ordinal and are never reevaluated after a decode or retry.
+        let basenames = try times.enumerated().map { ordinal, time in
+            try Task.checkCancellation()
+            let name = dependencies.expandName(request, ordinal, time, metadata.nominalFrameRate)
+            _ = try ImageExportService.validatedURL(
+                folder: request.outputFolder, basename: name, ext: request.format.fileExtension
+            )
+            return name
+        }
+        var written: [URL] = []
+        var failedCount = 0
+        var firstFailure: String?
+        func recordFailure(_ error: Error) {
+            failedCount += 1
+            if firstFailure == nil { firstFailure = error.localizedDescription }
+        }
+        try Task.checkCancellation()
         guard !times.isEmpty else {
             return Outcome(written: [], total: 0, failedCount: 0, firstFailure: nil)
         }
-
-        // Expand every request exactly once before decoding or writing. Keep
-        // ordinal-based names even if an earlier decode fails or callbacks reorder.
-        let originalName = request.sourceURL.deletingPathExtension().lastPathComponent
-        let basenames = try times.enumerated().map { ordinal, time in
-            let basename: String
-            if request.numbering.enabled {
-                basename = request.numbering.templater.filename(
-                    originalName: originalName, index: ordinal,
-                    time: time, fps: metadata.nominalFrameRate
-                )
-            } else {
-                basename = TimestampFormatter.string(from: time)
-                    .replacingOccurrences(of: ":", with: "-")
-            }
-            _ = try ImageExportService.validatedURL(
-                folder: request.outputFolder, basename: basename, ext: request.format.fileExtension
-            )
-            return basename
-        }
-
-        // 3. Build the generator.
-        let asset = AVURLAsset(url: request.sourceURL)
-        let generator = FrameExtractor.makeGenerator(for: asset, tolerance: request.tolerance)
-        let cancelBox = CancellableGenerator(raw: generator)
-
-        let total = times.count
-
-        // 4. Consume images(for:) with cooperative cancellation.
-        return try await withTaskCancellationHandler {
-            var written: [URL] = []
-            var failedCount = 0
-            var firstFailure: String?
-            var ordinals = RequestOrdinals(times: times)
-
-            func recordFailure(_ error: Error) {
-                failedCount += 1
-                if firstFailure == nil { firstFailure = error.localizedDescription }
-            }
-
-            for try await result in generator.images(for: times) {
-                try Task.checkCancellation()
-
-                switch result {
-                case .success(requestedTime: let requested, image: let image, actualTime: _):
-                    guard let ordinal = ordinals.take(for: requested) else {
-                        throw ExtractionError.unrecognizedFrameRequest
-                    }
-                    let final: CGImage
-                    if request.overlay.enabled {
-                        final = ImageExportService.applyTextOverlay(
-                            image,
-                            text: TimestampFormatter.string(from: requested),
-                            position: request.overlay.position,
-                            // Fraction-of-height → absolute pixels for this frame.
-                            fontSize: CGFloat(image.height) * CGFloat(request.overlay.fontPercent)
-                        )
-                    } else {
-                        final = image
-                    }
-
-                    // Wave 2's sequential loop can index names by its ordinal.
-                    let url = try ImageExportService.nextAvailableURL(
-                        folder: request.outputFolder,
-                        basename: basenames[ordinal],
-                        ext: request.format.fileExtension
-                    )
-
-                    // NSBitmapImageRep + CGImageDestination are Obj-C and may
-                    // emit autoreleased buffers — wrap the encode step only.
-                    var writeError: Error?
-                    autoreleasepool {
-                        do {
-                            try ImageExportService.writeImage(
-                                final,
-                                to: url,
-                                format: request.format,
-                                quality: request.quality,
-                                lossless: request.lossless
-                            )
-                        } catch {
-                            writeError = error
-                        }
-                    }
-                    if let writeError {
-                        print("write failed for \(url.lastPathComponent): \(writeError)")
-                        recordFailure(writeError)
-                        await onProgress(Progress(completed: written.count + failedCount, total: total, lastWritten: written.last))
-                        continue
-                    }
-
-                    written.append(url)
-                    let progress = Progress(completed: written.count + failedCount, total: total, lastWritten: url)
-                    await onProgress(progress)
-
-                case .failure(requestedTime: let requested, error: let error):
-                    guard ordinals.take(for: requested) != nil else {
-                        throw ExtractionError.unrecognizedFrameRequest
-                    }
-                    // Per-frame failure — count and continue, mirroring CropBatch's
-                    // partial-batch tolerance; reported in the Outcome.
-                    print("frame failed at \(CMTimeGetSeconds(requested))s: \(error)")
-                    recordFailure(error)
-                    await onProgress(Progress(completed: written.count + failedCount, total: total, lastWritten: written.last))
+        let decoder = dependencies.makeDecoder(request)
+        for (ordinal, requested) in times.enumerated() {
+            do {
+                let image: CGImage
+                do {
+                    image = try await decode(decoder, at: requested)
+                } catch {
+                    try checkCancellation(error)
+                    // Exactly one fresh generator for this failed decode. The
+                    // identical request copies transform/tolerance configuration.
+                    // This scope releases it before the next request; no image
+                    // batch or reorder buffer grows with the request count.
+                    let retry = dependencies.makeDecoder(request)
+                    image = try await decode(retry, at: requested)
                 }
+                try Task.checkCancellation()
+                let final = request.overlay.enabled ? dependencies.overlay(
+                    image,
+                    TimestampFormatter.timecode(from: requested, fps: metadata.nominalFrameRate),
+                    request.overlay
+                ) : image
+                let url = try ImageExportService.nextAvailableURL(
+                    folder: request.outputFolder, basename: basenames[ordinal], ext: request.format.fileExtension
+                )
+                try Task.checkCancellation()
+                try dependencies.write(final, url, request)
+                written.append(url)
+            } catch {
+                try checkCancellation(error)
+                recordFailure(error)
             }
-
-            return Outcome(written: written, total: total, failedCount: failedCount, firstFailure: firstFailure)
-        } onCancel: {
-            cancelBox.raw.cancelAllCGImageGeneration()
+            try Task.checkCancellation()
+            await onProgress(Progress(completed: ordinal + 1, total: times.count, lastWritten: written.last))
         }
+        try Task.checkCancellation()
+        return Outcome(written: written, total: times.count, failedCount: failedCount, firstFailure: firstFailure)
     }
 }
