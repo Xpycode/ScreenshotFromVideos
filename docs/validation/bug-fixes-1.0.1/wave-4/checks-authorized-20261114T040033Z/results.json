@@ -1,0 +1,18 @@
+[
+  {
+    "command": [
+      "bash",
+      "scripts/tests/run-time-list-generator-tests.sh"
+    ],
+    "pid": 72167,
+    "exit": 0
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/tests/run-extraction-job-state-tests.sh"
+    ],
+    "pid": 73428,
+    "exit": 0
+  }
+]

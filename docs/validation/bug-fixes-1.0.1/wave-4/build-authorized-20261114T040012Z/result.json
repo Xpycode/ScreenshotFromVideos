@@ -1,0 +1,18 @@
+{
+  "command": [
+    "xcodebuild",
+    "-project",
+    "01_Project/ScreenshotFromVideos.xcodeproj",
+    "-scheme",
+    "ScreenshotFromVideos",
+    "-configuration",
+    "Debug",
+    "-derivedDataPath",
+    "build/bug-fixes-1.0.1/DerivedData",
+    "CODE_SIGN_IDENTITY=-",
+    "build"
+  ],
+  "pid": 70204,
+  "exit": 0,
+  "cwd": "/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos"
+}

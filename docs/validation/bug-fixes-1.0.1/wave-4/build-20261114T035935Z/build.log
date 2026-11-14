@@ -1,0 +1,56 @@
+2026-11-14 04:59:36.080 xcodebuild[66179:17066168]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-11-14 04:59:36.530 xcodebuild[66179:17066167] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+2026-11-14 04:59:37.121 xcodebuild[66179:17066168] CoreSimulatorService connection became invalid.  Simulator services will no longer be available.
+Command line invocation:
+    /Applications/Xcode-beta.app/Contents/Developer/usr/bin/xcodebuild -project 01_Project/ScreenshotFromVideos.xcodeproj -scheme ScreenshotFromVideos -configuration Debug -derivedDataPath build/bug-fixes-1.0.1/DerivedData CODE_SIGN_IDENTITY=- build
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = -
+
+2026-11-14 04:59:37.208 xcodebuild[66179:17066167] [MT] DVTAssertions: Warning in DVTFrameworks/DVTFoundation/FileTypes/DVTFileDataTypeDetection.m:80
+Details:  detectedTypeIdentifier (com.apple.binary-property-list) does not conform to matchedTypeIdentifier in MagicFileDataTypeDetector extenson com.apple.property-list. When both are specified, this conformance is required unless overridden by setting allowNonInheritance. extension.identifier:Xcode.MagicFileDataTypeDetector.BinaryPlist
+Object:   <DVTFileDataTypeDetectionMagicCache: 0x775de1f6c0>
+Method:   -initWithExtension:
+Thread:   <_NSMainThread: 0x1031555f0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-11-14 04:59:37.209 xcodebuild[66179:17066167] [MT] DVTAssertions: Warning in DVTFrameworks/DVTFoundation/FileTypes/DVTFileDataTypeDetection.m:80
+Details:  detectedTypeIdentifier (com.apple.xml-property-list) does not conform to matchedTypeIdentifier in MagicFileDataTypeDetector extenson com.apple.property-list. When both are specified, this conformance is required unless overridden by setting allowNonInheritance. extension.identifier:Xcode.MagicFileDataTypeDetector.XMLPlist
+Object:   <DVTFileDataTypeDetectionMagicCache: 0x775de1f6c0>
+Method:   -initWithExtension:
+Thread:   <_NSMainThread: 0x1031555f0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-11-14 04:59:37.278 xcodebuild[66179:17066317]  DVTProvisioningProfileManager: Failed to load profile "/Users/sim/Library/Developer/Xcode/UserData/Provisioning Profiles/7576cb42-8772-4110-a955-58159359b9e7.mobileprovision" (Error Domain=DVTProvisioningProfileProviderErrorDomain Code=1 "Failed to load profile." UserInfo={NSLocalizedDescription=Failed to load profile., NSLocalizedRecoverySuggestion=Profile is missing the required UUID property.})
+2026-11-14 04:59:37.278 xcodebuild[66179:17066306]  DVTProvisioningProfileManager: Failed to load profile "/Users/sim/Library/Developer/Xcode/UserData/Provisioning Profiles/10af2eed-4e5f-4e76-8db2-06aba561ed93.mobileprovision" (Error Domain=DVTProvisioningProfileProviderErrorDomain Code=1 "Failed to load profile." UserInfo={NSLocalizedDescription=Failed to load profile., NSLocalizedRecoverySuggestion=Profile is missing the required UUID property.})
+2026-11-14 04:59:37.279 xcodebuild[66179:17066305]  DVTProvisioningProfileManager: Failed to load profile "/Users/sim/Library/Developer/Xcode/UserData/Provisioning Profiles/be200662-2ce4-45e5-a7e2-51f48a05df4e.mobileprovision" (Error Domain=DVTProvisioningProfileProviderErrorDomain Code=1 "Failed to load profile." UserInfo={NSLocalizedDescription=Failed to load profile., NSLocalizedRecoverySuggestion=Profile is missing the required UUID property.})
+2026-11-14 04:59:37.279 xcodebuild[66179:17066318]  DVTProvisioningProfileManager: Failed to load profile "/Users/sim/Library/Developer/Xcode/UserData/Provisioning Profiles/a755d980-f9fc-45c6-afb7-78deed36548f.mobileprovision" (Error Domain=DVTProvisioningProfileProviderErrorDomain Code=1 "Failed to load profile." UserInfo={NSLocalizedDescription=Failed to load profile., NSLocalizedRecoverySuggestion=Profile is missing the required UUID property.})
+2026-11-14 04:59:37.303 xcodebuild[66179:17066304] Logging connecton invalid: <OS_xpc_error: <dictionary: 0x1e5041ba0> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1e5041ce0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}>
+2026-11-14 04:59:37.303 xcodebuild[66179:17066304] Error opening log file (/Users/sim/Library/Logs/CoreSimulator/CoreSimulator.com.apple.dt.xcodebuild.log): Operation not permitted
+[-[SimDiskImageManager init]:226] ERROR : Could not kickstart simdiskimaged; SimDiskImageManager services will not be available: Error Domain=NSPOSIXErrorDomain Code=53 "Software caused connection abort" UserInfo={NSLocalizedDescription=Error returned in reply from CoreSimulatorService: Connection invalid}
+[-[SimServiceContext initWithDeveloperDir:connectionType:error:]:504] WARN  : Unable to discover any Simulator runtimes. Developer Directory is /Applications/Xcode-beta.app/Contents/Developer.
+[-[SimDiskImageManager _onQueue_checkConnection:]:290] ERROR : simdiskimaged returned error (invalid), marking disconnected.
+[-[SimServiceContext sendRequest:reply:error:]:2152] ERROR : Unable to deliver request ({
+    request = "notification_subscription";
+    "set_path" = "/Users/sim/Library/Developer/CoreSimulator/Devices";
+}) because we are not connected to CoreSimulatorService.
+[-[SimServiceContext initWithDeveloperDir:connectionType:error:]_block_invoke:561] ERROR : Could not get list of trusted mount directories: Error Domain=com.apple.CoreSimulator.SimError Code=410 "The service used to manage runtime disk images (simdiskimaged) crashed or is not responding" UserInfo={NSLocalizedDescription=The service used to manage runtime disk images (simdiskimaged) crashed or is not responding}
+[-[SimDiskImageManager _onQueue_checkConnection:]:290] ERROR : simdiskimaged returned error (invalid), marking disconnected.
+2026-11-14 04:59:37.304 xcodebuild[66179:17066168] Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=CoreSimulatorService connection became invalid.  Simulator services will no longer be available.}
+[-[SimServiceContext sendRequest:reply:error:]:2152] ERROR : Unable to deliver request ({
+    request = "notification_subscription";
+    "set_path" = "/Users/sim/Library/Developer/CoreSimulator/Devices";
+}) because we are not connected to CoreSimulatorService.
+2026-11-14 04:59:37.305 xcodebuild[66179:17066169] Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=CoreSimulatorService connection became invalid.  Simulator services will no longer be available.}
+2026-11-14 04:59:37.305 xcodebuild[66179:17066168]  iOSSimulator: [SimServiceContext defaultDeviceSetWithError:] returned nil (Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedFailureReason=Failed to subscribe to notifications from CoreSimulatorService., NSLocalizedDescription=Failed to initialize simulator device set., NSUnderlyingError=0x775e3a86c0 {Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=CoreSimulatorService connection became invalid.  Simulator services will no longer be available.}}}). Simulator device support disabled.
+2026-11-14 04:59:37.306 xcodebuild[66179:17066169]  IDESimulatorAvailability: startObservingSimulatorUpdates() FAILED to register SimDeviceSet observer
+Resolve Package Graph
+
+Package: unknown
+
+2026-11-14 04:59:37.592 xcodebuild[66179:17066167] Writing error result bundle to /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/ResultBundle_2026-14-11_04-59-0037.xcresult
+xcodebuild: error: Could not resolve package dependencies:
+  <unknown>:0: error: error opening '/Users/sim/.cache/clang/ModuleCache/Swift-2S9AO2II0MMBU.swiftmodule' for output: /Users/sim/.cache/clang/ModuleCache: Operation not permitted
+<unknown>:0: error: unable to load standard library for target 'arm64-apple-macos14.0'
+<unknown>:0: error: cannot open file '/Users/sim/Library/Caches/org.swift.swiftpm/manifests/ManifestLoading/helpmenu.dia' for diagnostics emission (Operation not permitted)
+

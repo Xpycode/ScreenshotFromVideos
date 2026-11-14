@@ -1,0 +1,25 @@
+Executable=/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/bug-fixes-1.0.1/DerivedData/Build/Products/Debug/Stills From Video.app/Contents/MacOS/Stills From Video
+Identifier=com.lucesumbrarum.ScreenshotFromVideos
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=447 flags=0x2(adhoc) hashes=3+7 location=embedded
+VersionPlatform=1
+VersionMin=983040
+VersionSDK=1769984
+Hash type=sha256 size=32
+CandidateCDHash sha256=323d5aa54490922bf816ef115c707a90fc3ea07b
+CandidateCDHashFull sha256=323d5aa54490922bf816ef115c707a90fc3ea07b944d7c0ec182396cfb9a8979
+Hash choices=sha256
+CMSDigest=323d5aa54490922bf816ef115c707a90fc3ea07b944d7c0ec182396cfb9a8979
+CMSDigestType=2
+Executable Segment base=0
+Executable Segment limit=16384
+Executable Segment flags=0x1
+Page size=16384
+CDHash=323d5aa54490922bf816ef115c707a90fc3ea07b
+Signature=adhoc
+Info.plist entries=30
+TeamIdentifier=not set
+Sealed Resources version=2 rules=13 files=21
+Internal requirements count=0 size=12
+Total signatures=1
+Chosen signature=1

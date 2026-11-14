@@ -1,0 +1,23 @@
+Evidence: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-vi62xlhb
+PASS archive failure preserves evidence/artifacts and producer exit
+PASS export-fail
+PASS codesign-fail
+PASS notary-fail
+PASS staple-fail
+PASS sign-fail
+PASS notary-rejected
+PASS sign-malformed
+PASS sign-length
+PASS archive-CFBundleShortVersionString
+PASS archive-CFBundleVersion
+PASS archive-CFBundleIdentifier
+PASS archive-SUPublicEDKey
+PASS export-CFBundleShortVersionString
+PASS export-CFBundleVersion
+PASS export-CFBundleIdentifier
+PASS export-SUPublicEDKey
+PASS silent successful producers, unique staging and no-overwrite promotion including dangling symlink
+PASS download-missing
+PASS download-wrong
+PASS download-ok
+All release preparation tests passed. Evidence: /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T/release-preparation-tests-vi62xlhb

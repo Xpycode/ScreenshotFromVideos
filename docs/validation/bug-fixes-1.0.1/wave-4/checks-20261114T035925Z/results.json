@@ -1,0 +1,92 @@
+[
+  {
+    "command": [
+      "bash",
+      "scripts/tests/run-timestamp-formatter-tests.sh"
+    ],
+    "cwd": "/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos",
+    "pid": 65384,
+    "start": "2026-11-14T03:59:25.271441+00:00",
+    "exit": 0
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/tests/run-filename-containment-tests.sh"
+    ],
+    "cwd": "/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos",
+    "pid": 65756,
+    "start": "2026-11-14T03:59:29.706223+00:00",
+    "exit": 0
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/tests/run-release-preparation-tests.sh"
+    ],
+    "cwd": "/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos",
+    "pid": 66441,
+    "start": "2026-11-14T03:59:38.512012+00:00",
+    "exit": 0
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/tests/run-time-list-generator-tests.sh"
+    ],
+    "cwd": "/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos",
+    "pid": 67695,
+    "start": "2026-11-14T03:59:51.327634+00:00",
+    "exit": 1
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/tests/run-extraction-pipeline-tests.sh"
+    ],
+    "cwd": "/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos",
+    "pid": 69129,
+    "start": "2026-11-14T04:00:01.785561+00:00",
+    "exit": 0
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/tests/run-extraction-job-state-tests.sh"
+    ],
+    "cwd": "/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos",
+    "pid": 70026,
+    "start": "2026-11-14T04:00:09.876642+00:00",
+    "exit": 1
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/tests/run-seek-coalescer-tests.sh"
+    ],
+    "cwd": "/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos",
+    "pid": 70472,
+    "start": "2026-11-14T04:00:15.440240+00:00",
+    "exit": 0
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/tests/run-thumbnail-viewport-tests.sh"
+    ],
+    "cwd": "/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos",
+    "pid": 70888,
+    "start": "2026-11-14T04:00:21.742042+00:00",
+    "exit": 0
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/tests/run-thumbnail-renderer-retry-tests.sh"
+    ],
+    "cwd": "/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos",
+    "pid": 71395,
+    "start": "2026-11-14T04:00:24.310896+00:00",
+    "exit": 0
+  }
+]
