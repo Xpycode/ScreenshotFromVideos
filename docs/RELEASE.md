@@ -1,93 +1,47 @@
 # Release Runbook — Stills From Video
 
-End-to-end steps to ship a release. **Run on the Mac that holds the `eH6j…`
-Sparkle private key** (see `docs/sparkle-signing.md`). The Mac this repo was
-last edited on does **not** have that key.
+Release preparation signs and notarizes; it does not publish. Actual release work requires the release gates and authorization recorded in `/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/docs/PROJECT_STATE.md` and `/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/IMPLEMENTATION_PLAN.md`. Preparing the scripts or passing stub tests does not satisfy artifact or product acceptance.
 
----
+## Recorded release environment
 
-## One-time setup on the release Mac
+As recorded on November 14, 2026, this Mac holds the Developer ID certificate `GREGOR MÜLLER (FDMSRXXN73)` and Sparkle `eH6j…` key. The existing notarytool profile is `DiskVerdict`; `NOTARY_PROFILE` may explicitly select another configured profile. These are recorded facts, not a fresh credential inspection. Do not import, replace, or retrieve credentials as routine setup. Local development uses ad-hoc signing because this Mac has no Apple Development certificate.
 
-1. **Developer ID cert** — import `99-AUTH/AppleDevCertM1max.p12` into the login
-   Keychain (needed for the `developer-id` export signing).
+Preparation needs Python 3, Xcode command-line tools, XcodeGen, the Developer ID identity, the existing notary profile and resolved Sparkle tools. The script discovers Sparkle under the current user's DerivedData; `SPARKLE_BIN` can explicitly select an already resolved tool directory. See `/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/docs/sparkle-signing.md` for the public identity.
 
-2. **Sparkle key** — confirm the `eH6j…` key is present:
+## Prepare a candidate
+
+1. Set `MARKETING_VERSION` and increment `CURRENT_PROJECT_VERSION` in `/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/01_Project/project.yml` only at the plan's version-metadata task. House scheme: 1.0 is 1000, 1.0.1 is 1010, 1.1 is 1100. No version bump is implied by this runbook.
+2. From `/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos`, run the explicit preparation command after release authorization:
+
    ```bash
-   GK=$(find ~/Library/Developer/Xcode/DerivedData -path "*Sparkle/bin/generate_keys" | head -1)
-   "$GK" -p     # must print eH6joIk0G+i5Hur25e/9B4hF3jN8q5lBqXzMxuOfcxw=
-   ```
-   If it doesn't, import it (`"$GK" -f <backup>`), per `docs/sparkle-signing.md`.
-
-3. **notarytool profile** — store the App Store Connect API key once. Creds are in
-   `99-AUTH/` (key `AuthKey_6HTCUZ9L7L.p8`, Key ID `6HTCUZ9L7L`, Issuer ID in
-   `99-AUTH/IssuerID.rtf`):
-   ```bash
-   xcrun notarytool store-credentials notarytool \
-     --key   /path/to/99-AUTH/AuthKey_6HTCUZ9L7L.p8 \
-     --key-id 6HTCUZ9L7L \
-     --issuer "<issuer-id from 99-AUTH/IssuerID.rtf>"
+   bash /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/scripts/release.sh
    ```
 
-4. **Resolve packages once** — open the project in Xcode (or build it) so the
-   Sparkle SPM tools land in DerivedData. `xcodegen generate` in `01_Project`
-   first if needed.
+   An optional version argument asserts the configured version; it never overrides it. The script checks configured bundle and Sparkle identity, regenerates the project, archives and exports, then checks marketing version, build, bundle ID and Sparkle public key in both apps. It verifies the exported code signature, builds a DMG, requires notarization status `Accepted`, staples and validates the ticket, then signs the final DMG with Sparkle and validates signature shape/length.
+3. Record the printed unique staging path under `/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/release-staging/<version>-<build>-<unique>/`. It retains complete producer logs, archives, exported app, DMG and `appcast-item.xml` draft even on failure. An external command's failure stops downstream work and preserves its exit status. Existing build artifacts and previous staging remain intact.
+4. Only after all steps succeed, the DMG is promoted to `/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/releases/StillsFromVideo-<version>.dmg`. Promotion fails if that name already exists, including a dangling symlink. It does not overwrite accepted artifacts. Resolve an intentional replacement manually after comparing provenance; do not delete older artifacts to make a retry pass. Staging and promoted DMG share the same inode: treat both as immutable signed bytes.
+5. Complete the pending product and clean-account artifact gates against the exact candidate. Keep the live feed unchanged until public-download verification below passes.
 
----
+## Publish asset, verify bytes, then publish feed
 
-## Per release
+1. Tag the approved release commit and create the GitHub Release `v<version>` in `Xpycode/ScreenshotFromVideos`, using the corresponding changelog section. Upload the **exact** promoted signed DMG. Its name must match the draft enclosure. Publish the release so that the enclosure URL is publicly downloadable. This step exposes the download; it does not yet advertise an automatic update.
+2. Download and verify that public enclosure against the signed local DMG and draft length. Substitute the exact paths printed by preparation:
 
-### 1. Bump versions (in `01_Project/project.yml`)
+   ```bash
+   bash /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/scripts/verify-release-download.sh \
+     '/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/releases/StillsFromVideo-<version>.dmg' \
+     '/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/release-staging/<version>-<build>-<unique>/appcast-item.xml'
+   ```
 
-```yaml
-MARKETING_VERSION: "1.1"        # the human version
-CURRENT_PROJECT_VERSION: "1100" # MUST increase every release — Sparkle compares this (house scheme: v1.1 → 1100, v1.0.1 → 1010)
-```
+   Retain the command's output and zero exit status as publication evidence. It follows HTTPS redirects, fails on HTTP errors, and requires the downloaded byte count and SHA-256 to equal the local signed DMG; byte count must also match the draft enclosure. A missing URL, wrong content, mismatched length/hash or any nonzero result **blocks live feed publication**. Diagnose and repeat this verification after correcting the asset. The helper never edits the feed.
+3. **Only after verification passes**, insert that staging draft item newest first inside the channel in `/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/appcast.xml`, review, commit and push to `main`. The live feed is served from that branch. Never publish a feed item before the referenced asset is public and verified.
+4. Verify a fresh install on a clean account and the previous version's **Check for Updates…** path, including offered version, signature validation and installation. Record results against the exact asset. These manual/external checks remain open until performed.
 
-⚠️ **If you forget to bump `CURRENT_PROJECT_VERSION`, Sparkle won't offer the
-update** even though the appcast lists it. This is the #1 release-day mistake.
-
-Commit the bump.
-
-### 2. Build, notarize, sign — one command
+## Headless safeguards regression
 
 ```bash
-./scripts/release.sh            # reads the version from project.yml
-# or: ./scripts/release.sh 1.1
+bash -n /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/scripts/release.sh
+bash /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/scripts/tests/run-release-preparation-tests.sh
 ```
 
-This regenerates the project, archives, exports Developer ID, builds
-`StillsFromVideo-<version>.dmg`, notarizes + staples it, signs it for Sparkle,
-drops it in `releases/`, and prints the `appcast.xml` `<item>`.
-
-### 3. Update the appcast
-
-Paste the printed `<item>` into `appcast.xml` **newest first** (inside the
-`<channel>`, above older items). Commit + **push to `main`** — the feed URL
-points at `raw.githubusercontent.com/.../main/appcast.xml`, so the live feed is
-whatever is on `main`.
-
-### 4. Publish the GitHub Release
-
-- Tag `v<version>` on `Xpycode/ScreenshotFromVideos`.
-- Release body: paste that version's section from `CHANGELOG.md`.
-- Upload `releases/StillsFromVideo-<version>.dmg` — the filename **must match**
-  the `enclosure url` in the appcast item.
-- Publishing the release makes the README download badges + the GitHub download
-  counter light up.
-
-### 5. Verify
-
-- Fresh download → open DMG → drag to Applications → launch → no Gatekeeper
-  warning (notarization stapled correctly).
-- On a machine running the previous version: **Check for Updates…** offers the
-  new one and installs it (proves the signature validates against `eH6j…`).
-
----
-
-## First release (v1.0) specifics
-
-- Versioned 1.0 / build `1000` (house scheme; changed from the never-shipped
-  0.1 / build 1 on 2026-11-13) → the v1.0 appcast item uses
-  `sparkle:version=1000` (release.sh fills this from the built app).
-- v1.0 ships *with* the updater already embedded, so the next release
-  (e.g. v1.0.1 = 1010 or v1.1 = 1100) will be the first auto-update users receive.
+The harness copies scripts/config into unique disposable repositories and stubs build, package, code-signing, Keychain-public-key, notarization, Sparkle-signing and network tools. It never runs preparation against the working repository or accesses real credentials, network or apps. It prints retained fixture/log paths. These checks validate control flow; they do not prove Apple/Sparkle service acceptance or the real downloaded release.

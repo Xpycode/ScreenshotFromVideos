@@ -8,10 +8,36 @@
 import Foundation
 import CoreMedia
 
+/// Invalid expanded names are rejected, never silently rewritten.
+enum FilenameValidationError: LocalizedError, Equatable {
+    case emptyComponent
+    case dotComponent
+    case forbiddenCharacter
+    case outsideOutputFolder
+
+    var errorDescription: String? {
+        switch self {
+        case .emptyComponent: return "Filename pattern produced an empty name."
+        case .dotComponent: return "Filename pattern cannot produce a single dot or double dot."
+        case .forbiddenCharacter: return "Filename pattern produced a slash, colon, or control character."
+        case .outsideOutputFolder: return "Filename must stay inside the selected output folder."
+        }
+    }
+}
+
 struct FilenameTemplater: Equatable {
     var pattern: String = "{name}_{timecode}"
     var startIndex: Int = 1
     var zeroPadding: Int = 4
+
+    /// Validate the expanded basename and every final collision candidate.
+    static func validateComponent(_ component: String) throws {
+        guard !component.isEmpty else { throw FilenameValidationError.emptyComponent }
+        guard component != ".", component != ".." else { throw FilenameValidationError.dotComponent }
+        guard !component.unicodeScalars.contains(where: {
+            $0 == "/" || $0 == ":" || CharacterSet.controlCharacters.contains($0)
+        }) else { throw FilenameValidationError.forbiddenCharacter }
+    }
 
     /// Available tokens for `pattern`:
     /// `{name}` — source video filename (no extension)

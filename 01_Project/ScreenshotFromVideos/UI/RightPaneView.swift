@@ -117,16 +117,19 @@ struct RightPaneView: View {
     }
 
     private var intervalHint: String? {
-        guard let fps = vm.metadata?.nominalFrameRate, fps > 0 else { return nil }
+        guard let fps = vm.metadata?.nominalFrameRate, fps.isFinite, fps > 0,
+              let nominalFPS = Int(exactly: Double(fps.rounded())) else { return nil }
+        let fpsLabel = fps < 1 ? String(fps) : String(nominalFPS)
         switch vm.intervalUnit {
         case .seconds:
             guard vm.intervalSeconds > 0 else { return nil }
-            let frames = Int((vm.intervalSeconds * Double(fps)).rounded())
-            return "≈ every \(frames) frames at \(Int(fps.rounded())) fps"
+            guard let frames = Int(exactly: (vm.intervalSeconds * Double(fps)).rounded()) else { return nil }
+            return "≈ every \(frames) frames at \(fpsLabel) fps"
         case .frames:
             guard vm.intervalFrames > 0 else { return nil }
             let seconds = Double(vm.intervalFrames) / Double(fps)
-            return String(format: "≈ every %.2fs at %d fps", seconds, Int(fps.rounded()))
+            guard seconds.isFinite else { return nil }
+            return String(format: "≈ every %.2fs at %@ fps", seconds, fpsLabel)
         }
     }
 

@@ -10,6 +10,7 @@
 //
 
 import AppKit
+import Darwin
 import CoreGraphics
 import UniformTypeIdentifiers
 
@@ -34,19 +35,36 @@ enum OverlayPosition: String, CaseIterable {
 
 enum ImageExportService {
 
-    /// Returns a URL inside `folder` for `basename.ext`. If that file already
-    /// exists, appends `_1`, `_2`, … until the name is free. Lifted from
-    /// CropBatch `ExportSettings.appendNumericSuffix`.
-    static func nextAvailableURL(folder: URL, basename: String, ext: String) -> URL {
-        let fm = FileManager.default
-        let candidate = folder.appendingPathComponent("\(basename).\(ext)")
-        if !fm.fileExists(atPath: candidate.path) { return candidate }
+    /// Constructs a validated destination without touching its contents. Resolve
+    /// the parent (not the candidate) so a selected symlink folder remains valid.
+    static func validatedURL(folder: URL, basename: String, ext: String) throws -> URL {
+        try FilenameTemplater.validateComponent(basename)
+        try FilenameTemplater.validateComponent(ext)
+        let component = "\(basename).\(ext)"
+        try FilenameTemplater.validateComponent(component)
+        guard folder.isFileURL else { throw FilenameValidationError.outsideOutputFolder }
+        let candidate = folder.appendingPathComponent(component, isDirectory: false)
+        let parent = candidate.deletingLastPathComponent().standardizedFileURL.resolvingSymlinksInPath()
+        guard parent == folder.standardizedFileURL.resolvingSymlinksInPath() else {
+            throw FilenameValidationError.outsideOutputFolder
+        }
+        return candidate
+    }
 
-        var n = 1
+    /// Existing entries, including dangling symlinks, occupy a filename.
+    /// This is not an atomic reservation against concurrent filesystem changes.
+    static func nextAvailableURL(folder: URL, basename: String, ext: String) throws -> URL {
+        var suffix = 0
         while true {
-            let next = folder.appendingPathComponent("\(basename)_\(n).\(ext)")
-            if !fm.fileExists(atPath: next.path) { return next }
-            n += 1
+            let name = suffix == 0 ? basename : "\(basename)_\(suffix)"
+            let candidate = try validatedURL(folder: folder, basename: name, ext: ext)
+            var info = stat()
+            if lstat(candidate.path, &info) != 0 {
+                let code = errno
+                if code == ENOENT { return candidate }
+                throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
+            }
+            suffix += 1
         }
     }
 

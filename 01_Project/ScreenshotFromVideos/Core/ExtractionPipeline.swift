@@ -37,9 +37,12 @@ enum ExtractionPipeline {
 
     enum ExtractionError: LocalizedError {
         case outputFolderUnavailable(name: String)
+        case unrecognizedFrameRequest
 
         var errorDescription: String? {
             switch self {
+            case .unrecognizedFrameRequest:
+                return "Decoder returned a frame that was not requested."
             case .outputFolderUnavailable(let name):
                 return "Output folder \u{201C}\(name)\u{201D} is missing or not writable — choose another folder."
             }
@@ -64,6 +67,23 @@ enum ExtractionPipeline {
         let raw: AVAssetImageGenerator
     }
 
+    /// Batch callbacks carry times rather than ordinals. Equal quantized times
+    /// still represent separate requests; consume each matching ordinal once.
+    struct RequestOrdinals {
+        let times: [CMTime]
+        private var consumed: Set<Int> = []
+
+        init(times: [CMTime]) { self.times = times }
+
+        mutating func take(for time: CMTime) -> Int? {
+            guard let ordinal = times.indices.first(where: {
+                !consumed.contains($0) && CMTimeCompare(times[$0], time) == 0
+            }) else { return nil }
+            consumed.insert(ordinal)
+            return ordinal
+        }
+    }
+
     static func run(
         _ request: ExtractionRequest,
         onProgress: @escaping @MainActor (Progress) -> Void
@@ -84,12 +104,31 @@ enum ExtractionPipeline {
             return Outcome(written: [], total: 0, failedCount: 0, firstFailure: nil)
         }
 
+        // Expand every request exactly once before decoding or writing. Keep
+        // ordinal-based names even if an earlier decode fails or callbacks reorder.
+        let originalName = request.sourceURL.deletingPathExtension().lastPathComponent
+        let basenames = try times.enumerated().map { ordinal, time in
+            let basename: String
+            if request.numbering.enabled {
+                basename = request.numbering.templater.filename(
+                    originalName: originalName, index: ordinal,
+                    time: time, fps: metadata.nominalFrameRate
+                )
+            } else {
+                basename = TimestampFormatter.string(from: time)
+                    .replacingOccurrences(of: ":", with: "-")
+            }
+            _ = try ImageExportService.validatedURL(
+                folder: request.outputFolder, basename: basename, ext: request.format.fileExtension
+            )
+            return basename
+        }
+
         // 3. Build the generator.
         let asset = AVURLAsset(url: request.sourceURL)
         let generator = FrameExtractor.makeGenerator(for: asset, tolerance: request.tolerance)
         let cancelBox = CancellableGenerator(raw: generator)
 
-        let originalName = request.sourceURL.deletingPathExtension().lastPathComponent
         let total = times.count
 
         // 4. Consume images(for:) with cooperative cancellation.
@@ -97,6 +136,7 @@ enum ExtractionPipeline {
             var written: [URL] = []
             var failedCount = 0
             var firstFailure: String?
+            var ordinals = RequestOrdinals(times: times)
 
             func recordFailure(_ error: Error) {
                 failedCount += 1
@@ -108,6 +148,9 @@ enum ExtractionPipeline {
 
                 switch result {
                 case .success(requestedTime: let requested, image: let image, actualTime: _):
+                    guard let ordinal = ordinals.take(for: requested) else {
+                        throw ExtractionError.unrecognizedFrameRequest
+                    }
                     let final: CGImage
                     if request.overlay.enabled {
                         final = ImageExportService.applyTextOverlay(
@@ -121,22 +164,10 @@ enum ExtractionPipeline {
                         final = image
                     }
 
-                    let basename: String
-                    if request.numbering.enabled {
-                        basename = request.numbering.templater.filename(
-                            originalName: originalName,
-                            index: written.count,
-                            time: requested,
-                            fps: metadata.nominalFrameRate
-                        )
-                    } else {
-                        basename = TimestampFormatter.string(from: requested)
-                            .replacingOccurrences(of: ":", with: "-")
-                    }
-
-                    let url = ImageExportService.nextAvailableURL(
+                    // Wave 2's sequential loop can index names by its ordinal.
+                    let url = try ImageExportService.nextAvailableURL(
                         folder: request.outputFolder,
-                        basename: basename,
+                        basename: basenames[ordinal],
                         ext: request.format.fileExtension
                     )
 
@@ -168,6 +199,9 @@ enum ExtractionPipeline {
                     await onProgress(progress)
 
                 case .failure(requestedTime: let requested, error: let error):
+                    guard ordinals.take(for: requested) != nil else {
+                        throw ExtractionError.unrecognizedFrameRequest
+                    }
                     // Per-frame failure — count and continue, mirroring CropBatch's
                     // partial-batch tolerance; reported in the Outcome.
                     print("frame failed at \(CMTimeGetSeconds(requested))s: \(error)")
