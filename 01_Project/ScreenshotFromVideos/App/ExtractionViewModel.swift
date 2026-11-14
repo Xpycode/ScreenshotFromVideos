@@ -96,7 +96,16 @@ final class ExtractionViewModel {
     private(set) var lastExportedURLs: [URL] = []
 
     @ObservationIgnored
-    private var job: Task<Void, Never>?
+    // Read-only internally so headless lifecycle tests can await the exact task.
+    // Only this view model may replace or clear the cancellation handle.
+    private(set) var job: Task<Void, Never>?
+
+    @ObservationIgnored
+    private var jobID: UUID?
+
+    // Observed because canExport depends on loading even while the old source
+    // remains available. Only the latest load may publish its result.
+    private var loadID: UUID?
 
     // MARK: - Init
 
@@ -120,7 +129,7 @@ final class ExtractionViewModel {
     // MARK: - Computed
 
     var canExport: Bool {
-        guard !isRunning, sourceURL != nil, outputFolder != nil else { return false }
+        guard loadID == nil, !isRunning, sourceURL != nil, outputFolder != nil else { return false }
         switch tab {
         case .interval:
             return intervalUnit == .seconds ? intervalSeconds > 0 : intervalFrames > 0
@@ -164,10 +173,20 @@ final class ExtractionViewModel {
     // MARK: - Source loading
 
     func load(_ url: URL) async {
+        let id = UUID()
+        loadID = id
+        defer {
+            if loadID == id { loadID = nil }
+        }
+        invalidateJob()
+        isRunning = false
+        progress = nil
+        lastExportedURLs = []
         statusMessage = "Loading…"
         lastError = nil
         do {
             let meta = try await VideoMetadataLoader.load(url)
+            guard loadID == id else { return }
             sourceURL = url
             metadata = meta
             player = AVPlayer(url: url)
@@ -177,6 +196,7 @@ final class ExtractionViewModel {
             progress = nil
             statusMessage = ""
         } catch {
+            guard loadID == id else { return }
             lastError = error.localizedDescription
             statusMessage = "Failed to load: \(error.localizedDescription)"
         }
@@ -190,7 +210,9 @@ final class ExtractionViewModel {
     /// the user can drop a new clip without leaving a zombie task running.
     /// Output folder + options are intentionally preserved across clears.
     func clear() {
-        job?.cancel()
+        loadID = nil
+        invalidateJob()
+        lastExportedURLs = []
         player?.pause()
         sourceURL = nil
         player = nil
@@ -260,12 +282,11 @@ final class ExtractionViewModel {
     // MARK: - Extraction lifecycle
 
     func startExtraction() {
-        guard !isRunning, let request = buildRequest() else { return }
+        guard loadID == nil, !isRunning, let request = buildRequest() else { return }
 
-        // Defensive: cancel any prior job before launching (cancel() also
-        // runs naturally when isRunning flips off, but a stale Task could
-        // exist if the previous launch errored without resetting state).
-        job?.cancel()
+        invalidateJob()
+        let id = UUID()
+        jobID = id
 
         progress = nil
         lastError = nil
@@ -274,22 +295,38 @@ final class ExtractionViewModel {
         isRunning = true
 
         job = Task { @MainActor [weak self] in
-            guard let self else { return }
+            guard let self, self.jobID == id else { return }
             do {
                 let outcome = try await ExtractionPipeline.run(request) { update in
+                    guard self.jobID == id, self.job?.isCancelled == false else { return }
                     self.progress = update
                 }
+                guard self.jobID == id else { return }
+                // Cancellation can arrive after the pipeline's final check.
+                try Task.checkCancellation()
                 self.lastExportedURLs = outcome.written
                 self.reportOutcome(outcome, format: request.format.rawValue)
             } catch is CancellationError {
+                guard self.jobID == id else { return }
                 self.statusMessage = "Cancelled — partial frames remain on disk"
             } catch {
+                guard self.jobID == id else { return }
                 self.lastError = error.localizedDescription
                 self.statusMessage = "Failed: \(error.localizedDescription)"
             }
+            guard self.jobID == id else { return }
             self.isRunning = false
             self.job = nil
+            self.jobID = nil
         }
+    }
+
+    /// Detach identity before cancellation: suspended callbacks must no longer
+    /// own any UI state, including a successor's task handle.
+    private func invalidateJob() {
+        jobID = nil
+        job?.cancel()
+        job = nil
     }
 
     func cancel() {
