@@ -1,0 +1,5 @@
+FAIL pending replacement disables export
+FAIL pending replacement rejects direct start
+FAIL cleared load cannot alter successor export
+FAIL old load cannot publish or release newer load gate
+FAIL: 53 extraction job state checks; 4 failures

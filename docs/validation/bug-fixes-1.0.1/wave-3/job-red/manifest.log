@@ -1,0 +1,15 @@
+Sat Nov 14 03:41:14 UTC 2026
+cwd=/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos
+command=bash scripts/tests/run-extraction-job-state-tests.sh
+c6f04e0bee7366f36c5a6af9585464fff6ae47125bd71e512c262593715f1191  /tmp/extraction-job-state-tests.VIn0xS/ExportFormat.swift
+acdbf7e76ab800d7cb72b608bf7afec5aeb221beddb0d45688c734aa634125cc  /tmp/extraction-job-state-tests.VIn0xS/ExtractionJobStateTests.swift
+a910ba7f667d677368cabb8b57030a92e5c8b07e588b922fbe037dc0c4541a56  /tmp/extraction-job-state-tests.VIn0xS/ExtractionRequest.swift
+bd45062086e1f10a25d4c4cc4a356815b378871243221cbbcb6529eb398ce23d  /tmp/extraction-job-state-tests.VIn0xS/ExtractionViewModel.swift
+b49e3cdc346d3337889f926a73595099241d3072c059f45d3b60486807691c41  /tmp/extraction-job-state-tests.VIn0xS/FilenameTemplater.swift
+2ef10754a00f41b328903265976631cc328d346cbe33786e13460b63fa188d87  /tmp/extraction-job-state-tests.VIn0xS/TimeListGenerator.swift
+3ea8eacdf0d9a0e2dc5184ad6ec70d0f475c6fb6cb7d7eac98519a6381c6c4a0  /tmp/extraction-job-state-tests.VIn0xS/TimestampFormatter.swift
+7b3278ecb6bfe5dbe7538ff017bb3a563f04e5b07ac13c78d3ab5cfd859c3e54  /tmp/extraction-job-state-tests.VIn0xS/VideoMetadataLoader.swift
+Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Target: arm64-apple-macosx27.2.0
+compiler_exit=0
+test_exit=1

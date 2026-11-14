@@ -86,7 +86,7 @@ New test commands below are deliverables to create, not commands already present
 
 ### Wave 3 — lifecycle integration
 
-- [ ] **3.1 — Isolate export-job state**
+- [x] **3.1 — Isolate export-job state**
   - Dependencies: 2.1 and 2.2 (view-model ownership released; final pipeline contract). External gates: none.
   - Owns: `App/ExtractionViewModel.swift`, `scripts/tests/ExtractionJobStateTests.swift`, `scripts/tests/run-extraction-job-state-tests.sh`.
   - Give each launch an identity; guard every progress/result/error/completion mutation by current identity. Invalidate identity before cancellation/reset on unload or replacement. Clear old handles without losing the successor's handle. Preserve normal cancellation reporting for the current job, and do not let invalidated work resurrect exported URLs. Check cancellation again on the receiving task before publishing a successful current-job outcome, covering cancellation after the pipeline’s final check but before main-actor delivery.
@@ -138,7 +138,7 @@ Three fresh-context agents reviewed timing, export/state and schedule/release co
 
 ## Blocked work and next action
 
-No implementation task has an unresolved prerequisite outside this schedule. Wave 1 tasks 1.1–1.3 are complete. The November 14 “Please execute wave 2” request authorizes tasks 2.1–2.2; fresh agents `boundaries` and `ordered_decode` own these independent tasks in parallel. Coordinator owns integration, including removal of obsolete RequestOrdinals assertions from FilenameContainmentTests, tracking and Git. Tasks 2.1–2.2 are now validated and independently reviewed. The current request ends at Wave 2; task 3.1 is dependency-ready. Original fixture/service access can block E1 evidence only; signing/user/website/publication gates cannot be waived by unit tests. Plan review checks dependencies, ownership and acceptance coverage; it is not product validation.
+No implementation task has an unresolved prerequisite outside this schedule. Waves 1–3 (tasks 1.1–3.1) are validated and independently reviewed. The November 14 “Please execute wave 3” request authorized task 3.1 only; fresh `job_state` implementation and `wave3_review` review completed, with coordinator integration/tracking/Git. The loading interleaving found in review was corrected and regression-tested. Selected scope is complete; Wave 4 task 4.1 is dependency-ready. E1–E4 remain open; unit tests do not waive real-media, user, signing, website or publication gates.
 
 ## Execution log
 
@@ -146,3 +146,4 @@ No implementation task has an unresolved prerequisite outside this schedule. Wav
 |---|---|---|---|---|
 | 1 / 1.1–1.3 | Fresh `formatter`, `containment`, `release` in parallel; coordinator integration/Git; independent `wave1_review` | All three focused runners and shell/whitespace checks passed; [evidence and review](docs/validation/bug-fixes-1.0.1/wave-1/README.md) | `e108c2a` maps to 1.1, 1.2, 1.3; prior accepted overlay deliberately remains uncommitted | E1–E4 open; selected scope complete; 2.1/2.2 ready next |
 | 2 / 2.1–2.2 | Fresh `boundaries` and `ordered_decode` in parallel; coordinator adapted obsolete containment assertions and owned Git/tracking; independent `wave2_review` | 1031 generator + 13 production-VM checks; pipeline suite and integrated containment passed; [evidence/review](docs/validation/bug-fixes-1.0.1/wave-2/README.md) | `eb04c0c` maps to 2.1 and 2.2, including preserved prior accepted overlay expression in refactored loop | E1–E4 open; selected scope complete; 3.1 ready next |
+| 3 / 3.1 | Fresh `job_state` implementation, independent `wave3_review`; coordinator integration/Git | 53 lifecycle checks, 1031 generator + 13 Manual checks; review finding corrected; [evidence/review](docs/validation/bug-fixes-1.0.1/wave-3/README.md) | `1b78cec` maps to 3.1 | E1–E4 open; selected scope complete; 4.1 ready next |

@@ -1,0 +1,19 @@
+FAIL success: stale progress cannot alter B
+FAIL success: stale completion leaves B busy/status
+FAIL success: stale completion leaves B error/URLs
+FAIL success: B progress survives completion
+FAIL success: successor handle remains cancelable
+FAIL error: stale progress cannot alter B
+FAIL error: stale completion leaves B busy/status
+FAIL error: stale completion leaves B error/URLs
+FAIL error: B progress survives completion
+FAIL error: successor handle remains cancelable
+FAIL cancellation: stale progress cannot alter B
+FAIL cancellation: stale completion leaves B busy/status
+FAIL cancellation: B progress survives completion
+FAIL cancellation: successor handle remains cancelable
+FAIL clear alone invalidates success
+FAIL rapid clear/start preserves latest job
+FAIL rapid successor remains cancelable
+FAIL receiver rejects success cancelled at handoff
+FAIL: 37 extraction job state checks; 18 failures

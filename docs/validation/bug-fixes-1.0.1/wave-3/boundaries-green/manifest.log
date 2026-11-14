@@ -1,0 +1,19 @@
+Sat Nov 14 03:44:58 UTC 2026
+cwd=/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos
+command=bash scripts/tests/run-time-list-generator-tests.sh
+c6f04e0bee7366f36c5a6af9585464fff6ae47125bd71e512c262593715f1191  /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T//time-list-tests.Yg6Sfd/ExportFormat.swift
+a910ba7f667d677368cabb8b57030a92e5c8b07e588b922fbe037dc0c4541a56  /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T//time-list-tests.Yg6Sfd/ExtractionRequest.swift
+bfe4427221d64447779e5a06f41dfa1eb54992b37693f5695e25bd333e663f2a  /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T//time-list-tests.Yg6Sfd/ExtractionViewModel.swift
+b49e3cdc346d3337889f926a73595099241d3072c059f45d3b60486807691c41  /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T//time-list-tests.Yg6Sfd/FilenameTemplater.swift
+20dd61b4695b43432624caf578a8d7deed196bacc2d87a30276d57289f2b007a  /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T//time-list-tests.Yg6Sfd/ManualCaptureBoundaryTests.swift
+3a9d4ed799faa526d1bac2f2f99f1e4c9aaaee86b80aef908091b309676d03bb  /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T//time-list-tests.Yg6Sfd/OverlayPosition.swift
+2ef10754a00f41b328903265976631cc328d346cbe33786e13460b63fa188d87  /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T//time-list-tests.Yg6Sfd/TimeListGenerator.swift
+f24f7cdc6ae36c9875b92148f053d55ada4e1f73946f0d59a1348f0962ab8784  /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T//time-list-tests.Yg6Sfd/TimeListGeneratorTests.swift
+3ea8eacdf0d9a0e2dc5184ad6ec70d0f475c6fb6cb7d7eac98519a6381c6c4a0  /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T//time-list-tests.Yg6Sfd/TimestampFormatter.swift
+7b3278ecb6bfe5dbe7538ff017bb3a563f04e5b07ac13c78d3ab5cfd859c3e54  /var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/T//time-list-tests.Yg6Sfd/VideoMetadataLoader.swift
+Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Target: arm64-apple-macosx27.2.0
+TimeListGenerator compiler_exit=0
+TimeListGenerator test_exit=0
+ManualCaptureBoundary compiler_exit=0
+ManualCaptureBoundary test_exit=0

@@ -1,0 +1,14 @@
+Sat Nov 14 03:44:30 UTC 2026
+cwd=/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos
+command=bash scripts/tests/run-extraction-job-state-tests.sh
+c6f04e0bee7366f36c5a6af9585464fff6ae47125bd71e512c262593715f1191  /tmp/extraction-job-state-tests.lSH4nE/ExportFormat.swift
+b1f1d4959863e7f04b185f060213b295c3483203f5cbdda54e18cf13864a3008  /tmp/extraction-job-state-tests.lSH4nE/ExtractionJobStateTests.swift
+a910ba7f667d677368cabb8b57030a92e5c8b07e588b922fbe037dc0c4541a56  /tmp/extraction-job-state-tests.lSH4nE/ExtractionRequest.swift
+bfe4427221d64447779e5a06f41dfa1eb54992b37693f5695e25bd333e663f2a  /tmp/extraction-job-state-tests.lSH4nE/ExtractionViewModel.swift
+b49e3cdc346d3337889f926a73595099241d3072c059f45d3b60486807691c41  /tmp/extraction-job-state-tests.lSH4nE/FilenameTemplater.swift
+2ef10754a00f41b328903265976631cc328d346cbe33786e13460b63fa188d87  /tmp/extraction-job-state-tests.lSH4nE/TimeListGenerator.swift
+3ea8eacdf0d9a0e2dc5184ad6ec70d0f475c6fb6cb7d7eac98519a6381c6c4a0  /tmp/extraction-job-state-tests.lSH4nE/TimestampFormatter.swift
+Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Target: arm64-apple-macosx27.2.0
+compiler_exit=0
+test_exit=0

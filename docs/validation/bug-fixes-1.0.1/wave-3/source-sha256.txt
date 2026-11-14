@@ -1,0 +1,3 @@
+bfe4427221d64447779e5a06f41dfa1eb54992b37693f5695e25bd333e663f2a  01_Project/ScreenshotFromVideos/App/ExtractionViewModel.swift
+b1f1d4959863e7f04b185f060213b295c3483203f5cbdda54e18cf13864a3008  scripts/tests/ExtractionJobStateTests.swift
+35be9f221ebae6d880c63b20f838e3ce3b0edf01705ac0585b177bc9e02404de  scripts/tests/run-extraction-job-state-tests.sh
