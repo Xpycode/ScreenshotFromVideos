@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated: 2026-11-14 — Wave 3 validated and independently reviewed; 6/8 plan tasks complete; hold 1.0.1.*
+*Last updated: 2026-11-14 — Wave 4 candidate validated; 7/8 plan tasks complete; hold 1.0.1.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -11,25 +11,25 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 
 ## Now
 - **Phase:** implementation — 1.0.1 fixes after published v1.0. <!-- Phase changed: 2026-11-14 -->
-- **Focus:** Wave 4 candidate integration is ready; export-job and source-loading isolation passed focused checks and independent review.
-- **Plan:** [1.0.1 fixes](../IMPLEMENTATION_PLAN.md), 6/8 tasks across five waves; external gates E1–E4 open. Prior v1.0 closeout remains in `TASKS.md`; performance plan remains archived.
-- **Blockers:** source fixes pass headless checks; original-clip recovery/performance and real-media acceptance remain unverified. Full candidate build/version preparation is pending Wave 4. See [release review](validation/release-review-2026-11-14/README.md).
-- **Next:** execute Wave 4 (4.1 combined candidate, version metadata and acceptance harness) when requested. Product/real-media acceptance, clean-account artifact smoke, website and publication checks stay open.
+- **Focus:** Wave 5 independent integrated review is ready; 1.0.1/1010 candidate and finite E1 checklist are prepared.
+- **Plan:** [1.0.1 fixes](../IMPLEMENTATION_PLAN.md), 7/8 tasks across five waves; external gates E1–E4 open. Prior v1.0 closeout remains in `TASKS.md`; performance plan remains archived.
+- **Blockers:** source fixes pass headless checks; original-clip recovery/performance and real-media acceptance remain unverified. Candidate build/signature/version passed; fresh launch pending after approval review blocked older-app inspection. See [release review](validation/release-review-2026-11-14/README.md).
+- **Next:** execute Wave 5 (5.1 independent integrated correctness/release review) when requested. Product/real-media acceptance, clean-account artifact smoke, website and publication checks stay open.
 - **Done for v1.0** (proposed by `/check ship` 2026-11-09):
   - [ ] A notarized, stapled DMG built from the release commit installs and runs on a clean account *(notarized, stapled, Gatekeeper-accepted 2026-11-13; clean-account install pending)*
   - [ ] Interval and Manual exports write the expected frame count, and failures are reported to the user *(failure reporting + Manual passed 2026-11-12; Interval to confirm in the DMG smoke test)*
   - [x] The appcast has a Sparkle-signed v1.0 item, or v1.0 is explicitly released without auto-update
   - [ ] The About Website link resolves, or is removed for v1.0
   - Everything else → v1.1.
-- **Execution:** [plan](../IMPLEMENTATION_PLAN.md), Wave 4 task 4.1 dependency-ready; selected Wave 3 scope complete, awaiting next execution request. E1–E4 remain open.
-- **Current handoff:** [2026-11-14 Wave 3 Resume](sessions/2026-11-14.md#wave-3-resume).
+- **Execution:** [plan](../IMPLEMENTATION_PLAN.md), Wave 5 task 5.1 dependency-ready; selected Wave 4 scope complete, awaiting next execution request. E1–E4 remain open.
+- **Current handoff:** [2026-11-14 Wave 4 Resume](sessions/2026-11-14.md#wave-4-resume).
 
 ## Recent
+- **2026-11-14 Wave 4** — Nine regression suites and candidate build/signature/version pass; real-media harness compiles, acceptance checklist ready. Wave 5/E1–E4 open; app handoff not launched.
 - **2026-11-14 Wave 3** — Export-job and replacement-loading isolation passed deterministic tests and independent review. Wave 4 ready; real-media acceptance remains open.
 - **2026-11-14 Wave 2** — Endpoint requests excluded and serial decoding with one fresh retry validated by headless tests and independent review. Wave 3 ready; real-media acceptance remains open.
 - **2026-11-14 Wave 1** — Safe low-FPS formatting, filename containment and release safeguards passed focused tests and independent review. No full app build or release; Wave 2 ready.
 - **2026-11-14 planning** — Three agents prepared the eight-task plan; three fresh reviewers then checked it. Repaired timing-identity, cancellation-delivery and fixture gaps; corrected an inaccurate saved evidence summary. See [plan review](validation/plan-review-2026-11-14.md). No implementation/build/test/release performed.
-- **2026-11-14** — Fixed exported burn-in to use preview frame timecode. Debug build, signing verification and formatter checks passed; user accepted the fix. Two existing app instances preserved because busy-state inspection timed out. Decode failures remain a separate Inbox item.
 
 ## Backlog (none blocking)
 - **Perf tuning ideas:** raise default zoom 1.0 → ~3 for a friendlier first view; re-tune prefetch pads for the grid layout; tune the 256 in-flight decode cap per hardware.

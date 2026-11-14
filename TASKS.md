@@ -1,7 +1,7 @@
 # Tasks
 
 ## Active plan
-**1.0.1 bug fixes and release preparation** — [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), 6/8 tasks complete. Wave 3 task 3.1 validated; Wave 4 task 4.1 is ready for a later execution request. The plan owns task status and evidence. E1–E4 remain open; no release authorized.
+**1.0.1 bug fixes and release preparation** — [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), 7/8 tasks complete. Wave 4 candidate integration validated; Wave 5 task 5.1 is ready for a later execution request. The plan owns task status and evidence. E1–E4 remain open; no release authorized.
 
 ## Prior v1.0 release closeout (preserved)
 **v1.0 release** (from `/check ship`, 2026-11-09). Done-for-v1.0 criteria live in `docs/PROJECT_STATE.md`.

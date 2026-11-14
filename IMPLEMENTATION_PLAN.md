@@ -1,6 +1,6 @@
 # 1.0.1 bug-fix implementation plan
 
-**Status:** selected Wave 2 scope complete; later waves not started. **Progress:** 5/8 tasks complete across five waves.
+**Status:** selected Wave 4 scope complete; Wave 5 ready. **Progress:** 7/8 tasks complete across five waves.
 **External acceptance:** E1 product/real-media acceptance, E2 clean-account release artifact, E3 About Website, E4 publication/update verification remain open.
 Unchecked tasks are pending unless explicitly marked implemented-unverified or blocked. This plan owns task status and evidence; `TASKS.md` retains the finding mapping and unrelated backlog.
 
@@ -95,7 +95,7 @@ New test commands below are deliverables to create, not commands already present
 
 ### Wave 4 — coordinator integration
 
-- [ ] **4.1 — Validate the combined candidate and prepare version metadata**
+- [x] **4.1 — Validate the combined candidate and prepare version metadata**
   - Dependencies: 1.1, 1.2, 1.3, 2.1, 2.2, 3.1. External gates: none for source/headless/build checks; E1–E4 remain separate.
   - Owns: coordinator project resources above, `docs/validation/bug-fixes-1.0.1/` integration report and finite acceptance checklist; `scripts/tests/ExportMediaFixtures.swift`, `scripts/tests/ExportMediaAcceptance.swift`, and `scripts/tests/run-export-media-acceptance.sh`. These are a headless, explicitly invoked fixture-generation/real-export harness with disposable output, not app-hosted tests. Change `project.yml` to 1.0.1 / 1010 only here, regenerate project and draft CHANGELOG from actual fixes. Do not edit live appcast.
   - Backpressure: all six new focused runners; existing `bash scripts/tests/run-seek-coalescer-tests.sh`, `bash scripts/tests/run-thumbnail-viewport-tests.sh`, `bash scripts/tests/run-thumbnail-renderer-retry-tests.sh`; `(cd 01_Project && xcodegen generate)`; `xcodebuild -project 01_Project/ScreenshotFromVideos.xcodeproj -scheme ScreenshotFromVideos -configuration Debug -derivedDataPath build/bug-fixes-1.0.1/DerivedData CODE_SIGN_IDENTITY=- build`; `codesign --verify --deep --strict 'build/bug-fixes-1.0.1/DerivedData/Build/Products/Debug/Stills From Video.app'`.
@@ -138,7 +138,7 @@ Three fresh-context agents reviewed timing, export/state and schedule/release co
 
 ## Blocked work and next action
 
-No implementation task has an unresolved prerequisite outside this schedule. Waves 1–3 (tasks 1.1–3.1) are validated and independently reviewed. The November 14 “Please execute wave 3” request authorized task 3.1 only; fresh `job_state` implementation and `wave3_review` review completed, with coordinator integration/tracking/Git. The loading interleaving found in review was corrected and regression-tested. Selected scope is complete; Wave 4 task 4.1 is dependency-ready. E1–E4 remain open; unit tests do not waive real-media, user, signing, website or publication gates.
+Waves 1–4 (tasks 1.1–4.1) are complete. The November 14 “Please execute wave 4” request selected task 4.1 only: combined regression validation, 1.0.1/1010 candidate build and acceptance harness/checklist. Fresh `media_harness` implemented the harness; fresh `harness_review` reviewed it, with coordinator integration/tracking/Git. Wave 5 task 5.1 is dependency-ready and remains unperformed. E1–E4 remain open; real-media execution, user acceptance and release are not established by build/compile-only evidence. Fresh app launch is pending after automatic approval review blocked inspection of the running older app; no app was controlled.
 
 ## Execution log
 
@@ -147,3 +147,4 @@ No implementation task has an unresolved prerequisite outside this schedule. Wav
 | 1 / 1.1–1.3 | Fresh `formatter`, `containment`, `release` in parallel; coordinator integration/Git; independent `wave1_review` | All three focused runners and shell/whitespace checks passed; [evidence and review](docs/validation/bug-fixes-1.0.1/wave-1/README.md) | `e108c2a` maps to 1.1, 1.2, 1.3; prior accepted overlay deliberately remains uncommitted | E1–E4 open; selected scope complete; 2.1/2.2 ready next |
 | 2 / 2.1–2.2 | Fresh `boundaries` and `ordered_decode` in parallel; coordinator adapted obsolete containment assertions and owned Git/tracking; independent `wave2_review` | 1031 generator + 13 production-VM checks; pipeline suite and integrated containment passed; [evidence/review](docs/validation/bug-fixes-1.0.1/wave-2/README.md) | `eb04c0c` maps to 2.1 and 2.2, including preserved prior accepted overlay expression in refactored loop | E1–E4 open; selected scope complete; 3.1 ready next |
 | 3 / 3.1 | Fresh `job_state` implementation, independent `wave3_review`; coordinator integration/Git | 53 lifecycle checks, 1031 generator + 13 Manual checks; review finding corrected; [evidence/review](docs/validation/bug-fixes-1.0.1/wave-3/README.md) | `1b78cec` maps to 3.1 | E1–E4 open; selected scope complete; 4.1 ready next |
+| 4 / 4.1 | Fresh `media_harness`, narrow independent `harness_review`; coordinator project/version/build/checklist/Git | Nine regression runners pass; build/signature/version pass; media harness compile and failure-status control pass; [evidence](docs/validation/bug-fixes-1.0.1/wave-4/README.md), [acceptance](docs/validation/bug-fixes-1.0.1/acceptance.md) | `dc9bc23` maps to 4.1; local only | E1–E4 open; 5.1 ready; candidate launch pending blocked older-app inspection |
