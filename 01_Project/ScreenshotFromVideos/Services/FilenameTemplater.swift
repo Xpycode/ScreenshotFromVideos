@@ -25,7 +25,7 @@ struct FilenameTemplater: Equatable {
     ///
     /// `time`/`fps` describe the source frame this export came from, so the
     /// time-based tokens read identically to the strip's transport bar.
-    func filename(originalName: String, index: Int, time: CMTime, fps: Float) -> String {
+    func filename(originalName: String, index: Int, time: CMTime, fps: Float, sourceOrdinal: Int? = nil) -> String {
         let now = Date()
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
@@ -35,32 +35,14 @@ struct FilenameTemplater: Equatable {
 
         let paddedCounter = String(format: "%0\(zeroPadding)d", startIndex + index)
 
-        // ─── YOUR CONTRIBUTION ───────────────────────────────────────────────
-        // Build the three source-time token strings. These must be filename-safe
-        // (no ":" — macOS shows it as "/" in Finder and it's illegal on some
-        // volumes). Helpers already available (see TimestampFormatter.swift):
-        //
-        //   TimestampFormatter.timecode(from: time, fps: fps) -> "HH:MM:SS:FF"
-        //       frame-accurate; has colons that need sanitizing.
-        //   TimestampFormatter.frameNumber(from: time, fps: fps) -> Int
-        //       absolute 0-based frame index from clip start.
-        //   TimestampFormatter.string(from: time) -> "MM:SS.mmm" / "HH:MM:SS.mmm"
-        //       millisecond timestamp; has ":" and "." to sanitize.
-        //
-        // Decisions to make:
-        //   • Sanitization: which characters → "-"? (at least ":"; for {seconds}
-        //     also "."). `.replacingOccurrences(of:with:)` chains, or a
-        //     CharacterSet, are both fine.
-        //   • {frame} width: raw "2703", or zero-padded to `zeroPadding` so frames
-        //     sort lexically? (Use `String(format: "%0\(zeroPadding)d", n)` to pad.)
         let timecodeString = TimestampFormatter.timecode(from: time, fps: fps)
             .replacingOccurrences(of: ":", with: "-")
-        let frameNumber = TimestampFormatter.frameNumber(from: time, fps: fps)
+        let frameNumber = sourceOrdinal ?? TimestampFormatter.frameNumber(from: time, fps: fps)
         let frameString = String(format: "%0\(zeroPadding)d", frameNumber)
-        let secondsString = TimestampFormatter.string(from: time)
+        let timestamp = sourceOrdinal == nil ? TimestampFormatter.string(from: time) : TimestampFormatter.sourceString(from: time)
+        let secondsString = timestamp
             .replacingOccurrences(of: ":", with: "-")
             .replacingOccurrences(of: ".", with: "-")
-        // ─────────────────────────────────────────────────────────────────────
 
         return pattern
             .replacingOccurrences(of: "{name}", with: originalName)
@@ -71,5 +53,44 @@ struct FilenameTemplater: Equatable {
             .replacingOccurrences(of: "{seconds}", with: secondsString)
             .replacingOccurrences(of: "{date}", with: dateString)
             .replacingOccurrences(of: "{time}", with: timeString)
+    }
+}
+
+extension NumberingSettings {
+    /// Reserve names in planned order so a missing image cannot renumber later entries.
+    func basenames(for group: RangeExportPlan.Group, source: URL, fps: Float) throws -> [String] {
+        let original = source.deletingPathExtension().lastPathComponent
+        var used = Set<String>()
+        return try group.entries.map { entry in
+            try Task.checkCancellation()
+            let frame = entry.frame
+            let raw = enabled ? templater.filename(originalName: original, index: entry.position,
+                time: frame.presentationTime, fps: fps, sourceOrdinal: frame.ordinal)
+                : TimestampFormatter.sourceString(from: frame.presentationTime)
+            let base = Self.safeBasename(raw)
+            var name = base
+            var attempt = 0
+            while !used.insert(name.precomposedStringWithCanonicalMapping.lowercased()).inserted {
+                attempt += 1
+                name = attempt == 1 ? "\(base)_\(frame.ordinal)" : "\(base)_\(frame.ordinal)_\(attempt)"
+            }
+            return name
+        }
+    }
+
+    private static func safeBasename(_ raw: String) -> String {
+        let forbidden = CharacterSet.controlCharacters.union(CharacterSet(charactersIn: "/:\\"))
+        let clean = raw.components(separatedBy: forbidden).joined(separator: "-")
+            .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".")))
+        // Leave room under NAME_MAX for the ordinal, collision suffix and extension.
+        var result = ""
+        var byteCount = 0
+        for character in clean {
+            let size = character.utf8.count
+            guard byteCount + size <= 180 else { break }
+            result.append(character)
+            byteCount += size
+        }
+        return result.isEmpty ? "Frame" : result
     }
 }

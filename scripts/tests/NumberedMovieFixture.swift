@@ -39,7 +39,7 @@ struct NumberedMovieFixture {
         var errorDescription: String? { message }
     }
 
-    func write(in directory: URL) async throws -> URL {
+    func write(in directory: URL, transform: CGAffineTransform = .identity) async throws -> URL {
         let url = directory.appendingPathComponent(name + ".mov")
         let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
         writer.movieTimeScale = Self.timescale
@@ -57,6 +57,7 @@ struct NumberedMovieFixture {
             ]
         }
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: settings)
+        input.transform = transform
         input.mediaTimeScale = Self.timescale
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input,
             sourcePixelBufferAttributes: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
