@@ -1,8 +1,8 @@
 # Tasks
 
-## Active plan
+## Completed plan
 
-[Scene detection and range export](IMPLEMENTATION_PLAN.md) — see the plan for task status, verification and remaining gates.
+[Scene detection and range export](docs/sessions/_archive/2026-12-02_SCENE_AND_RANGE_EXPORT_PLAN.md) — all nine tasks and integrated acceptance passed December 2, 2026.
 
 ## v1.0 release closeout
 

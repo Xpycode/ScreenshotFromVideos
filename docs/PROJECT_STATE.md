@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated December 2, 2026 — grouped still export verified and hard-cut detection qualified. Version 1.0 was published November 13.*
+*Last updated December 2, 2026 — scene detection and range export passed integrated acceptance. Version 1.0 was published November 13.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -10,8 +10,8 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Packages:** adopt MediaKit + FolderAccessKit · source for MediaKit + ImageIOKit — see `docs/PACKAGE-NOTES.md`.
 
 ## Now
-- **Phase** — implementing [scene detection and range export](../specs/scene-and-range-export.md). <!-- Phase changed: 2026-12-02 -->
-- **Execution** — the [implementation plan](../IMPLEMENTATION_PLAN.md) has 4 of 9 tasks complete on `feature/range-export`. Wave 3 is ready for the manual Ranges interface (3.1) and production scene scan (3.2). The visible 3.1 export needs a helper slot. The Detect scenes controls (5.1) and product acceptance (E1) remain open.
+- **Phase** — release follow-up. The [scene and range export plan](sessions/_archive/2026-12-02_SCENE_AND_RANGE_EXPORT_PLAN.md) passed all nine tasks and E1 on the local feature branch. <!-- Phase changed: 2026-12-02 -->
+- **Next** — clean-account smoke test of the published v1.0 DMG and its Interval and Manual exports.
 - **Release closeout** — see [v1.0 release tasks](../TASKS.md#v10-release-closeout). The [performance archive](sessions/_archive/2026-11-06_STRIP_PLAYER_PERFORMANCE_PLAN.md) records the prior completed performance work.
 - **Blockers:** none for the completed performance and footer work.
 - **Remaining for v1.0:** clean-account smoke test with an Interval export and the `stillsfromvideo` portal page in AppWebsites.
@@ -21,16 +21,14 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
   - [x] The appcast has a Sparkle-signed v1.0 item, or v1.0 is explicitly released without auto-update
   - [ ] The About Website link resolves, or is removed for v1.0
   - Everything else → v1.1.
-- **Current handoff:** [Resume after Wave 1](sessions/2026-12-02.md#resume-after-wave-1).
+- **Current handoff:** [Resume after Wave 6](sessions/2026-12-02.md#resume-after-wave-6).
 
 ## Recent
+- **2026-12-02** — [Integrated acceptance](validation/range-export/acceptance/README.md) matched the preview and all 18 exported stills, including manual corrections through a flash and overlapping ranges.
+- **2026-12-02** — Detected two scenes, corrected a boundary, and verified all 12 exported frame IDs. Cancel and replacement during a scan passed.
+- **2026-12-02** — Verified 39 exported files and corrected the Ranges preview to show the same timestamp as the exported held frame.
+- **2026-12-02** — Verified the manual Ranges interface produced the three expected frame IDs. The production hard-cut scanner passed the fixture and recorded-window checks.
 - **2026-12-02** — Verified grouped PNG exports on disk and qualified hard-cut detection on numbered clips and a recorded window.
-- **2026-12-02** — Verified source frame identity against five numbered videos and verified repeat exports allocate fresh scene folders.
-- **2026-12-02** — Approved the scene and range export spec and planned the work. Each selected scene will export its own folder of stills. A review then tightened the plan: export is tested without the interface first, and cut detection is built into the app.
-- **2026-11-13** — Released Stills From Video 1.0: notarized DMG on GitHub and a signed update feed. Switched the app to the update-signing key this Mac holds so it could ship from here.
-- **2026-11-12/13** — Ship check: no code blockers, release steps still to run. Built a fix so failed or missing-folder exports are reported honestly (user-passed), and switched the app icon to an Icon Composer file so the Dock no longer shows it on a grey tile. Both user-passed; first release renumbered 1.0 (build 1000).
-- **2026-11-09** — Appearance menu (Match System / Light / Dark) with a full light theme, user-accepted. Found feedback and tips already working; published a shared privacy page the apps' About panels link to, and fixed Magpie's wrong feedback-privacy claim.
-- **2026-11-08** — App-citizenship pass: Feedback/Tip/About (AppCitizenshipKit), Help menu (vendored HelpMenu + 9 topics, Command-?), `.app` renamed to "Stills From Video.app" (internal IDs kept). Merged the performance branch into main and pushed. Installed the v3 stacked app icon, scaled to match sibling icons in the Dock (835 px body on a 1024 px canvas), all 10 sizes; build verified.
 
 ## Backlog (none blocking)
 - **Perf tuning ideas:** raise default zoom 1.0 → ~3 for a friendlier first view; re-tune prefetch pads for the grid layout; tune the 256 in-flight decode cap per hardware.

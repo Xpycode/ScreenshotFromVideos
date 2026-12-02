@@ -1,6 +1,6 @@
 # Scene detection and range export
 
-Approved by the user · December 2, 2026 · [Implementation plan](../IMPLEMENTATION_PLAN.md)
+Approved by the user · December 2, 2026 · [Implementation plan](../docs/sessions/_archive/2026-12-02_SCENE_AND_RANGE_EXPORT_PLAN.md)
 
 ## Problem
 
