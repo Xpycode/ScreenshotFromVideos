@@ -10,9 +10,9 @@ tests="$root/scripts/tests"
 executable="$scratch/RangeViewModelTests-$(uuidgen)"
 swiftc -swift-version 6 -strict-concurrency=complete -module-cache-path "$scratch/cache" \
     "$app/Models/"{RangeExportPlan,ExtractionRequest,ExportFormat}.swift \
-    "$app/Core/"{SourceFrameIndex,SequentialFrameReader,ExtractionPipeline,GroupedExtractionPipeline,FrameExtractor,TimeListGenerator,TimestampFormatter,VideoMetadataLoader}.swift \
+    "$app/Core/"{SourceFrameIndex,SceneScan,SequentialFrameReader,ExtractionPipeline,GroupedExtractionPipeline,FrameExtractor,TimeListGenerator,TimestampFormatter,VideoMetadataLoader}.swift \
     "$app/Services/"{SceneOutputFolder,FilenameTemplater,ImageExportService}.swift \
     "$app/App/"{ExtractionViewModel,Preferences}.swift "$app/Thumbnail/SeekCoalescer.swift" \
-    "$tests/"{NumberedMovieFixture,RangeExportTestSupport,RangeViewModelTests}.swift -o "$executable"
+    "$tests/"{NumberedMovieFixture,RangeExportTestSupport,RangeViewModelTests,RangeSceneWorkflowTests}.swift -o "$executable"
 mkdir "$scratch/output"
 "$executable" "$scratch/output"

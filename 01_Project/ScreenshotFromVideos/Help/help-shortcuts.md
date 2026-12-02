@@ -20,6 +20,7 @@ Click the strip once to focus it.
 | Key | Action |
 |---|---|
 | Q or M | Capture the current frame |
+| I / O | Mark the first / last frame of a range in Ranges mode |
 | Left Arrow / Right Arrow | Previous / next thumbnail |
 | Up Arrow / Down Arrow | Up / down one row |
 | Option-Left Arrow / Option-Right Arrow | Jump back / forward 30 seconds |
@@ -36,4 +37,5 @@ Click the strip once to focus it.
 |---|---|
 | Click a thumbnail | Jump to that frame |
 | Command-click a thumbnail | Capture that frame |
+| Command-click a row in the Ranges list | Add or remove that range from the export selection |
 | Command-scroll over the strip | Zoom the strip |

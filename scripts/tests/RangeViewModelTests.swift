@@ -32,6 +32,7 @@ import Observation
         try await checkLegacyModes(vm, fixture: fixture, folder: folder)
         try await checkRanges(vm)
         try await checkReplacement(vm, url: url, frameCount: fixture.times.count)
+        try await checkSceneWorkflow(in: folder)
         try await checkDrainingWriter(vm, url: url, time: fixture.times[12])
         vm.clear()
         try checkExport(vm.player == nil && vm.sourceFrameIndex == nil, "Clear retained clip")

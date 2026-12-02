@@ -14,8 +14,9 @@ enum FilePickers {
     /// Modal panel for picking one or more video files.
     static func pickVideos() -> [URL] {
         #if DEBUG
-        // Let the helper exercise Open Video again with the same disposable movie.
-        if let source = ProcessInfo.processInfo.environment["STILLS_TEST_MOVIE"] {
+        // Supply a disposable picker result for helper checks of replacement or reload.
+        let environment = ProcessInfo.processInfo.environment
+        if let source = environment["STILLS_TEST_OPEN_MOVIE"] ?? environment["STILLS_TEST_MOVIE"] {
             return [URL(fileURLWithPath: source)]
         }
         #endif

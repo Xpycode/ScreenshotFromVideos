@@ -33,6 +33,13 @@ enum RangeEndpoint {
 struct MarkedRange: Equatable, Identifiable {
     let id = UUID()
     var bounds: ClosedRange<Int>
+    /// Original suggestion, retained when the user corrects either endpoint.
+    let detectedBounds: ClosedRange<Int>?
+
+    init(bounds: ClosedRange<Int>, detectedBounds: ClosedRange<Int>? = nil) {
+        self.bounds = bounds
+        self.detectedBounds = detectedBounds
+    }
 }
 
 @MainActor
@@ -49,6 +56,8 @@ final class ExtractionViewModel {
     @ObservationIgnored private var loadJob: Task<VideoMetadata, Error>?
     @ObservationIgnored private var indexJob: Task<Void, Never>?
     @ObservationIgnored private var clipboardJob: Task<Void, Never>?
+    @ObservationIgnored private var scanJob: (id: UUID, task: Task<Void, Never>)?
+    private let sceneScanner: @Sendable (SourceFrameIndex) async -> SceneScan
 
     // MARK: Output (persisted)
     var outputFolder: URL? {
@@ -94,6 +103,8 @@ final class ExtractionViewModel {
     private(set) var isIndexing = false
     private(set) var indexError: String?
     private(set) var rangeMessage: String?
+    private(set) var isScanning = false
+    private(set) var scanMessage: String?
     private(set) var markedRanges: [MarkedRange] = []
     private var draftFirst: Int?
     var selectedRangeIDs: Set<UUID> = [] {
@@ -145,7 +156,8 @@ final class ExtractionViewModel {
 
     // MARK: - Init
 
-    init() {
+    init(sceneScanner: @escaping @Sendable (SourceFrameIndex) async -> SceneScan = SceneScan.scan(index:)) {
+        self.sceneScanner = sceneScanner
         // Read persisted settings from UserDefaults. Properties have no
         // default values, so these assignments are first-time inits and
         // do NOT trigger didSet — no redundant write-back on launch.
@@ -262,6 +274,8 @@ final class ExtractionViewModel {
         // Keep the task until its final write drains, even when the new clip is already usable.
         job?.task.cancel()
         cancelIndexing()
+        cancelSceneScan()
+        scanMessage = nil
         clipboardJob?.cancel()
         clipboardJob = nil
         seekCoalescer.reset()
@@ -309,6 +323,57 @@ final class ExtractionViewModel {
         indexJob?.cancel()
         indexJob = nil
         isIndexing = false
+    }
+
+    @discardableResult
+    func detectScenes() -> Task<Void, Never>? {
+        guard tab == .ranges, let index = sourceFrameIndex else { return nil }
+        scanJob?.task.cancel()
+        let generation = clipGeneration
+        let id = UUID()
+        isScanning = true
+        scanMessage = "Detecting scenes…"
+        let task = Task {
+            let result = await sceneScanner(index)
+            guard clipGeneration == generation, scanJob?.id == id else { return }
+            switch Task.isCancelled ? .cancelled : result {
+            case .completed(let scenes):
+                mergeDetectedScenes(scenes)
+                scanMessage = scenes.count == 1
+                    ? "No cuts detected."
+                    : "Detected \(scenes.count) scenes."
+            case .cancelled:
+                scanMessage = "Scene detection cancelled."
+            case .failed(let reason):
+                scanMessage = "Scene detection failed: \(reason)"
+            }
+            isScanning = false
+            scanJob = nil
+        }
+        scanJob = (id, task)
+        return task
+    }
+
+    func cancelSceneScan() {
+        guard let scanJob else { return }
+        scanJob.task.cancel()
+        self.scanJob = nil
+        isScanning = false
+        scanMessage = "Scene detection cancelled."
+    }
+
+    private func mergeDetectedScenes(_ scenes: [ClosedRange<Int>]) {
+        let current = Set(scenes)
+        // Keep manual work and selections even if a subsequent scan proposes different cuts.
+        var rows = markedRanges.filter { row in
+            guard let original = row.detectedBounds else { return true }
+            return current.contains(original) || row.bounds != original || selectedRangeIDs.contains(row.id)
+        }
+        var existing = Set(rows.compactMap(\.detectedBounds))
+        for bounds in scenes where existing.insert(bounds).inserted {
+            rows.append(MarkedRange(bounds: bounds, detectedBounds: bounds))
+        }
+        markedRanges = rows
     }
 
     private var selectedBounds: [ClosedRange<Int>] {

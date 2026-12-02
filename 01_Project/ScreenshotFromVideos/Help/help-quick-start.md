@@ -4,6 +4,7 @@
 2. **Choose a mode** under **Mode** in the right-hand panel:
    - **Interval** — a frame every so many seconds or frames.
    - **Manual** — only the frames you capture yourself.
+   - **Ranges** — mark the first and last frames of a range, or click **Detect scenes**. Select the ranges to export and enter the number of frames between stills.
 3. **In Manual mode, capture frames.** Find a moment in the player or thumbnail strip and click **Capture this frame**, or press Q while the strip is focused.
 4. **Pick an output folder** with **Change…** under **Output folder**. The app remembers it next time.
 5. **Set options** if you like: burn in a timestamp, number the files, choose a format.

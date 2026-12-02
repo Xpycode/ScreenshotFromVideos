@@ -20,15 +20,36 @@ struct RangeInspector: View {
                     .font(.caption)
             }
 
-            heading("Marked ranges")
-                .padding(.top, 4)
+            HStack(spacing: 8) {
+                heading("Ranges")
+                Spacer()
+                if vm.isScanning {
+                    ProgressView().controlSize(.small)
+                    RangeButton(title: "Cancel", accessibilityTitle: "Cancel scene detection",
+                                help: "Cancel scene detection") { vm.cancelSceneScan() }
+                        .fixedSize()
+                } else {
+                    RangeButton(title: "Detect scenes", help: "Find suggested ranges at scene cuts") {
+                        vm.detectScenes()
+                    }
+                    .disabled(vm.sourceFrameIndex == nil)
+                    .fixedSize()
+                }
+            }
+            .padding(.top, 4)
+            if let message = vm.scanMessage {
+                Text(message)
+                    .font(.caption)
+            }
             if vm.markedRanges.isEmpty {
                 Text(vm.player == nil ? "Open a video to mark a range."
-                     : "Move the playhead and mark the first and last frames.")
+                     : "Mark the first and last frames, or detect scenes.")
                     .font(.caption)
             } else {
-                RangeList(ranges: vm.markedRanges, selection: $vm.selectedRangeIDs)
-                    .frame(height: CGFloat(min(vm.markedRanges.count, 5)) * RangeList.rowHeight + 4)
+                RangeList(ranges: vm.markedRanges, selection: $vm.selectedRangeIDs,
+                          index: vm.sourceFrameIndex, generation: vm.clipGeneration,
+                          loadPreview: vm.previewImage(for:generation:))
+                    .frame(height: RangeList.visibleHeight(for: vm.markedRanges))
                 Text(selectionHint)
                     .font(.caption)
             }
@@ -121,11 +142,11 @@ struct RangeInspector: View {
         .disabled(!vm.canStepEndpoint(endpoint, by: delta))
         .fixedSize()
     }
+}
 
-    private struct PreviewID: Hashable {
-        let generation: UUID
-        let ordinal: Int
-    }
+private struct PreviewID: Hashable {
+    let generation: UUID
+    let ordinal: Int
 }
 
 /// A new view identity for each clip and ordinal keeps the image and label in sync.
@@ -163,6 +184,7 @@ private struct ExactPreview: View {
 private struct RangeButton: NSViewRepresentable {
     let title: String
     var symbol: String?
+    var accessibilityTitle: String?
     let help: String
     @Environment(\.isEnabled) private var isEnabled
     let action: () -> Void
@@ -177,7 +199,7 @@ private struct RangeButton: NSViewRepresentable {
             button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
             button.imagePosition = .imageOnly
         }
-        button.setAccessibilityLabel(title)
+        button.setAccessibilityLabel(accessibilityTitle ?? title)
         return button
     }
 
@@ -223,29 +245,55 @@ private struct RangeIntervalField: NSViewRepresentable {
     }
 }
 
+private final class RangeTableView: NSTableView {
+    override func mouseDown(with event: NSEvent) {
+        // AppKit can defer collapsing a multi-selection while tracking the click.
+        // Publish the chosen row before an immediate Export can read the previous selection.
+        let selectionModifiers: NSEvent.ModifierFlags = [.shift, .command, .option, .control]
+        if selectedRowIndexes.count > 1, event.modifierFlags.isDisjoint(with: selectionModifiers) {
+            let clicked = row(at: convert(event.locationInWindow, from: nil))
+            if clicked >= 0, selectedRowIndexes.contains(clicked) {
+                selectRowIndexes(IndexSet(integer: clicked), byExtendingSelection: false)
+            }
+        }
+        super.mouseDown(with: event)
+    }
+}
+
 private struct RangeList: NSViewRepresentable {
-    static let rowHeight: CGFloat = 23
     let ranges: [MarkedRange]
     @Binding var selection: Set<UUID>
+    let index: SourceFrameIndex?
+    let generation: UUID
+    let loadPreview: @MainActor (SourceFrameIndex.Frame, UUID) async throws -> CGImage
+
+    static func rowHeight(for range: MarkedRange) -> CGFloat {
+        range.detectedBounds == nil ? 23 : 40
+    }
+
+    static func visibleHeight(for ranges: [MarkedRange]) -> CGFloat {
+        let height = ranges.prefix(5).reduce(CGFloat.zero) { $0 + rowHeight(for: $1) }
+        return min(height, 120) + 4
+    }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeNSView(context: Context) -> NSScrollView {
-        let table = NSTableView()
+        let table = RangeTableView()
         table.autoresizingMask = [.width]
         table.headerView = nil
         table.style = .plain
-        table.rowHeight = Self.rowHeight
         table.intercellSpacing = .zero
         table.allowsMultipleSelection = true
         table.allowsEmptySelection = true
         table.usesAlternatingRowBackgroundColors = true
         table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("range"))
+        column.isEditable = false
         table.addTableColumn(column)
         table.delegate = context.coordinator
         table.dataSource = context.coordinator
-        table.setAccessibilityLabel("Marked ranges")
+        table.setAccessibilityLabel("Ranges")
         let scroll = NSScrollView()
         scroll.borderType = .bezelBorder
         scroll.hasVerticalScroller = true
@@ -257,11 +305,23 @@ private struct RangeList: NSViewRepresentable {
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         guard let table = scroll.documentView as? NSTableView else { return }
         let coordinator = context.coordinator
-        let rowsChanged = coordinator.parent.ranges != ranges
+        let previous = coordinator.parent
         coordinator.parent = self
         coordinator.isUpdating = true
         defer { coordinator.isUpdating = false }
-        if rowsChanged || table.numberOfRows != ranges.count { table.reloadData() }
+        if previous.generation != generation || table.numberOfRows != ranges.count {
+            table.reloadData()
+        } else if previous.ranges != ranges {
+            if previous.ranges.elementsEqual(ranges, by: { $0.id == $1.id }) {
+                table.enumerateAvailableRowViews { rowView, row in
+                    guard ranges.indices.contains(row), previous.ranges[row] != ranges[row],
+                          let cell = rowView.view(atColumn: 0) as? NSView else { return }
+                    coordinator.configure(cell, at: row)
+                }
+            } else {
+                table.reloadData()
+            }
+        }
         let rows = IndexSet(ranges.indices.filter { selection.contains(ranges[$0].id) })
         if table.selectedRowIndexes != rows {
             table.selectRowIndexes(rows, byExtendingSelection: false)
@@ -276,13 +336,40 @@ private struct RangeList: NSViewRepresentable {
 
         func numberOfRows(in tableView: NSTableView) -> Int { parent.ranges.count }
 
+        func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
+            RangeList.rowHeight(for: parent.ranges[row])
+        }
+
         func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
             guard parent.ranges.indices.contains(row) else { return nil }
+            let view: NSView
+            if parent.ranges[row].detectedBounds != nil {
+                let identifier = NSUserInterfaceItemIdentifier("sceneSuggestion")
+                let cell = tableView.makeView(withIdentifier: identifier, owner: self) as? SceneSuggestionCell
+                    ?? SceneSuggestionCell(frame: .zero)
+                cell.identifier = identifier
+                view = cell
+            } else {
+                let field = NSTextField(labelWithString: "")
+                field.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+                field.lineBreakMode = .byTruncatingTail
+                view = field
+            }
+            configure(view, at: row)
+            return view
+        }
+
+        func configure(_ view: NSView, at row: Int) {
             let bounds = parent.ranges[row].bounds
-            let field = NSTextField(labelWithString: "Range \(row + 1)    ·    Frames \(bounds.lowerBound)–\(bounds.upperBound)")
-            field.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
-            field.lineBreakMode = .byTruncatingTail
-            return field
+            if let cell = view as? SceneSuggestionCell, let index = parent.index {
+                let first = index.frames[bounds.lowerBound]
+                let last = index.frames[bounds.upperBound]
+                let generation = parent.generation
+                let load = parent.loadPreview
+                cell.configure(first: first, last: last, generation: generation) { try await load(first, generation) }
+            } else if let field = view as? NSTextField {
+                field.stringValue = "Range \(row + 1)    ·    Frames \(bounds.lowerBound)–\(bounds.upperBound)"
+            }
         }
 
         func tableViewSelectionDidChange(_ notification: Notification) {
@@ -291,5 +378,72 @@ private struct RangeList: NSViewRepresentable {
                 parent.ranges.indices.contains(row) ? parent.ranges[row].id : nil
             })
         }
+    }
+}
+
+private final class SceneSuggestionCell: NSTableCellView {
+    private let thumbnail = NSImageView()
+    private let label = NSTextField(wrappingLabelWithString: "")
+    private var previewID: PreviewID?
+    private var previewTask: Task<Void, Never>?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        thumbnail.imageScaling = .scaleProportionallyUpOrDown
+        thumbnail.setAccessibilityElement(false)
+        label.maximumNumberOfLines = 2
+        label.lineBreakMode = .byTruncatingTail
+        label.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+        for view in [thumbnail as NSView, label] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(view)
+        }
+        imageView = thumbnail
+        textField = label
+        NSLayoutConstraint.activate([
+            thumbnail.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
+            thumbnail.centerYAnchor.constraint(equalTo: centerYAnchor),
+            thumbnail.widthAnchor.constraint(equalToConstant: 48),
+            thumbnail.heightAnchor.constraint(equalToConstant: 32),
+            label.leadingAnchor.constraint(equalTo: thumbnail.trailingAnchor, constant: 6),
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+            label.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) { return nil }
+
+    func configure(first: SourceFrameIndex.Frame, last: SourceFrameIndex.Frame, generation: UUID,
+                   load: @escaping @MainActor () async throws -> CGImage) {
+        let title = "Suggested scene · Frames \(first.ordinal)–\(last.ordinal)"
+        let start = TimestampFormatter.sourceString(from: first.presentationTime)
+        let end = TimestampFormatter.sourceString(from: last.presentationTime)
+        label.stringValue = "\(title)\n\(start) – \(end)"
+        label.setAccessibilityLabel("\(title), from \(start) through \(end)")
+        toolTip = label.accessibilityLabel()
+        let id = PreviewID(generation: generation, ordinal: first.ordinal)
+        guard previewID != id else { return }
+        previewID = id
+        previewTask?.cancel()
+        thumbnail.image = nil
+        previewTask = Task { [weak self] in
+            do {
+                let image = try await load()
+                try Task.checkCancellation()
+                self?.thumbnail.image = NSImage(cgImage: image, size: .zero)
+            } catch {
+                guard !Task.isCancelled else { return }
+                self?.thumbnail.image = NSImage(systemSymbolName: "photo",
+                                                accessibilityDescription: "Preview unavailable")
+                self?.toolTip = error.localizedDescription
+            }
+        }
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        previewID = nil
+        previewTask?.cancel()
+        thumbnail.image = nil
     }
 }
