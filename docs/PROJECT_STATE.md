@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated: 2026-11-13 — v1.0 published (notarized DMG + signed appcast); pre-clear handoff.*
+*Last updated December 2, 2026 — scene and range export spec approved; implementation plan reviewed and revised. Version 1.0 was published November 13.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -10,25 +10,25 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Packages:** adopt MediaKit + FolderAccessKit · source for MediaKit + ImageIOKit — see `docs/PACKAGE-NOTES.md`.
 
 ## Now
-- **Phase:** shipping — v1.0 published; closeout. <!-- Phase changed: 2026-11-12 -->
-- **Focus:** v1.0 closeout — released 2026-11-13 (GitHub Release `v1.0`, appcast live; Sparkle key switched to `eH6j…`).
-- **Plan:** v1.0 release — see `TASKS.md` Active plan (from `/check ship` 2026-11-09). Prior: [performance archive](sessions/_archive/2026-11-06_STRIP_PLAYER_PERFORMANCE_PLAN.md) records 14 completed tasks and one reverted experiment.
+- **Phase** — planning complete for [scene detection and range export](../specs/scene-and-range-export.md). <!-- Phase changed: 2026-12-02 -->
+- **Execution** — the [implementation plan](../IMPLEMENTATION_PLAN.md) is reviewed and revised: 0 of 9 tasks, six waves. Wave 1 is 1.1 (source frame indexing) and 1.2 (scene folders); both are ready. Execution awaits a request. Open gates: confirmation of the Detect scenes controls (5.1) and E1 acceptance.
+- **Release closeout** — see [v1.0 release tasks](../TASKS.md#v10-release-closeout). The [performance archive](sessions/_archive/2026-11-06_STRIP_PLAYER_PERFORMANCE_PLAN.md) records the prior completed performance work.
 - **Blockers:** none for the completed performance and footer work.
-- **Next:** v1.0 is published (GitHub Release `v1.0` + appcast, 2026-11-13). Remaining: clean-account smoke test with an Interval export; portal page `stillsfromvideo` (being built in AppWebsites).
+- **Remaining for v1.0:** clean-account smoke test with an Interval export and the `stillsfromvideo` portal page in AppWebsites.
 - **Done for v1.0** (proposed by `/check ship` 2026-11-09):
   - [ ] A notarized, stapled DMG built from the release commit installs and runs on a clean account *(notarized, stapled, Gatekeeper-accepted 2026-11-13; clean-account install pending)*
   - [ ] Interval and Manual exports write the expected frame count, and failures are reported to the user *(failure reporting + Manual passed 2026-11-12; Interval to confirm in the DMG smoke test)*
   - [x] The appcast has a Sparkle-signed v1.0 item, or v1.0 is explicitly released without auto-update
   - [ ] The About Website link resolves, or is removed for v1.0
   - Everything else → v1.1.
-- **Current handoff:** [2026-11-13 Resume](sessions/2026-11-13.md#resume).
+- **Current handoff:** [2026-12-02 Resume](sessions/2026-12-02.md#resume).
 
 ## Recent
+- **2026-12-02** — Approved the scene and range export spec and planned the work. Each selected scene will export its own folder of stills. A review then tightened the plan: export is tested without the interface first, and cut detection is built into the app.
 - **2026-11-13** — Released Stills From Video 1.0: notarized DMG on GitHub and a signed update feed. Switched the app to the update-signing key this Mac holds so it could ship from here.
 - **2026-11-12/13** — Ship check: no code blockers, release steps still to run. Built a fix so failed or missing-folder exports are reported honestly (user-passed), and switched the app icon to an Icon Composer file so the Dock no longer shows it on a grey tile. Both user-passed; first release renumbered 1.0 (build 1000).
 - **2026-11-09** — Appearance menu (Match System / Light / Dark) with a full light theme, user-accepted. Found feedback and tips already working; published a shared privacy page the apps' About panels link to, and fixed Magpie's wrong feedback-privacy claim.
 - **2026-11-08** — App-citizenship pass: Feedback/Tip/About (AppCitizenshipKit), Help menu (vendored HelpMenu + 9 topics, Command-?), `.app` renamed to "Stills From Video.app" (internal IDs kept). Merged the performance branch into main and pushed. Installed the v3 stacked app icon, scaled to match sibling icons in the Dock (835 px body on a 1024 px canvas), all 10 sizes; build verified.
-- **2026-11-06** — Fresh build and user-confirmed CPU samples complete; independent review found no source defect. Performance plan archived with 14 completed tasks and one reverted experiment. Compact footer/native hover tips also user-accepted after strict build.
 
 ## Backlog (none blocking)
 - **Perf tuning ideas:** raise default zoom 1.0 → ~3 for a friendlier first view; re-tune prefetch pads for the grid layout; tune the 256 in-flight decode cap per hardware.

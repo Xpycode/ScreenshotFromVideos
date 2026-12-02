@@ -1,6 +1,11 @@
 # Tasks
 
 ## Active plan
+
+[Scene detection and range export](IMPLEMENTATION_PLAN.md) — the spec is approved. Tasks 1.1 and 1.2 are ready when implementation is requested.
+
+## v1.0 release closeout
+
 **v1.0 release** (from `/check ship`, 2026-11-09). Done-for-v1.0 criteria live in `docs/PROJECT_STATE.md`.
 - [x] **Report export failures (#4)** — implemented 2026-11-09 (`ExtractionPipeline.Outcome` + output-folder pre-check); **user-passed 2026-11-12**: normal export, deleted folder, read-only folder (Manual mode). Partial-failure wording verified by code reading only.
 - [ ] **About Website link (#6).** `apps.lucesumbrarum.com/stillsfromvideo` 404s (`apps.json` row `portalPage: false`). Publish the portal page, or drop `websiteURL` for v1.0. Feedback, tips and `/privacy` already work.

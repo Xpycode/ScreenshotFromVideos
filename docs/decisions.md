@@ -484,3 +484,21 @@ Live testing showed an earlier-cell border while the readout reached the clip en
 Decisions 11–15 are the retained implementation contract: leaf-owned raw player time, cache-version-aware cell equality, latest-intent single-flight seeking, measured visible demand, bounded fresh-generator retry and the explicitly revised progressive-refresh policy. Decision 8 continues to reject shared-generator reuse; a batch-ID guard was tried and reverted, not a successful optimization.
 
 The [archived plan](sessions/_archive/2026-11-06_STRIP_PLAYER_PERFORMANCE_PLAN.md) closes 14 tasks with one reverted experiment. Independent read-only closeout review found no concrete source defect. Default playback isolation is supported by retained named-body trace evidence; shuttle uses the same source-reviewed observation path but was not directly profiled. Current-source strict build and prior manual acceptance are retained. CPU results are historical/unpaired comparisons, and zoom cue timing/cache state do not establish a cold-decode performance win. See the [evidence archive](sessions/_archive/2026-11-06_STRIP_PLAYER_PERFORMANCE_EVIDENCE.md).
+
+## 17. Sample and count each selected range independently
+
+**December 2, 2026 · Approved export behavior.** The existing Interval mode samples a whole clip and Manual collects individual timestamps. A flat list of unique source times loses which scene requested a frame when ranges overlap.
+
+For scene and range export, count displayed frames from each range’s first frame through its inclusive end. Each selection owns an output folder. A frame shared by two sampling schedules produces a file in each folder, and both files contribute to the preview count. Original video timestamps identify the source moment across folders. This gives each folder a complete, independently usable sequence. The choice of scene detector is pending feasibility work. [Approved spec](../specs/scene-and-range-export.md) · [Implementation plan](../IMPLEMENTATION_PLAN.md)
+
+## 18. Detect cuts in the app; do not adopt the shared detector package
+
+**December 2, 2026 · User-approved after plan review.** The sibling `MediaKitSceneDetect` detector compares 100 sparse samples, reports the requested sample time and returns an empty array on timeout. It cannot place a cut on an exact frame or tell a timeout from a clip with no cuts. Its package also brings a second dependency and a local path the public repository cannot reproduce.
+
+Implement detection in the app as one dense pass at reduced size: a small brightness grid per frame, compared with the previous frame, with a changed-cell share to ignore cursor motion and a short look-ahead to reject flashes. A global histogram was rejected because it cannot separate two screens with the same colours. The approach still has to qualify on fixtures in task 2.2 before it ships; thresholds are tuned there. [Implementation plan](../IMPLEMENTATION_PLAN.md)
+
+## 19. Mark ranges at the playhead, with the inspector preview as authority
+
+**December 2, 2026 · User-approved after plan review.** Thumbnail cells sit at evenly spaced times and decode loosely, so a cell cannot identify an exact source frame.
+
+Ranges is a third tab beside Interval and Manual. Mark First and Mark Last buttons in the Range inspector, and the I and O keys on the strip, mark the frame under the playhead. Each endpoint has single-frame step buttons and an exact-frame preview, which is the authority for what will be exported. The strip shows the marked span as a highlight. Click-to-seek, Command-click capture and the existing strip keys are unchanged. [Implementation plan](../IMPLEMENTATION_PLAN.md)
