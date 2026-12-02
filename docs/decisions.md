@@ -497,6 +497,8 @@ For scene and range export, count displayed frames from each range’s first fra
 
 Implement detection in the app as one dense pass at reduced size: a small brightness grid per frame, compared with the previous frame, with a changed-cell share to ignore cursor motion and a short look-ahead to reject flashes. A global histogram was rejected because it cannot separate two screens with the same colours. The approach still has to qualify on fixtures in task 2.2 before it ships; thresholds are tuned there. [Implementation plan](../IMPLEMENTATION_PLAN.md)
 
+**December 2, 2026 · Task 2.2 qualification passed.** The headless probe placed seven cuts on the correct source frames across 13 numbered movies (332/332 decoded and indexed). It retained a three-frame shot and suppressed the scroll, cursor and five white-flash controls, including three-frame flashes at 24 and 29.97 fps. Interrupted and damaged reads returned distinct cancellation or failure outcomes. On the recorded window it found precisely the two inspected appearance changes, at frames 45 and 102. All 117 indexed times matched the image generator’s returned times. Use the measured 24 × 16 grid, mean difference of 40, 22% changed cells and cadence-aware 100 ms flash check for task 3.2. A brief cutaway returning to identical content can be suppressed along with flashes. [Measurements, source movie and boundary images](validation/scene-detection/README.md)
+
 ## 19. Mark ranges at the playhead, with the inspector preview as authority
 
 **December 2, 2026 · User-approved after plan review.** Thumbnail cells sit at evenly spaced times and decode loosely, so a cell cannot identify an exact source frame.
