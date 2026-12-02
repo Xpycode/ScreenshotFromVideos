@@ -4,10 +4,10 @@
 //
 //  Inspector side of the HSplitView shell. Sections (each separated by a
 //  Divider with vertical padding):
-//    1. Mode picker (Interval / Manual)
-//    2. Interval params      (visible when tab == .interval)
-//    3. Manual timestamps    (visible when tab == .manual)
-//    4. Output folder
+//    1. Mode picker (Interval / Manual / Ranges)
+//    2. Controls for the selected mode
+//    3. Output folder
+//    4. Format
 //    5. Options (toggles + DisclosureGroup for advanced)
 //    6. Export footer (progress, per-frame caption, Export / Cancel)
 //
@@ -28,13 +28,15 @@ struct RightPaneView: View {
                     modeSection
                     sectionDivider
 
-                    if vm.tab == .interval {
+                    switch vm.tab {
+                    case .interval:
                         intervalSection
-                        sectionDivider
-                    } else {
+                    case .manual:
                         manualSection
-                        sectionDivider
+                    case .ranges:
+                        RangeInspector(vm: vm)
                     }
+                    sectionDivider
 
                     outputSection
                     sectionDivider
@@ -69,6 +71,7 @@ struct RightPaneView: View {
                 items: [
                     ("Interval", ExtractionTab.interval),
                     ("Manual", ExtractionTab.manual),
+                    ("Ranges", ExtractionTab.ranges),
                 ],
                 selection: $vm.tab
             )
@@ -334,7 +337,9 @@ struct RightPaneView: View {
         VStack(alignment: .leading, spacing: 8) {
             if vm.metadata != nil && !vm.isRunning {
                 let n = vm.previewFrameCount
-                Text("\(n) frame\(n == 1 ? "" : "s") will be exported")
+                Text(vm.tab == .ranges
+                     ? "\(n) image file\(n == 1 ? "" : "s") will be exported"
+                     : "\(n) frame\(n == 1 ? "" : "s") will be exported")
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryText)
             }
@@ -371,7 +376,7 @@ struct RightPaneView: View {
                     }
                     .buttonStyle(FCPButtonStyle())
                     .keyboardShortcut(.cancelAction)
-                } else if !vm.lastExportedURLs.isEmpty {
+                } else if vm.hasExportToReveal {
                     Button {
                         vm.revealInFinder()
                     } label: {

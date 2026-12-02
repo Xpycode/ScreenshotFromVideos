@@ -30,6 +30,7 @@ enum Preferences {
         static let intervalUnit      = "intervalUnit"
         static let intervalSeconds   = "intervalSeconds"
         static let intervalFrames    = "intervalFrames"
+        static let rangeInterval     = "rangeInterval"
         static let overlayEnabled    = "overlay.enabled"
         static let overlayPosition   = "overlay.position"
         static let overlayFontPercent = "overlay.fontPercent"
@@ -66,6 +67,11 @@ enum Preferences {
     static func intervalFrames() -> Int {
         let v = defaults.integer(forKey: Key.intervalFrames)
         return v > 0 ? v : 60
+    }
+
+    static func rangeInterval() -> Int {
+        let value = defaults.integer(forKey: Key.rangeInterval)
+        return value > 0 ? value : 1
     }
 
     static func overlay() -> OverlaySettings {
@@ -140,6 +146,10 @@ enum Preferences {
 
     static func setIntervalFrames(_ v: Int) {
         defaults.set(v, forKey: Key.intervalFrames)
+    }
+
+    static func setRangeInterval(_ value: Int) {
+        defaults.set(value, forKey: Key.rangeInterval)
     }
 
     static func setOverlay(_ o: OverlaySettings) {

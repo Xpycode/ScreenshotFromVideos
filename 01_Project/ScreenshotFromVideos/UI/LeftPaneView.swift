@@ -117,6 +117,7 @@ struct LeftPaneView: View {
                 Group {
                     if let stripModel {
                         ThumbnailStripView(model: stripModel, player: vm.player, vm: vm)
+                            .id(ObjectIdentifier(stripModel))
                     } else {
                         Theme.secondaryBackground
                     }
@@ -130,7 +131,7 @@ struct LeftPaneView: View {
                 .padding(.vertical, 8)
                 .background(Theme.secondaryBackground)
         }
-        .task(id: vm.metadata) {
+        .task(id: vm.clipGeneration) {
             rebuildStripModel()
         }
         .simultaneousGesture(pinch)

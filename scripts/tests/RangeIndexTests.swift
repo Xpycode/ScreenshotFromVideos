@@ -126,6 +126,10 @@ struct RangeTestFailure: LocalizedError {
         let edited = url.deletingLastPathComponent().appendingPathComponent("edited.mov")
         let index = try await SourceFrameIndex.build(asset: composition, sourceURL: edited)
         try check(index.frames.count == 6 && index.duration == CMTime(value: 5, timescale: 10), "Edited track and movie duration")
+        let spans = index.displaySpans(for: 0...5)
+        try check(spans == [CMTimeRange(start: .zero, duration: tenth),
+                            CMTimeRange(start: tenth + tenth, duration: tenth)],
+                  "Highlighted ranges omit empty edits and trailing non-video time")
         try check(index.frame(at: tenth) == nil, "Start of empty edit")
         try check(index.frame(at: CMTime(value: 15, timescale: 100)) == nil, "Inside empty edit")
         try check(index.frame(at: CMTime(value: 2, timescale: 10))?.ordinal == 3, "Video resumes after empty edit")

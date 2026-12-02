@@ -105,6 +105,17 @@ struct SourceFrameIndex: Sendable {
         }
     }
 
+    /// Half-open display spans, omitting empty video edits and any trailing audio.
+    func displaySpans(for ordinals: ClosedRange<Int>) -> [CMTimeRange] {
+        let after = ordinals.upperBound + 1
+        let end = frames.indices.contains(after) ? frames[after].presentationTime : duration
+        let span = CMTimeRange(start: frames[ordinals.lowerBound].presentationTime, end: end)
+        return mediaRanges.compactMap { media in
+            let overlap = CMTimeRangeGetIntersection(span, otherRange: media)
+            return overlap.isValid && !overlap.isEmpty ? overlap : nil
+        }
+    }
+
     /// The most recent frame at the playhead, including a held frame or the movie's end.
     func frame(at time: CMTime) -> Frame? {
         guard time.isNumeric, time <= duration else { return nil }

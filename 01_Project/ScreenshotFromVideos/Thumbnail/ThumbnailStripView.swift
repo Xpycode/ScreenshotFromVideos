@@ -20,7 +20,7 @@ struct ThumbnailStripView: View {
     let vm: ExtractionViewModel
 
     @State private var activeIndex: Int = -1
-    @State private var seekCoalescer = SeekCoalescer()
+    private var seekCoalescer: SeekCoalescer { vm.seekCoalescer }
     @State private var visibleRows: ClosedRange<Int> = 0...0
     @State private var scrollViewport = ThumbnailViewport(size: .zero, offsetY: 0)
     @State private var viewportSize: CGSize = .zero
@@ -51,6 +51,7 @@ struct ThumbnailStripView: View {
     var body: some View {
         VStack(spacing: 0) {
             StripTransportBar(model: model, player: player,
+                              frameIndex: vm.tab == .ranges ? vm.sourceFrameIndex : nil,
                               togglePlayPause: togglePlayPause, stripFocused: $stripFocused)
             grid
             zoomControlRow
@@ -126,6 +127,7 @@ struct ThumbnailStripView: View {
                     spacing: 1
                 ) {
                     let allTimes = times
+                    let highlighted = model.highlightedCells(in: vm.rangeHighlightTimes)
                     ForEach(allTimes.indices, id: \.self) { idx in
                         let time = allTimes[idx]
                         ThumbnailCellView(
@@ -143,7 +145,8 @@ struct ThumbnailStripView: View {
                             onCmdTap: { tappedTime in
                                 vm.captureFrame(at: tappedTime)
                             },
-                            manualPinned: isPinned(at: time)
+                            manualPinned: isPinned(at: time),
+                            rangeHighlighted: highlighted.contains(idx)
                         )
                         .equatable()
                         .frame(width: cellW, height: cellH)
@@ -236,6 +239,7 @@ struct ThumbnailStripView: View {
             model.resetZoom()
             return .handled
         }
+        .rangeMarkKeys(vm)
         .onKeyPress(keys: [.init("m"), .init("M"), .init("q"), .init("Q")]) { press in
             guard !press.modifiers.contains(.command),
                   !press.modifiers.contains(.option),
@@ -339,8 +343,6 @@ struct ThumbnailStripView: View {
         .onScrollPhaseChange { _, new in
             model.onScrollPhaseChange(isScrolling: new.isScrolling)
         }
-        .onChange(of: playerIdentity) { _, _ in seekCoalescer.reset() }
-        .onDisappear { seekCoalescer.reset() }
         .task(id: playerIdentity) {
             await observePlayerTime()
         }
@@ -425,11 +427,7 @@ struct ThumbnailStripView: View {
         defer {
             if let monitor { NSEvent.removeMonitor(monitor) }
         }
-        do {
-            try await Task.sleep(nanoseconds: .max)
-        } catch {
-            // cancelled — defer removes the monitor
-        }
+        await waitForStripTaskCancellation()
     }
 
     // A cell is "pinned" if any manual time falls within half a cell-interval
@@ -558,9 +556,14 @@ struct ThumbnailStripView: View {
             followScrollWork?.cancel()
             followScrollWork = nil
         }
-        do { try await Task.sleep(nanoseconds: .max) }
-        catch { /* Cancellation removes the observer and pending scrolling. */ }
+        await waitForStripTaskCancellation()
     }
+}
+
+/// Keep each registration alive until its SwiftUI task is cancelled, then let its defer remove it.
+private func waitForStripTaskCancellation() async {
+    let lifetime = AsyncStream<Void> { _ in }
+    for await _ in lifetime {}
 }
 
 /// Shared only on the main actor; queued observer callbacks become inert on teardown.
@@ -599,6 +602,7 @@ private struct ActiveCellBoundsKey: PreferenceKey {
 private struct StripTransportBar: View {
     let model: StripModel
     let player: AVPlayer?
+    let frameIndex: SourceFrameIndex?
     let togglePlayPause: () -> Void
     let stripFocused: FocusState<Bool>.Binding
     @State private var currentTime: CMTime = .zero
@@ -662,8 +666,11 @@ private struct StripTransportBar: View {
         TimestampFormatter.timecode(from: currentTime, fps: model.nominalFPS)
     }
 
-    private var frameNumber: Int {
-        TimestampFormatter.frameNumber(from: currentTime, fps: model.nominalFPS)
+    private var frameNumber: String {
+        if let frameIndex {
+            return frameIndex.frame(at: currentTime).map { String($0.ordinal) } ?? "—"
+        }
+        return String(TimestampFormatter.frameNumber(from: currentTime, fps: model.nominalFPS))
     }
 
     private var totalFrames: Int {
@@ -704,8 +711,7 @@ private struct StripTransportBar: View {
             lifetime.isActive = false
             player.removeTimeObserver(token)
         }
-        do { try await Task.sleep(nanoseconds: .max) }
-        catch { /* Cancellation removes the observer. */ }
+        await waitForStripTaskCancellation()
     }
 
     // Keep status delivery attached to the view, without an AsyncPublisher

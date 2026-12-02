@@ -95,6 +95,35 @@ final class StripModel {
         return times
     }
 
+    /// Highlight sampled playhead positions inside the range. A range shorter than the
+    /// spacing can fall between thumbnails, so use its nearest cell in that case.
+    func highlightedCells(in spans: [CMTimeRange]) -> IndexSet {
+        guard !spans.isEmpty else { return [] }
+        let times = allTimes
+        guard !times.isEmpty else { return [] }
+        func lowerBound(_ target: CMTime) -> Int {
+            var low = 0, high = times.count
+            while low < high {
+                let mid = low + (high - low) / 2
+                if times[mid] < target { low = mid + 1 } else { high = mid }
+            }
+            return low
+        }
+
+        var cells = IndexSet()
+        for span in spans {
+            let start = lowerBound(span.start), end = lowerBound(span.end)
+            if start < end {
+                cells.insert(integersIn: start..<end)
+            } else {
+                let next = min(start, times.count - 1), previous = max(0, next - 1)
+                let nearest = span.start - times[previous] < times[next] - span.start ? previous : next
+                cells.insert(nearest)
+            }
+        }
+        return cells
+    }
+
     func thumbnailTimes(in range: ClosedRange<Double>) -> [CMTime] {
         guard density > 0, range.upperBound > range.lowerBound, thumbnailCount > 0 else { return [] }
         let all = allTimes
