@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated December 2, 2026 — implementation underway for scene and range export. Version 1.0 was published November 13.*
+*Last updated December 2, 2026 — grouped still export verified and hard-cut detection qualified. Version 1.0 was published November 13.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -11,7 +11,7 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 
 ## Now
 - **Phase** — implementing [scene detection and range export](../specs/scene-and-range-export.md). <!-- Phase changed: 2026-12-02 -->
-- **Execution** — the [implementation plan](../IMPLEMENTATION_PLAN.md) has 2 of 9 tasks complete on `feature/range-export`. Wave 2 (2.1 and 2.2) has its code prerequisites. Measurements need non-private recordings. The Detect scenes controls (5.1) and product acceptance (E1) remain open.
+- **Execution** — the [implementation plan](../IMPLEMENTATION_PLAN.md) has 4 of 9 tasks complete on `feature/range-export`. Wave 3 is ready for the manual Ranges interface (3.1) and production scene scan (3.2). The visible 3.1 export needs a helper slot. The Detect scenes controls (5.1) and product acceptance (E1) remain open.
 - **Release closeout** — see [v1.0 release tasks](../TASKS.md#v10-release-closeout). The [performance archive](sessions/_archive/2026-11-06_STRIP_PLAYER_PERFORMANCE_PLAN.md) records the prior completed performance work.
 - **Blockers:** none for the completed performance and footer work.
 - **Remaining for v1.0:** clean-account smoke test with an Interval export and the `stillsfromvideo` portal page in AppWebsites.
@@ -21,9 +21,10 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
   - [x] The appcast has a Sparkle-signed v1.0 item, or v1.0 is explicitly released without auto-update
   - [ ] The About Website link resolves, or is removed for v1.0
   - Everything else → v1.1.
-- **Current handoff:** [2026-12-02 Resume](sessions/2026-12-02.md#resume).
+- **Current handoff:** [Resume after Wave 1](sessions/2026-12-02.md#resume-after-wave-1).
 
 ## Recent
+- **2026-12-02** — Verified grouped PNG exports on disk and qualified hard-cut detection on numbered clips and a recorded window.
 - **2026-12-02** — Verified source frame identity against five numbered videos and verified repeat exports allocate fresh scene folders.
 - **2026-12-02** — Approved the scene and range export spec and planned the work. Each selected scene will export its own folder of stills. A review then tightened the plan: export is tested without the interface first, and cut detection is built into the app.
 - **2026-11-13** — Released Stills From Video 1.0: notarized DMG on GitHub and a signed update feed. Switched the app to the update-signing key this Mac holds so it could ship from here.

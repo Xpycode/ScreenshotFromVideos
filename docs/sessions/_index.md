@@ -2,7 +2,7 @@
 
 | Date | Focus |
 |------|-------|
-| [2026-12-02](2026-12-02.md) | Recovered the checkout, approved the scene and range export spec, and prepared a plan. A three-agent review against source and web references then revised it to nine tasks in six waves; decisions 18 (in-app cut detection) and 19 (mark ranges at the playhead) approved. Next: on request, branch `feature/range-export` and start Wave 1. 10 Backlog / 1 Inbox. |
+| [2026-12-02](2026-12-02.md) | Approved and reviewed the scene and range export plan. Wave 1 verified 146 frame IDs and timestamps across five videos, safe repeat folder creation and the Debug build. Next up are export engine measurements and hard-cut detection on non-private recordings. |
 | [2026-11-13](2026-11-13.md) | Released Stills From Video 1.0: switched Sparkle key to `eH6j…` (this Mac's), fixed release.sh notary profile + pipefail, notarized DMG on GitHub Release `v1.0`, signed appcast live; CHANGELOG drafted. Next: clean-account smoke test (Interval export), portal page via AppWebsites. 10 Backlog / 1 Inbox. |
 | [2026-11-12](2026-11-12.md) | `/check ship` (0 code blockers) → v1.0 Active plan + v1.1 Backlog. Export-failure fix (#4) and Icon Composer icon built and user-passed; first release renumbered 1.0 / build 1000 (13th). Next: Website link (publish or remove), then DMG on the Sparkle-key Mac or without auto-update. 10 Backlog / 1 Inbox. |
 | [2026-11-09](2026-11-09.md) | Step 4: Appearance menu (Match System / Light / Dark) with a full light theme, user-accepted. Feedback and tips were already live via `apps.json`; published a shared portal privacy page with a `/privacy` stub, and fixed Magpie's feedback claim. Next: `/check ship`. 5 Backlog / 1 Inbox. |
