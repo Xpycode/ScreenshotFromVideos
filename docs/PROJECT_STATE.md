@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated December 2, 2026 — scene and range export spec approved; implementation plan reviewed and revised. Version 1.0 was published November 13.*
+*Last updated December 2, 2026 — implementation underway for scene and range export. Version 1.0 was published November 13.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -10,8 +10,8 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Packages:** adopt MediaKit + FolderAccessKit · source for MediaKit + ImageIOKit — see `docs/PACKAGE-NOTES.md`.
 
 ## Now
-- **Phase** — planning complete for [scene detection and range export](../specs/scene-and-range-export.md). <!-- Phase changed: 2026-12-02 -->
-- **Execution** — the [implementation plan](../IMPLEMENTATION_PLAN.md) is reviewed and revised: 0 of 9 tasks, six waves. Wave 1 is 1.1 (source frame indexing) and 1.2 (scene folders); both are ready. Execution awaits a request. Open gates: confirmation of the Detect scenes controls (5.1) and E1 acceptance.
+- **Phase** — implementing [scene detection and range export](../specs/scene-and-range-export.md). <!-- Phase changed: 2026-12-02 -->
+- **Execution** — the [implementation plan](../IMPLEMENTATION_PLAN.md) has 2 of 9 tasks complete on `feature/range-export`. Wave 2 (2.1 and 2.2) has its code prerequisites. Measurements need non-private recordings. The Detect scenes controls (5.1) and product acceptance (E1) remain open.
 - **Release closeout** — see [v1.0 release tasks](../TASKS.md#v10-release-closeout). The [performance archive](sessions/_archive/2026-11-06_STRIP_PLAYER_PERFORMANCE_PLAN.md) records the prior completed performance work.
 - **Blockers:** none for the completed performance and footer work.
 - **Remaining for v1.0:** clean-account smoke test with an Interval export and the `stillsfromvideo` portal page in AppWebsites.
@@ -24,6 +24,7 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Current handoff:** [2026-12-02 Resume](sessions/2026-12-02.md#resume).
 
 ## Recent
+- **2026-12-02** — Verified source frame identity against five numbered videos and verified repeat exports allocate fresh scene folders.
 - **2026-12-02** — Approved the scene and range export spec and planned the work. Each selected scene will export its own folder of stills. A review then tightened the plan: export is tested without the interface first, and cut detection is built into the app.
 - **2026-11-13** — Released Stills From Video 1.0: notarized DMG on GitHub and a signed update feed. Switched the app to the update-signing key this Mac holds so it could ship from here.
 - **2026-11-12/13** — Ship check: no code blockers, release steps still to run. Built a fix so failed or missing-folder exports are reported honestly (user-passed), and switched the app icon to an Icon Composer file so the Dock no longer shows it on a grey tile. Both user-passed; first release renumbered 1.0 (build 1000).

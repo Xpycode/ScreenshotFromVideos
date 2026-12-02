@@ -2,7 +2,7 @@
 
 ## Active plan
 
-[Scene detection and range export](IMPLEMENTATION_PLAN.md) — the spec is approved. Tasks 1.1 and 1.2 are ready when implementation is requested.
+[Scene detection and range export](IMPLEMENTATION_PLAN.md) — see the plan for task status, verification and remaining gates.
 
 ## v1.0 release closeout
 
