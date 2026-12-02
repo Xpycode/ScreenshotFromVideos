@@ -240,6 +240,12 @@ struct LeftPaneView: View {
 
     // MARK: - Burn-in preview
 
+    private var burnInTimestamp: String {
+        guard vm.tab == .ranges else { return currentTimeString }
+        guard let time = vm.player?.currentTime(), let frame = vm.sourceFrameIndex?.frame(at: time) else { return "" }
+        return TimestampFormatter.sourceString(from: frame.presentationTime)
+    }
+
     /// WYSIWYG-ish preview of the export timestamp overlay, pinned to the actual
     /// letterboxed video rect (not the pane) so corner + relative size match what
     /// `ImageExportService.applyTextOverlay` will burn in. Live time comes from
@@ -256,7 +262,7 @@ struct LeftPaneView: View {
                 let fontSize = rect.height * CGFloat(vm.overlay.fontPercent)
                 let inset = fontSize * 0.4   // matches applyTextOverlay's padding
                 TimelineView(.periodic(from: .now, by: 1.0 / 30.0)) { _ in
-                    Text(currentTimeString)
+                    Text(burnInTimestamp)
                         .font(.system(size: fontSize, weight: .semibold).monospacedDigit())
                         .foregroundStyle(.white)
                         .shadow(color: .black, radius: 1)

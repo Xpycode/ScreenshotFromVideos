@@ -13,6 +13,12 @@ import UniformTypeIdentifiers
 enum FilePickers {
     /// Modal panel for picking one or more video files.
     static func pickVideos() -> [URL] {
+        #if DEBUG
+        // Let the helper exercise Open Video again with the same disposable movie.
+        if let source = ProcessInfo.processInfo.environment["STILLS_TEST_MOVIE"] {
+            return [URL(fileURLWithPath: source)]
+        }
+        #endif
         let panel = NSOpenPanel()
         panel.title = "Choose Videos"
         panel.canChooseFiles = true
