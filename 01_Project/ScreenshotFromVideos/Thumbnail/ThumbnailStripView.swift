@@ -200,6 +200,14 @@ struct ThumbnailStripView: View {
                     model.onVisibleRangeChange(projection.timeRange)
                 }
             }
+            .onChange(of: vm.rangeNavigation) { _, request in
+                guard let request, let first = model.activeThumbnail(at: request.time) else { return }
+                let previous = max(0, first - 1)
+                let rows = (previous / cellsPerRow)...(first / cellsPerRow)
+                guard !rows.allSatisfy(visibleRows.contains) else { return }
+                let fits = viewport.size.height >= CGFloat(rows.count) * (cellH + 1)
+                proxy.scrollTo(fits ? previous : first, anchor: fits ? .top : .center)
+            }
             .onChange(of: seekScrollTarget) { _, target in
                 guard let target else { return }
                 withAnimation(.easeInOut(duration: 0.15)) {
@@ -530,7 +538,11 @@ struct ThumbnailStripView: View {
                     do { try await Task.sleep(for: .milliseconds(150)) }
                     catch { return }
                     seekScrollWork = nil
-                    seekScrollTarget = activeIndex
+                    // A scene selection positions the strip one thumbnail before the cut.
+                    // Keep that context when the player confirms the same seek.
+                    if vm.rangeNavigation?.time != time || !visibleRows.contains(activeIndex / cellsPerRow) {
+                        seekScrollTarget = activeIndex
+                    }
                 }
             }
         }

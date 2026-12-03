@@ -8,7 +8,10 @@ struct RangeInspector: View {
         VStack(alignment: .leading, spacing: 8) {
             if vm.isScanning {
                 HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
+                    ProgressView(value: Double(vm.scannedFrameCount),
+                                 total: Double(vm.sourceFrameIndex?.frames.count ?? 1))
+                        .progressViewStyle(.linear)
+                        .accessibilityLabel("Scene detection progress")
                     RangeButton(title: "Cancel", accessibilityTitle: "Cancel scene detection",
                                 help: "Cancel scene detection") { vm.cancelSceneScan() }
                         .fixedSize()
@@ -45,6 +48,7 @@ struct RangeInspector: View {
             } else {
                 RangeList(ranges: vm.markedRanges, selection: $vm.selectedRangeIDs,
                           index: vm.sourceFrameIndex, generation: vm.clipGeneration,
+                          showSelection: vm.showSelectedRange,
                           loadPreview: vm.previewImage(for:generation:))
                     .frame(height: RangeList.visibleHeight(for: vm.markedRanges))
                 Text(selectionHint)
@@ -72,6 +76,9 @@ struct RangeInspector: View {
     private var sceneStatus: String? {
         if vm.isIndexing { return "Indexing source frames…" }
         if vm.player == nil { return "Open a video to detect scenes." }
+        if vm.isScanning, let total = vm.sourceFrameIndex?.frames.count {
+            return "Detecting scenes… \(vm.scannedFrameCount.formatted()) of \(total.formatted()) frames"
+        }
         return vm.indexError ?? vm.scanMessage
     }
 
@@ -249,17 +256,22 @@ private struct RangeIntervalField: NSViewRepresentable {
 }
 
 private final class RangeTableView: NSTableView {
+    var revisitSelection: (() -> Void)?
+
     override func mouseDown(with event: NSEvent) {
         // AppKit can defer collapsing a multi-selection while tracking the click.
         // Publish the chosen row before an immediate Export can read the previous selection.
         let selectionModifiers: NSEvent.ModifierFlags = [.shift, .command, .option, .control]
-        if selectedRowIndexes.count > 1, event.modifierFlags.isDisjoint(with: selectionModifiers) {
-            let clicked = row(at: convert(event.locationInWindow, from: nil))
+        let clicked = row(at: convert(event.locationInWindow, from: nil))
+        let plainClick = event.modifierFlags.isDisjoint(with: selectionModifiers)
+        let revisiting = plainClick && clicked >= 0 && selectedRowIndexes == IndexSet(integer: clicked)
+        if selectedRowIndexes.count > 1, plainClick {
             if clicked >= 0, selectedRowIndexes.contains(clicked) {
                 selectRowIndexes(IndexSet(integer: clicked), byExtendingSelection: false)
             }
         }
         super.mouseDown(with: event)
+        if revisiting { revisitSelection?() }
     }
 }
 
@@ -268,6 +280,7 @@ private struct RangeList: NSViewRepresentable {
     @Binding var selection: Set<UUID>
     let index: SourceFrameIndex?
     let generation: UUID
+    let showSelection: @MainActor () -> Void
     let loadPreview: @MainActor (SourceFrameIndex.Frame, UUID) async throws -> CGImage
 
     static func rowHeight(for range: MarkedRange) -> CGFloat {
@@ -294,6 +307,7 @@ private struct RangeList: NSViewRepresentable {
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("range"))
         column.isEditable = false
         table.addTableColumn(column)
+        table.revisitSelection = { [weak coordinator = context.coordinator] in coordinator?.parent.showSelection() }
         table.delegate = context.coordinator
         table.dataSource = context.coordinator
         table.setAccessibilityLabel("Ranges")
@@ -377,9 +391,13 @@ private struct RangeList: NSViewRepresentable {
 
         func tableViewSelectionDidChange(_ notification: Notification) {
             guard !isUpdating, let table = notification.object as? NSTableView else { return }
-            parent.selection = Set(table.selectedRowIndexes.compactMap { row in
+            let ids = Set(table.selectedRowIndexes.compactMap { row in
                 parent.ranges.indices.contains(row) ? parent.ranges[row].id : nil
             })
+            parent.selection = ids
+            if ids.count == 1, NSEvent.modifierFlags.isDisjoint(with: [.command, .shift]) {
+                parent.showSelection()
+            }
         }
     }
 }

@@ -23,8 +23,13 @@ extension RangeViewModelTests {
         try checkExport(vm.selectedRangeIDs.isEmpty && !vm.canExport, "New suggestions started selected")
         let second = vm.markedRanges[1].id
         vm.selectedRangeIDs = Set(vm.markedRanges.map(\.id))
+        vm.showSelectedRange()
+        try checkExport(vm.rangeNavigation == nil, "Multi-selection moved the playhead")
         try await expectExport(vm, groups: [[0, 4, 8], [10, 14, 18]])
         vm.selectedRangeIDs = [second]
+        vm.showSelectedRange()
+        try checkExport(vm.rangeNavigation?.time == vm.sourceFrameIndex?.frames[10].presentationTime,
+                        "Scene selection did not navigate to the first indexed frame")
         try await expectExport(vm, groups: [[10, 14, 18]])
         vm.stepEndpoint(.first, by: 1)
         guard let first = vm.endpointFrame(.first), let last = vm.endpointFrame(.last),
@@ -105,7 +110,12 @@ extension RangeViewModelTests {
 
     private static func checkScanLifecycle(cut: URL, replacement: URL, folder: URL) async throws {
         let scanner = ControlledScanner()
-        let vm = ExtractionViewModel { _ in await scanner.scan() }
+        let vm = ExtractionViewModel { _, progress in
+            await progress(3)
+            let result = await scanner.scan()
+            await progress(15)
+            return result
+        }
         vm.tab = .ranges
         vm.rangeIntervalText = "4"
         vm.setOutputFolder(folder)
@@ -119,6 +129,7 @@ extension RangeViewModelTests {
         let selection = vm.selectedRangeIDs
 
         let cancelled = try await scanner.begin(vm)
+        try checkExport(vm.scannedFrameCount == 3, "Live scan did not publish its frame count")
         vm.cancelSceneScan()
         try checkExport(!vm.isScanning && vm.scanMessage?.localizedCaseInsensitiveContains("cancel") == true,
                         "Cancel did not report its outcome")
@@ -206,12 +217,14 @@ private struct ScanState: Equatable {
     let rows: [MarkedRange]
     let selection: Set<UUID>
     let scanning: Bool
+    let progress: Int?
     let message: String?
 
     @MainActor init(_ vm: ExtractionViewModel) {
         rows = vm.markedRanges
         selection = vm.selectedRangeIDs
         scanning = vm.isScanning
+        progress = vm.isScanning ? vm.scannedFrameCount : nil
         message = vm.scanMessage
     }
 }

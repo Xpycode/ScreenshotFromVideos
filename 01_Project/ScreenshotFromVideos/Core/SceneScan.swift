@@ -7,12 +7,14 @@ enum SceneScan: Sendable {
     case cancelled
     case failed(String)
 
-    static func scan(index: SourceFrameIndex) async -> Self {
-        await read(index: index) { output, _, _ in output.copyNextSampleBuffer() }.outcome
+    typealias ProgressHandler = @MainActor @Sendable (Int) -> Void
+
+    static func scan(index: SourceFrameIndex, progress: ProgressHandler = { _ in }) async -> Self {
+        await read(index: index, progress: progress) { output, _, _ in output.copyNextSampleBuffer() }.outcome
     }
 
     /// The qualification probe records the number of matched frames, including on interruption.
-    static func read(index: SourceFrameIndex,
+    static func read(index: SourceFrameIndex, progress: ProgressHandler = { _ in },
                      next: (AVAssetReaderTrackOutput, AVAssetReader, Int) -> CMSampleBuffer?) async
         -> (outcome: Self, framesRead: Int) {
         var count = 0
@@ -37,6 +39,8 @@ enum SceneScan: Sendable {
             defer { if reader.status == .reading { reader.cancelReading() } }
 
             var scenes = SceneRanges()
+            let clock = ContinuousClock()
+            var nextUpdate = clock.now
             while true {
                 try Task.checkCancellation()
                 let hasSample = try autoreleasepool {
@@ -57,12 +61,17 @@ enum SceneScan: Sendable {
                     return true
                 }
                 if !hasSample { break }
+                if clock.now >= nextUpdate {
+                    await progress(count)
+                    nextUpdate = clock.now.advanced(by: .milliseconds(150))
+                }
             }
             try Task.checkCancellation()
             if reader.status == .cancelled { throw CancellationError() }
             guard reader.status == .completed, count > 0, count == index.frames.count else {
                 throw reader.error ?? ScanError("The scene scan stopped after \(count) of \(index.frames.count) frames.")
             }
+            await progress(count)
             return (.completed(scenes.finish(lastOrdinal: count - 1)), count)
         } catch {
             if error is CancellationError || Task.isCancelled { return (.cancelled, count) }

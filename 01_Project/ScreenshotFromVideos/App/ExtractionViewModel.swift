@@ -57,7 +57,7 @@ final class ExtractionViewModel {
     @ObservationIgnored private var indexJob: Task<Void, Never>?
     @ObservationIgnored private var clipboardJob: Task<Void, Never>?
     @ObservationIgnored private var scanJob: (id: UUID, task: Task<Void, Never>)?
-    private let sceneScanner: @Sendable (SourceFrameIndex) async -> SceneScan
+    private let sceneScanner: @Sendable (SourceFrameIndex, SceneScan.ProgressHandler) async -> SceneScan
 
     // MARK: Output (persisted)
     var outputFolder: URL? {
@@ -104,7 +104,14 @@ final class ExtractionViewModel {
     private(set) var indexError: String?
     private(set) var rangeMessage: String?
     private(set) var isScanning = false
+    private(set) var scannedFrameCount = 0
     private(set) var scanMessage: String?
+
+    struct RangeNavigation: Equatable {
+        let id = UUID()
+        let time: CMTime
+    }
+    private(set) var rangeNavigation: RangeNavigation?
     private(set) var markedRanges: [MarkedRange] = []
     private var draftFirst: Int?
     var selectedRangeIDs: Set<UUID> = [] {
@@ -156,7 +163,7 @@ final class ExtractionViewModel {
 
     // MARK: - Init
 
-    init(sceneScanner: @escaping @Sendable (SourceFrameIndex) async -> SceneScan = SceneScan.scan(index:)) {
+    init(sceneScanner: @escaping @Sendable (SourceFrameIndex, SceneScan.ProgressHandler) async -> SceneScan = SceneScan.scan(index:progress:)) {
         self.sceneScanner = sceneScanner
         // Read persisted settings from UserDefaults. Properties have no
         // default values, so these assignments are first-time inits and
@@ -276,6 +283,8 @@ final class ExtractionViewModel {
         cancelIndexing()
         cancelSceneScan()
         scanMessage = nil
+        scannedFrameCount = 0
+        rangeNavigation = nil
         clipboardJob?.cancel()
         clipboardJob = nil
         seekCoalescer.reset()
@@ -331,10 +340,14 @@ final class ExtractionViewModel {
         scanJob?.task.cancel()
         let generation = clipGeneration
         let id = UUID()
+        scannedFrameCount = 0
         isScanning = true
         scanMessage = "Detecting scenes…"
         let task = Task {
-            let result = await sceneScanner(index)
+            let result = await sceneScanner(index) { [weak self] count in
+                guard let self, self.scanJob?.id == id else { return }
+                self.scannedFrameCount = count
+            }
             guard clipGeneration == generation, scanJob?.id == id else { return }
             switch Task.isCancelled ? .cancelled : result {
             case .completed(let scenes):
@@ -383,6 +396,14 @@ final class ExtractionViewModel {
     private var singleSelection: Int? {
         guard selectedRangeIDs.count == 1, let id = selectedRangeIDs.first else { return nil }
         return markedRanges.firstIndex { $0.id == id }
+    }
+
+    func showSelectedRange() {
+        guard tab == .ranges, let player, let first = endpointFrame(.first),
+              selectedRangeIDs.count == 1 else { return }
+        player.pause()
+        seekCoalescer.request(first.presentationTime, on: player)
+        rangeNavigation = RangeNavigation(time: first.presentationTime)
     }
 
     var rangeHighlightTimes: [CMTimeRange] {
