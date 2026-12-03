@@ -1,0 +1,3 @@
+PASS Scene 001: 3 sequential PNGs, pixel IDs [0, 4, 8]
+PASS Scene 002: 3 sequential PNGs, pixel IDs [10, 14, 18]
+PASS 2 folders, 6 files

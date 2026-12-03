@@ -1,6 +1,6 @@
 # Scene detection discovery and frame selector
 
-Approved December 3, 2026 · 0 of 3 tasks complete · User acceptance open.
+Approved December 3, 2026 · 3 of 3 tasks complete · User acceptance open.
 
 ## Goal and acceptance
 
@@ -8,18 +8,18 @@ Make scene detection visible from the mode selector and verify that the thumbnai
 
 ## Wave 1 — Establish the baseline and improve discovery
 
-- [ ] **1.1 · Check the selector on the existing scene-detection build.** No task prerequisite. Use the preserved app at `/Users/simpro/ProgrammingProjects/1-macOS/StillsFromVideos/build/wave6/Stills From Video.app`. Match its executable and Debug library to the [accepted build hashes](docs/validation/range-export/acceptance/README.md). Both the release and this build report 1.0 (1000).
+- [x] **1.1 · Check the selector on the existing scene-detection build.** No task prerequisite. Use the preserved app at `/Users/simpro/ProgrammingProjects/1-macOS/StillsFromVideos/build/wave6/Stills From Video.app`. Match its executable and Debug library to the [accepted build hashes](docs/validation/range-export/acceptance/README.md). Both the release and this build report 1.0 (1000).
   - Owns the selector findings. Use the [numbered clip](docs/validation/v1.0-dmg-smoke/tagged-source/numbered.mp4) and the last two spec rows. Record the running path, mode, input gesture, target and actual footer/counter/outline values. Capture the settled state. A selector stuck on 0 with a moving footer is a reproduction.
   - Run the check in the helper when available. For direct user input, open the exact candidate on the user’s account. A user reproduction there takes precedence over a helper-only pass. If a gesture cannot be exercised, record which one is pending.
   - If reproduced, own the smallest verified correction in the thumbnail/player observation or seek path, starting with `ThumbnailStripView.swift`. Re-run the failing sequence and `bash scripts/tests/run-seek-coalescer-tests.sh`. If it passes on the baseline, retain the evidence and skip the repair. If results are inconclusive, carry the open check to user acceptance.
-- [ ] **1.2 · Expose the scene workflow.** No task prerequisite or external gate after plan approval. Owns `UI/RightPaneView.swift` (mode label) and `UI/RangeInspector.swift` (first action, status and cancellation). Keep the existing mode value, controls and detection action. Verify the mode label and button at the minimum inspector width, before and after indexing, including keyboard access.
+- [x] **1.2 · Expose the scene workflow.** No task prerequisite or external gate after plan approval. Owns `UI/RightPaneView.swift` (mode label) and `UI/RangeInspector.swift` (first action, status and cancellation). Keep the existing mode value, controls and detection action. Verify the mode label and button at the minimum inspector width, before and after indexing, including keyboard access.
   - Build the Debug app with the project settings below. Run `bash scripts/tests/run-range-view-model-tests.sh`. Inspect the visible control states and activate Detect scenes in the helper. Capture the resulting screen.
 
 The two tasks have independent source ownership. Use distinct build directories. Coordinate access to the shared helper and leave the baseline bundle intact.
 
 ## Wave 2 — Verify the build for handoff
 
-- [ ] **2.1 · Test the combined candidate.** Depends on 1.2 and the recorded outcome of 1.1, including any reproduced defect and its correction. No external gate for the helper check. The coordinator owns the build, evidence and project trackers.
+- [x] **2.1 · Test the combined candidate.** Depends on 1.2 and the recorded outcome of 1.1, including any reproduced defect and its correction. No external gate for the helper check. The coordinator owns the build, evidence and project trackers.
   - From the project root, build with `xcodebuild -project 01_Project/ScreenshotFromVideos.xcodeproj -scheme ScreenshotFromVideos -configuration Debug -destination 'platform=macOS,arch=arm64' -derivedDataPath "$candidateDD" 'CODE_SIGN_IDENTITY=-' build`, using a fresh directory for `candidateDD`. Preserve the exact app in a new project build folder. Record its path and executable and Debug library hashes.
   - Repeat the selector sequence on the candidate. Exercise Detect scenes on [cut.mov](docs/validation/range-export/acceptance/fixtures/cut.mov), verify the six-file export in an empty destination, and check manual marking and single-range adjustment. Check scan cancellation on a clip long enough to cancel. Retain the screenshot and file-verifier result. Run `bash scripts/tests/run-range-output-check.sh docs/validation/range-export/acceptance/fixtures/both.json "$outputFolder"` against the fresh export.
 
@@ -30,3 +30,9 @@ The two tasks have independent source ownership. Use distinct build directories.
 ## Execution log
 
 December 3 — Plan drafted. The preserved baseline’s two binary hashes match the December 2 acceptance record. The selector sequence on that build and the proposed UI await verification.
+
+December 3 — Tasks 1.1 and 1.2 ran in independent contexts with one agent using the helper at a time. Task 1.2 passed the Debug build, all range view-model checks and [inspector and keyboard verification](docs/validation/scene-discovery/workflow/README.md). Local commit `c31db64` contains the inspector change. Task 1.1 reproduced a fractional-position discrepancy and an extra cell at the duration endpoint in the earlier scene build. The user’s original zero-sticking behavior did not recur on exact thumbnail clicks.
+
+December 3 — Task 1.1 passed on the final build in both modes. The selector now stays on the held frame after fractional seeks. An independent review found a 61-frame NTSC clip with a rounded container duration. A metadata check of its last sample removed its extra cell. The focused selector, seek and range view-model suites passed. Source and regression fixture are in local commit `4a3bbb8`.
+
+December 3 — Task 2.1 passed on the combined candidate. Atlas verified manual marking, detection, cancellation, replacement, adjustment, a six-file export and the final selector sequence. The second verification decoded the six exported images. The release quit normally and the exact candidate launched on the user's account. E1 awaits the user's discovery and selector observations. [Evidence, build identity and handoff](docs/validation/scene-discovery/README.md)
