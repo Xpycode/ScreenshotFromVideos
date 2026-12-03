@@ -235,13 +235,16 @@ struct LeftPaneView: View {
 
     private var currentTimeString: String {
         guard let player = vm.player else { return "00:00:00:00" }
-        return TimestampFormatter.timecode(from: player.currentTime(), fps: vm.metadata?.nominalFrameRate ?? 30)
+        return stripModel?.playheadTimecode(at: player.currentTime()) ?? "00:00:00:00"
     }
 
     // MARK: - Burn-in preview
 
     private var burnInTimestamp: String {
-        guard vm.tab == .ranges else { return currentTimeString }
+        guard vm.tab == .ranges else {
+            return TimestampFormatter.timecode(from: vm.player?.currentTime() ?? .zero,
+                                              fps: vm.metadata?.nominalFrameRate ?? 30)
+        }
         guard let time = vm.player?.currentTime(), let frame = vm.sourceFrameIndex?.frame(at: time) else { return "" }
         return TimestampFormatter.sourceString(from: frame.presentationTime)
     }
@@ -320,6 +323,8 @@ struct LeftPaneView: View {
         stripModel = StripModel(
             duration: meta.duration,
             nominalFPS: meta.nominalFrameRate,
+            minimumFrameDuration: meta.minimumFrameDuration,
+            lastNominalFrame: meta.lastNominalFrame,
             cache: cache,
             renderer: renderer
         )

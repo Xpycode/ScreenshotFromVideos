@@ -448,10 +448,7 @@ struct ThumbnailStripView: View {
         let current: Int
         if let player {
             let time = seekCoalescer.pendingTarget(on: player) ?? player.currentTime()
-            let seconds = CMTimeGetSeconds(time)
-            current = seconds.isFinite
-                ? Int((max(0, min(model.duration, seconds)) * model.density).rounded())
-                : max(0, activeIndex)
+            current = model.activeThumbnail(at: time) ?? max(0, activeIndex)
         } else {
             current = max(0, activeIndex)
         }
@@ -489,13 +486,7 @@ struct ThumbnailStripView: View {
     }
 
     private func updateActiveIndex(at time: CMTime) {
-        let seconds = CMTimeGetSeconds(time)
-        guard model.thumbnailCount > 0, seconds.isFinite else {
-            if activeIndex != -1 { activeIndex = -1 }
-            return
-        }
-        let raw = (max(0, min(model.duration, seconds)) * model.density).rounded()
-        let index = min(model.thumbnailCount - 1, Int(raw))
+        let index = model.activeThumbnail(at: time) ?? -1
         if activeIndex != index { activeIndex = index }
     }
 
@@ -663,14 +654,14 @@ private struct StripTransportBar: View {
     }
 
     private var timecodeString: String {
-        TimestampFormatter.timecode(from: currentTime, fps: model.nominalFPS)
+        model.playheadTimecode(at: currentTime)
     }
 
     private var frameNumber: String {
         if let frameIndex {
             return frameIndex.frame(at: currentTime).map { String($0.ordinal) } ?? "—"
         }
-        return String(TimestampFormatter.frameNumber(from: currentTime, fps: model.nominalFPS))
+        return String(model.nominalFrame(at: currentTime))
     }
 
     private var totalFrames: Int {
