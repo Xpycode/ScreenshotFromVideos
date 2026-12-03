@@ -1,6 +1,6 @@
 # Scenes & Ranges build for user testing
 
-On December 3, 2026 the final arm64 Debug app passed the selector and scene export checks in AppAtlas. The published v1.0 instance on the user's account then quit normally (PID 93927). The candidate launched normally from the path below and its executable and version were confirmed under PID 14835. Direct user acceptance is pending.
+On December 3, 2026 the final arm64 Debug app passed the selector and scene export checks in AppAtlas. The published v1.0 instance on the user's account then quit normally (PID 93927). The candidate launched normally from the path below and its executable and version were confirmed under PID 14835. The user subsequently passed direct acceptance on the scene-navigation build. [Final acceptance record](../../sessions/_archive/2026-12-03_SCENE_DISCOVERY_EVIDENCE.md)
 
 ## What changed
 

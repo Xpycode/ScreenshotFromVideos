@@ -1,22 +1,30 @@
 # Tasks
 
-## Completed plan
+## Active plan
+
+None selected.
+
+## Completed plans
+
+[Scene detection discovery and frame selector](docs/sessions/_archive/2026-12-03_SCENE_DISCOVERY_PLAN.md) — all three tasks passed. The user confirmed the original Manual-mode gesture on December 3.
 
 [Scene detection and range export](docs/sessions/_archive/2026-12-02_SCENE_AND_RANGE_EXPORT_PLAN.md) — all nine tasks and integrated acceptance passed December 2, 2026.
 
 ## v1.0 release closeout
 
-**v1.0 release** (from `/check ship`, 2026-11-09). Done-for-v1.0 criteria live in `docs/PROJECT_STATE.md`.
+**v1.0 release** (from `/check ship`, 2026-11-09). Historical verification of the published installer.
 - [x] **Report export failures (#4)** — implemented 2026-11-09 (`ExtractionPipeline.Outcome` + output-folder pre-check); **user-passed 2026-11-12**: normal export, deleted folder, read-only folder (Manual mode). Partial-failure wording verified by code reading only.
-- [ ] **About Website link (#6).** `apps.lucesumbrarum.com/stillsfromvideo` 404s (`apps.json` row `portalPage: false`). Publish the portal page, or drop `websiteURL` for v1.0. Feedback, tips and `/privacy` already work.
+- [x] **About Website link (#6).** Verified December 3, 2026. The URL shipped in v1.0 forwards to the [Stills From Video product page](https://apps.lucesumbrarum.com/apps/stillsfromvideo.html). The page returned HTTP 200, displayed the app name as its heading and linked to its GitHub repository.
 - [x] **Notarized DMG (gate 1).** Released 2026-11-13 from `ef9cf50` (tag `v1.0`) on the M1 Max; notarization Accepted, stapled, app passes Gatekeeper.
 - [x] **Sparkle-signed appcast item (gate 2).** Signed with `eH6j…` (key switched 2026-11-13); live on `main`.
-- [ ] **Artifact smoke test (gate 3).** Install the signed DMG on a clean account/fresh prefs; run Interval and Manual exports and check frame counts.
+- [ ] **Artifact smoke test (gate 3).** Install the signed DMG on a clean account/fresh prefs; run Interval and Manual exports and check frame counts. On December 3 the published 1.0 (1000) app installed and launched in the separate AppAtlas account. Both Stills From Video and QuickTime left the native Open button disabled for the same valid MP4. The v1.0 source exported the expected three Interval PNGs and two Manual PNGs in AppAtlas. Those counts remain unverified in the installed v1.0 app. This historical check is deferred. Repeat the two exports on the next signed release candidate. [Smoke test evidence](docs/validation/v1.0-dmg-smoke/README.md)
 
 ## Standalone follow-up
 None. Compact footer and native hover tooltips accepted November 6; strict build and all finite user checks passed. See [evidence](docs/validation/window-width-2026-10-29/README.md).
 
 ## Backlog
+- Next-release idea: support horizontal dragging for manual frame values, using CropBatch’s draggable label and exact numeric entry as the reference.
+
 - Thumbnail drag scrubbing (2026-10-29): holding the mouse button and dragging across thumbnails leaves the original selected frame active. User clarification confirms the symptom; source currently supports click-to-seek only (`ThumbnailCellView.onTapGesture`), with no drag-selection handler. Add continuous selection/seek while dragging as a future interaction improvement; preserve plain-click and Command-click capture. Not implemented or runtime-reproduced by agent.
 
 - Video information status bar: show useful loaded-video metadata (duration, resolution, frame rate, codec); user suggested 2026-10-28. Address after thumbnail slowness; placement/content need design review.

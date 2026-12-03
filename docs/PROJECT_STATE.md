@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated December 2, 2026 — scene detection and range export passed integrated acceptance. Version 1.0 was published November 13.*
+*Last updated December 3, 2026 — the user accepted the Manual frame selector. Next-release planning is the focus.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -10,25 +10,17 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Packages:** adopt MediaKit + FolderAccessKit · source for MediaKit + ImageIOKit — see `docs/PACKAGE-NOTES.md`.
 
 ## Now
-- **Phase** — release follow-up. The [scene and range export plan](sessions/_archive/2026-12-02_SCENE_AND_RANGE_EXPORT_PLAN.md) passed all nine tasks and E1 on the local feature branch. <!-- Phase changed: 2026-12-02 -->
-- **Next** — clean-account smoke test of the published v1.0 DMG and its Interval and Manual exports.
-- **Release closeout** — see [v1.0 release tasks](../TASKS.md#v10-release-closeout). The [performance archive](sessions/_archive/2026-11-06_STRIP_PLAYER_PERFORMANCE_PLAN.md) records the prior completed performance work.
-- **Blockers:** none for the completed performance and footer work.
-- **Remaining for v1.0:** clean-account smoke test with an Interval export and the `stillsfromvideo` portal page in AppWebsites.
-- **Done for v1.0** (proposed by `/check ship` 2026-11-09):
-  - [ ] A notarized, stapled DMG built from the release commit installs and runs on a clean account *(notarized, stapled, Gatekeeper-accepted 2026-11-13; clean-account install pending)*
-  - [ ] Interval and Manual exports write the expected frame count, and failures are reported to the user *(failure reporting + Manual passed 2026-11-12; Interval to confirm in the DMG smoke test)*
-  - [x] The appcast has a Sparkle-signed v1.0 item, or v1.0 is explicitly released without auto-update
-  - [ ] The About Website link resolves, or is removed for v1.0
-  - Everything else → v1.1.
-- **Current handoff:** [Resume after Wave 6](sessions/2026-12-02.md#resume-after-wave-6).
+- **Phase** — next-release planning. <!-- Phase changed: 2026-12-03 -->
+- **Next** — consider CropBatch-style drag input for manual frame values. [Backlog](../TASKS.md#backlog)
+- **Release verification** — run the Interval and Manual export checks on the next signed installer. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
+- **Current handoff** — [Resume for the next release](sessions/2026-12-03.md#resume-for-the-next-release).
 
 ## Recent
+- **2026-12-03** — The user passed the original Manual selector gesture, completing [scene discovery and navigation acceptance](sessions/_archive/2026-12-03_SCENE_DISCOVERY_PLAN.md).
+- **2026-12-03** — Scene detection is the first action under Scenes & Ranges. The final test build tracked the displayed frame in both modes and exported all six expected stills. [Evidence](validation/scene-discovery/README.md)
+- **2026-12-03** — The published app installed in AppAtlas and its Website link resolved. The v1.0 source exported all five expected frames. The installed app’s counts are recorded as unverified.
 - **2026-12-02** — [Integrated acceptance](validation/range-export/acceptance/README.md) matched the preview and all 18 exported stills, including manual corrections through a flash and overlapping ranges.
 - **2026-12-02** — Detected two scenes, corrected a boundary, and verified all 12 exported frame IDs. Cancel and replacement during a scan passed.
-- **2026-12-02** — Verified 39 exported files and corrected the Ranges preview to show the same timestamp as the exported held frame.
-- **2026-12-02** — Verified the manual Ranges interface produced the three expected frame IDs. The production hard-cut scanner passed the fixture and recorded-window checks.
-- **2026-12-02** — Verified grouped PNG exports on disk and qualified hard-cut detection on numbered clips and a recorded window.
 
 ## Backlog (none blocking)
 - **Perf tuning ideas:** raise default zoom 1.0 → ~3 for a friendlier first view; re-tune prefetch pads for the grid layout; tune the 256 in-flight decode cap per hardware.

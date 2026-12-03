@@ -1,6 +1,6 @@
 # Make scene detection easier to find
 
-Approved · December 3, 2026 · [Implementation plan](../IMPLEMENTATION_PLAN.md)
+Accepted · December 3, 2026 · [Completed plan](../docs/sessions/_archive/2026-12-03_SCENE_DISCOVERY_PLAN.md)
 
 ## Problem
 
