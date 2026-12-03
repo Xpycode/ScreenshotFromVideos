@@ -23,11 +23,16 @@ struct RightPaneView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            modeSection
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
+                .padding(.bottom, 8)
+            Divider()
+                .padding(.horizontal, 16)
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    modeSection
-                    sectionDivider
-
                     switch vm.tab {
                     case .interval:
                         intervalSection
@@ -46,7 +51,9 @@ struct RightPaneView: View {
 
                     optionsSection
                 }
-                .padding(16)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
             }
 
             exportFooter
@@ -95,16 +102,12 @@ struct RightPaneView: View {
             HStack(spacing: 8) {
                 switch vm.intervalUnit {
                 case .seconds:
-                    TextField("Seconds", value: $vm.intervalSeconds, format: .number)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 80)
+                    NumberScrubber("Seconds", seconds: $vm.intervalSeconds)
                     Text("seconds")
                         .font(.callout)
                         .foregroundStyle(Theme.secondaryText)
                 case .frames:
-                    TextField("Frames", value: $vm.intervalFrames, format: .number)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 80)
+                    NumberScrubber("Frames", value: $vm.intervalFrames)
                     Text("frames")
                         .font(.callout)
                         .foregroundStyle(Theme.secondaryText)

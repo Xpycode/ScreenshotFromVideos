@@ -452,26 +452,30 @@ final class ExtractionViewModel {
         }
     }
 
-    private func steppedOrdinal(_ endpoint: RangeEndpoint, by delta: Int) -> Int? {
-        guard delta == -1 || delta == 1, let frame = endpointFrame(endpoint),
-              let index = sourceFrameIndex else { return nil }
-        let target = frame.ordinal + delta
-        guard index.frames.indices.contains(target) else { return nil }
-        if let selected = singleSelection {
-            let bounds = markedRanges[selected].bounds
-            if endpoint == .first && target > bounds.upperBound { return nil }
-            if endpoint == .last && target < bounds.lowerBound { return nil }
-        }
-        return target
+    private func endpointLimits(_ endpoint: RangeEndpoint) -> ClosedRange<Int>? {
+        guard let lastFrame = sourceFrameIndex?.frames.last?.ordinal else { return nil }
+        if draftFirst != nil { return endpoint == .first ? 0...lastFrame : nil }
+        guard let selected = singleSelection else { return nil }
+        let bounds = markedRanges[selected].bounds
+        return endpoint == .first ? 0...bounds.upperBound : bounds.lowerBound...lastFrame
     }
 
     func canStepEndpoint(_ endpoint: RangeEndpoint, by delta: Int) -> Bool {
-        steppedOrdinal(endpoint, by: delta) != nil
+        guard delta == -1 || delta == 1, let frame = endpointFrame(endpoint),
+              let limits = endpointLimits(endpoint) else { return false }
+        return limits.contains(frame.ordinal + delta)
     }
 
     func stepEndpoint(_ endpoint: RangeEndpoint, by delta: Int) {
-        guard tab == .ranges, let target = steppedOrdinal(endpoint, by: delta),
+        guard canStepEndpoint(endpoint, by: delta), let frame = endpointFrame(endpoint) else { return }
+        setEndpoint(endpoint, to: frame.ordinal + delta)
+    }
+
+    func setEndpoint(_ endpoint: RangeEndpoint, to ordinal: Int) {
+        guard tab == .ranges, let limits = endpointLimits(endpoint),
               let player, let index = sourceFrameIndex else { return }
+        let target = min(max(ordinal, limits.lowerBound), limits.upperBound)
+        guard target != endpointFrame(endpoint)?.ordinal else { return }
         if draftFirst != nil {
             draftFirst = target
         } else if let selected = singleSelection {

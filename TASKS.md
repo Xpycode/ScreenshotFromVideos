@@ -20,11 +20,11 @@ None selected.
 - [ ] **Artifact smoke test (gate 3).** Install the signed DMG on a clean account/fresh prefs; run Interval and Manual exports and check frame counts. On December 3 the published 1.0 (1000) app installed and launched in the separate AppAtlas account. Both Stills From Video and QuickTime left the native Open button disabled for the same valid MP4. The v1.0 source exported the expected three Interval PNGs and two Manual PNGs in AppAtlas. Those counts remain unverified in the installed v1.0 app. This historical check is deferred. Repeat the two exports on the next signed release candidate. [Smoke test evidence](docs/validation/v1.0-dmg-smoke/README.md)
 
 ## Standalone follow-up
-None. Compact footer and native hover tooltips accepted November 6; strict build and all finite user checks passed. See [evidence](docs/validation/window-width-2026-10-29/README.md).
+- Interval Frames and Seconds, the scene interval, and First and Last frame support dragging and exact entry. The mode tabs stay visible during inspector scrolling. The user accepted the shared fields on December 3 after the range tests and helper interaction checks passed. [Acceptance](docs/sessions/2026-12-03.md#resume-after-numeric-field-acceptance)
+
+Compact footer and native hover tooltips accepted November 6; strict build and all finite user checks passed. See [evidence](docs/validation/window-width-2026-10-29/README.md).
 
 ## Backlog
-- Next-release idea: support horizontal dragging for manual frame values, using CropBatch’s draggable label and exact numeric entry as the reference.
-
 - Thumbnail drag scrubbing (2026-10-29): holding the mouse button and dragging across thumbnails leaves the original selected frame active. User clarification confirms the symptom; source currently supports click-to-seek only (`ThumbnailCellView.onTapGesture`), with no drag-selection handler. Add continuous selection/seek while dragging as a future interaction improvement; preserve plain-click and Command-click capture. Not implemented or runtime-reproduced by agent.
 
 - Video information status bar: show useful loaded-video metadata (duration, resolution, frame rate, codec); user suggested 2026-10-28. Address after thumbnail slowness; placement/content need design review.

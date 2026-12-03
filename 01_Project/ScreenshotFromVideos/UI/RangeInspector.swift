@@ -57,8 +57,7 @@ struct RangeInspector: View {
 
             HStack(spacing: 6) {
                 Text("Every")
-                RangeIntervalField(text: $vm.rangeIntervalText)
-                    .frame(width: 60, height: 22)
+                NumberScrubber("Every X frames", intervalText: $vm.rangeIntervalText)
                 Text("frames")
             }
             .font(.callout)
@@ -126,8 +125,16 @@ struct RangeInspector: View {
             .clipShape(RoundedRectangle(cornerRadius: 4))
 
             if let frame {
-                Text("Frame \(frame.ordinal)")
-                    .foregroundStyle(Theme.primaryText)
+                let selection = vm.selectedRangeIDs
+                EndpointInput(name: name, value: Binding(
+                    get: { vm.endpointFrame(endpoint)?.ordinal ?? frame.ordinal },
+                    set: { ordinal in
+                        guard vm.clipGeneration == generation, vm.selectedRangeIDs == selection else { return }
+                        vm.setEndpoint(endpoint, to: ordinal)
+                    }
+                ))
+                .id(selection)
+                .id(generation)
                 Text(TimestampFormatter.sourceString(from: frame.presentationTime))
             }
 
@@ -151,6 +158,19 @@ struct RangeInspector: View {
         }
         .disabled(!vm.canStepEndpoint(endpoint, by: delta))
         .fixedSize()
+    }
+}
+
+private struct EndpointInput: View {
+    let name: String
+    @Binding var value: Int
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text("Frame")
+            NumberScrubber(name + " frame number", value: $value, isBoundary: true)
+        }
+        .foregroundStyle(Theme.primaryText)
     }
 }
 
@@ -223,35 +243,6 @@ private struct RangeButton: NSViewRepresentable {
         var action: () -> Void
         init(_ action: @escaping () -> Void) { self.action = action }
         @objc func press() { action() }
-    }
-}
-
-/// Publish every edit, including an empty field or pasted invalid input.
-private struct RangeIntervalField: NSViewRepresentable {
-    @Binding var text: String
-
-    func makeCoordinator() -> Coordinator { Coordinator($text) }
-
-    func makeNSView(context: Context) -> NSTextField {
-        let field = NSTextField(string: text)
-        field.delegate = context.coordinator
-        field.setAccessibilityLabel("Every X frames")
-        return field
-    }
-
-    func updateNSView(_ field: NSTextField, context: Context) {
-        context.coordinator.text = $text
-        if field.stringValue != text { field.stringValue = text }
-    }
-
-    @MainActor final class Coordinator: NSObject, NSTextFieldDelegate {
-        var text: Binding<String>
-        init(_ text: Binding<String>) { self.text = text }
-
-        func controlTextDidChange(_ notification: Notification) {
-            guard let field = notification.object as? NSTextField else { return }
-            text.wrappedValue = field.stringValue
-        }
     }
 }
 

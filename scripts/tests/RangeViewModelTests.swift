@@ -76,8 +76,22 @@ import Observation
         vm.rangeIntervalText = "4"
         try await waitWhile("source frame index") { vm.isIndexing }
         try checkExport(!vm.canExport, "Empty range selection could export")
-        try mark(.first, at: 12, in: vm)
+        try mark(.first, at: 0, in: vm)
+        vm.setEndpoint(.first, to: 12)
+        vm.setEndpoint(.last, to: 20)
+        try checkExport(vm.endpointFrame(.first)?.ordinal == 12 && vm.endpointFrame(.last) == nil,
+                        "Editing a draft created a last boundary")
         try mark(.last, at: 22, in: vm)
+        vm.setEndpoint(.first, to: .max)
+        try checkExport(vm.markedRanges.first?.bounds == 22...22, "First crossed the last boundary")
+        vm.setEndpoint(.first, to: .min)
+        vm.setEndpoint(.last, to: .min)
+        try checkExport(vm.markedRanges.first?.bounds == 0...0, "Boundary crossed the clip start")
+        vm.setEndpoint(.last, to: .max)
+        try checkExport(vm.endpointFrame(.last)?.ordinal == vm.sourceFrameIndex?.frames.last?.ordinal,
+                        "Last boundary passed the end of the clip")
+        vm.setEndpoint(.first, to: 12)
+        vm.setEndpoint(.last, to: 22)
         try checkExport(vm.previewFrameCount == 3 && vm.canExport, "Incorrect initial range")
         try checkExport(vm.markedRanges.first?.bounds == 12...22, "Wrong marked frames")
         vm.stepEndpoint(.first, by: -1)
