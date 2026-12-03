@@ -4,7 +4,7 @@
 //
 //  Inspector side of the HSplitView shell. Sections (each separated by a
 //  Divider with vertical padding):
-//    1. Mode picker (Interval / Manual / Ranges)
+//    1. Mode picker (Interval / Manual / Scenes & Ranges)
 //    2. Controls for the selected mode
 //    3. Output folder
 //    4. Format
@@ -71,7 +71,7 @@ struct RightPaneView: View {
                 items: [
                     ("Interval", ExtractionTab.interval),
                     ("Manual", ExtractionTab.manual),
-                    ("Ranges", ExtractionTab.ranges),
+                    ("Scenes & Ranges", ExtractionTab.ranges),
                 ],
                 selection: $vm.tab
             )

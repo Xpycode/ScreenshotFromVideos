@@ -6,44 +6,41 @@ struct RangeInspector: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if vm.isScanning {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    RangeButton(title: "Cancel", accessibilityTitle: "Cancel scene detection",
+                                help: "Cancel scene detection") { vm.cancelSceneScan() }
+                        .fixedSize()
+                }
+            } else {
+                RangeButton(title: "Detect scenes", help: "Find suggested ranges at scene cuts") {
+                    vm.detectScenes()
+                }
+                .disabled(vm.sourceFrameIndex == nil)
+                .fixedSize()
+            }
+            if let message = sceneStatus {
+                Text(message)
+                    .font(.caption)
+            }
+
             heading("Range boundaries")
+                .padding(.top, 4)
             HStack(alignment: .top, spacing: 10) {
                 endpoint(.first)
                 endpoint(.last)
             }
 
-            if vm.isIndexing {
-                Text("Indexing source frames…")
-                    .font(.caption)
-            } else if let message = vm.indexError ?? vm.rangeMessage {
+            if let message = vm.rangeMessage {
                 Text(message)
                     .font(.caption)
             }
 
-            HStack(spacing: 8) {
-                heading("Ranges")
-                Spacer()
-                if vm.isScanning {
-                    ProgressView().controlSize(.small)
-                    RangeButton(title: "Cancel", accessibilityTitle: "Cancel scene detection",
-                                help: "Cancel scene detection") { vm.cancelSceneScan() }
-                        .fixedSize()
-                } else {
-                    RangeButton(title: "Detect scenes", help: "Find suggested ranges at scene cuts") {
-                        vm.detectScenes()
-                    }
-                    .disabled(vm.sourceFrameIndex == nil)
-                    .fixedSize()
-                }
-            }
-            .padding(.top, 4)
-            if let message = vm.scanMessage {
-                Text(message)
-                    .font(.caption)
-            }
+            heading("Ranges")
+                .padding(.top, 4)
             if vm.markedRanges.isEmpty {
-                Text(vm.player == nil ? "Open a video to mark a range."
-                     : "Mark the first and last frames, or detect scenes.")
+                Text(vm.sourceFrameIndex == nil ? "No ranges yet." : "Mark the first and last frames, or detect scenes.")
                     .font(.caption)
             } else {
                 RangeList(ranges: vm.markedRanges, selection: $vm.selectedRangeIDs,
@@ -70,6 +67,12 @@ struct RangeInspector: View {
             }
         }
         .foregroundStyle(Theme.secondaryText)
+    }
+
+    private var sceneStatus: String? {
+        if vm.isIndexing { return "Indexing source frames…" }
+        if vm.player == nil { return "Open a video to detect scenes." }
+        return vm.indexError ?? vm.scanMessage
     }
 
     private var selectionHint: String {
