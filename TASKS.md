@@ -2,7 +2,7 @@
 
 ## Active plan
 
-None selected.
+[Direct MKV feasibility plan](IMPLEMENTATION_PLAN.md) — Wave 1 starts with the numbered MKV fixtures (1.1) and the signed library probe (1.2). Both await the effort limit and an execution request.
 
 ## Completed plans
 

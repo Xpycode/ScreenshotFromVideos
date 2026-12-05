@@ -2,7 +2,7 @@
 
 | Date | Focus |
 |------|-------|
-| [2026-12-05](2026-12-05.md) | The user accepted Custom Grey and passed both exports on the notarized 1.1 candidate. The direct MKV spec is ready for review, starting with displayed-frame accuracy. |
+| [2026-12-05](2026-12-05.md) | The user accepted Custom Grey and both signed 1.1 exports. The direct MKV feasibility plan is ready. Wave 1 pairs numbered test movies with a signed library probe once the effort limit is agreed and execution is requested. |
 | [2026-12-03](2026-12-03.md) | The user accepted scene discovery, range navigation, the Manual frame selector and all five draggable numeric fields. Interval exports matched predictions of 41 and 86 PNGs. Both Manual stills passed. Repeat the fixture check on the next signed disk image. |
 | [2026-12-02](2026-12-02.md) | Completed and archived all nine scene and range export tasks. Verified 18 fresh PNGs, all nine spec rows and eight regression suites. The v1.0 clean-account smoke test and portal page remain open. |
 | [2026-11-13](2026-11-13.md) | Released Stills From Video 1.0: switched Sparkle key to `eH6j…` (this Mac's), fixed release.sh notary profile + pipefail, notarized DMG on GitHub Release `v1.0`, signed appcast live; CHANGELOG drafted. Next: clean-account smoke test (Interval export), portal page via AppWebsites. 10 Backlog / 1 Inbox. |

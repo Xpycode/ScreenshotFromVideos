@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated December 5, 2026 — the signed 1.1 export checks passed and the direct MKV spec is ready for review.*
+*Last updated December 5, 2026 — the signed 1.1 export checks passed and the direct MKV feasibility plan is ready for review.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -10,17 +10,17 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Packages:** adopt MediaKit + FolderAccessKit · source for MediaKit + ImageIOKit — see `docs/PACKAGE-NOTES.md`.
 
 ## Now
-- **Phase** — next-release development. <!-- Phase changed: 2026-12-03 -->
-- **Feature under review** — [Direct MKV playback and still export](../specs/direct-mkv-support.md). The first proposed check compares a displayed MKV frame with the copied and exported pixels.
+- **Phase** — feasibility planning for direct MKV support. <!-- Phase changed: 2026-12-05 -->
+- **Execution** — planning complete for the [direct MKV feasibility experiment](../IMPLEMENTATION_PLAN.md), 0/5 tasks complete. Wave 1 tasks 1.1 (numbered MKVs) and 1.2 (signed library probe) have no task prerequisites. The effort limit and execution request are pending. The [feature spec](../specs/direct-mkv-support.md) retains the full release criteria.
 - **Release verification** — the user passed Interval and Manual exports in the app copied from the notarized 1.1 (1100) disk image. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
-- **Current handoff** — [Review the direct MKV spec and its proposed frame-accuracy check](sessions/2026-12-05.md#resume-with-the-direct-mkv-spec).
+- **Current handoff** — [Resume with the direct MKV feasibility plan](sessions/2026-12-05.md#resume-with-the-direct-mkv-feasibility-plan).
 
 ## Recent
+- **2026-12-05** — The MKV plan defines how to check which picture gets copied and exported while a seek is pending.
 - **2026-12-05** — The user accepted the Appearance slider after reviewing dark and pale grey settings. Earlier helper tests verified dragging with the menu open and restoring the saved shade on launch.
 - **2026-12-03** — On the user's clip, Interval reported writing 41 and 86 PNGs as predicted. The user confirmed both Manual stills matched their selections.
 - **2026-12-03** — The user accepted drag and typed entry across all five numeric fields. The mode tabs stay visible during inspector scrolling.
 - **2026-12-03** — The user passed the original Manual selector gesture, completing [scene discovery and navigation acceptance](sessions/_archive/2026-12-03_SCENE_DISCOVERY_PLAN.md).
-- **2026-12-03** — Scene detection is the first action under Scenes & Ranges. The final test build tracked the displayed frame in both modes and exported all six expected stills. [Evidence](validation/scene-discovery/README.md)
 
 ## Backlog (none blocking)
 - **Perf tuning ideas:** raise default zoom 1.0 → ~3 for a friendlier first view; re-tune prefetch pads for the grid layout; tune the 256 in-flight decode cap per hardware.
