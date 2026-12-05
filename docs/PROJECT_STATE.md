@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated December 3, 2026 — the user accepted the shared numeric fields.*
+*Last updated December 5, 2026 — the signed 1.1 export checks passed and the direct MKV spec is ready for review.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -11,15 +11,16 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 
 ## Now
 - **Phase** — next-release development. <!-- Phase changed: 2026-12-03 -->
-- **Release verification** — run the Interval and Manual export checks on the next signed installer. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
-- **Current handoff** — [Resume after numeric field acceptance](sessions/2026-12-03.md#resume-after-numeric-field-acceptance).
+- **Feature under review** — [Direct MKV playback and still export](../specs/direct-mkv-support.md). The first proposed check compares a displayed MKV frame with the copied and exported pixels.
+- **Release verification** — the user passed Interval and Manual exports in the app copied from the notarized 1.1 (1100) disk image. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
+- **Current handoff** — [Review the direct MKV spec and its proposed frame-accuracy check](sessions/2026-12-05.md#resume-with-the-direct-mkv-spec).
 
 ## Recent
+- **2026-12-05** — The user accepted the Appearance slider after reviewing dark and pale grey settings. Earlier helper tests verified dragging with the menu open and restoring the saved shade on launch.
+- **2026-12-03** — On the user's clip, Interval reported writing 41 and 86 PNGs as predicted. The user confirmed both Manual stills matched their selections.
 - **2026-12-03** — The user accepted drag and typed entry across all five numeric fields. The mode tabs stay visible during inspector scrolling.
 - **2026-12-03** — The user passed the original Manual selector gesture, completing [scene discovery and navigation acceptance](sessions/_archive/2026-12-03_SCENE_DISCOVERY_PLAN.md).
 - **2026-12-03** — Scene detection is the first action under Scenes & Ranges. The final test build tracked the displayed frame in both modes and exported all six expected stills. [Evidence](validation/scene-discovery/README.md)
-- **2026-12-03** — The published app installed in AppAtlas and its Website link resolved. The v1.0 source exported all five expected frames. The installed app’s counts are recorded as unverified.
-- **2026-12-02** — [Integrated acceptance](validation/range-export/acceptance/README.md) matched the preview and all 18 exported stills, including manual corrections through a flash and overlapping ranges.
 
 ## Backlog (none blocking)
 - **Perf tuning ideas:** raise default zoom 1.0 → ~3 for a friendlier first view; re-tune prefetch pads for the grid layout; tune the 256 in-flight decode cap per hardware.
