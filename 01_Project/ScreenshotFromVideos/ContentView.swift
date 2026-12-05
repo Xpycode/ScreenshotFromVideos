@@ -13,6 +13,9 @@ import SwiftUI
 struct ContentView: View {
     let vm: ExtractionViewModel
 
+    @AppStorage(AppearancePreference.storageKey) private var appearance: AppearancePreference = .dark
+    @AppStorage(AppearancePreference.greyKey) private var grey = AppearancePreference.defaultGrey
+
     var body: some View {
         HSplitView {
             LeftPaneView(vm: vm)
@@ -21,6 +24,7 @@ struct ContentView: View {
         .autosaveSplitView(named: "MainSplit")
         .frame(minWidth: 720, minHeight: 480)
         .toolbarRole(.editor)
+        .environment(\.workspaceTheme, Theme(customGrey: appearance == .custom ? grey : nil))
         #if DEBUG
         // Atlas cannot deliver Finder drops or reliably complete native file panels.
         // Set up only the two pickers' inputs for disposable interface checks.

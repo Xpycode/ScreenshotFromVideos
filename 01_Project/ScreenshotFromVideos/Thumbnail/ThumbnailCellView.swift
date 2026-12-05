@@ -11,6 +11,8 @@ import CoreMedia
 import AppKit
 
 struct ThumbnailCellView: View, Equatable {
+    @Environment(\.workspaceTheme) private var theme
+
     let time: CMTime
     let widthBucket: Int
     let displaySize: CGSize
@@ -49,7 +51,7 @@ struct ThumbnailCellView: View, Equatable {
                 // read as "loading" rather than "void" while the renderer
                 // catches up. The 1pt cell-spacing gap then shows through as
                 // a lighter divider, giving the grid a visible structure.
-                Theme.emptyCell
+                theme.emptyCell
                     .frame(width: displaySize.width, height: displaySize.height)
             }
         }

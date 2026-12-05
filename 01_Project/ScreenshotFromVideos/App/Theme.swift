@@ -2,32 +2,37 @@
 //  Theme.swift
 //  ScreenshotFromVideos
 //
-//  Floor 5 tokens from cookbook 00-app-shell.md §2. Do not redefine the
-//  floor values; new tokens may be added (by role, never by value) but
-//  primaryBackground / secondaryBackground / accent / primaryText /
-//  secondaryText must match across every macOS app in the lineup.
-//
-//  Tokens are **adaptive** (2026-11-08, step 4): each `Color` resolves against
-//  the window's live `NSAppearance`, so the Appearance menu (Match System /
-//  Light / Dark) flips the whole UI by setting `NSApp.appearance`. The dark
-//  values are the unchanged floor; the light values follow Conjoyn's "soft
-//  neutral gray" palette (light gray surfaces, not pure white). `accent` is
-//  mode-independent — it is only used as a fill, never as foreground text.
-//
-
 import SwiftUI
 import AppKit
 
-enum Theme {
-    static let primaryBackground = Color(light: 0xF4F4F4, dark: 0x1A1A1A)   // dark = white 0.10
-    static let secondaryBackground = Color(light: 0xE6E6E6, dark: 0x262626) // dark = white 0.15
-    static let accent: Color = Color(red: 0.9, green: 0.5, blue: 0.2)
-    static let primaryText = Color(light: 0x1E1E1E, dark: 0xFFFFFF)
-    static let secondaryText = Color(light: 0x5A5A5A, dark: 0xFFFFFF, darkAlpha: 0.65)
+struct Theme {
+    static let accent = Color(red: 0.9, green: 0.5, blue: 0.2)
 
-    /// Empty (still-decoding) thumbnail cell. Darker than `secondaryBackground`
-    /// in both modes so empty cells read as "loading", not "void".
-    static let emptyCell = Color(light: 0xD2D2D2, dark: 0x121212)           // dark = white 0.07
+    var primaryBackground = Color(light: 0xF4F4F4, dark: 0x1A1A1A)
+    var secondaryBackground = Color(light: 0xE6E6E6, dark: 0x262626)
+    var primaryText = Color(light: 0x1E1E1E, dark: 0xFFFFFF)
+    var secondaryText = Color(light: 0x5A5A5A, dark: 0xFFFFFF, darkAlpha: 0.65)
+    var emptyCell = Color(light: 0xD2D2D2, dark: 0x121212)
+
+    static func usesDarkText(_ grey: Double) -> Bool { grey >= 0.46 }
+
+    init(customGrey grey: Double? = nil) {
+        guard let grey else { return }
+        let darkText = Self.usesDarkText(grey)
+        // Keep both surfaces on the same side of the text contrast crossover.
+        let secondary = darkText ? max(0.46, grey - 0.05) : min(0.45, grey + 0.05)
+        primaryBackground = Color(.sRGB, white: grey, opacity: 1)
+        secondaryBackground = Color(.sRGB, white: secondary, opacity: 1)
+        emptyCell = Color(.sRGB, white: min(grey, secondary) - 0.05, opacity: 1)
+        primaryText = darkText ? .black : .white
+        // Mid-grey needs full contrast even for captions.
+        let ink = darkText ? max(0, grey - 0.62) : min(1, grey + 0.73)
+        secondaryText = Color(.sRGB, white: ink, opacity: 1)
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var workspaceTheme = Theme()
 }
 
 extension Color {

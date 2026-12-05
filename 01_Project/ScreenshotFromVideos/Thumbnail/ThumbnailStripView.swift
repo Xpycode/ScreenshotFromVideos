@@ -15,6 +15,8 @@ import AppKit
 import Combine
 
 struct ThumbnailStripView: View {
+    @Environment(\.workspaceTheme) private var theme
+
     let model: StripModel
     let player: AVPlayer?
     let vm: ExtractionViewModel
@@ -222,7 +224,7 @@ struct ThumbnailStripView: View {
                 playbackScrollTarget = nil
             }
         .frame(width: viewport.size.width, height: viewport.size.height)
-        .background(Theme.secondaryBackground)
+        .background(theme.secondaryBackground)
         .focusable()
         .focused($stripFocused)
         .focusEffectDisabled()
@@ -382,7 +384,7 @@ struct ThumbnailStripView: View {
             }
             .buttonStyle(.plain)
             .focusable(false)
-            .foregroundStyle(Theme.secondaryText)
+            .foregroundStyle(theme.secondaryText)
             .help("Zoom out (−)")
 
             Slider(
@@ -403,7 +405,7 @@ struct ThumbnailStripView: View {
             }
             .buttonStyle(.plain)
             .focusable(false)
-            .foregroundStyle(Theme.secondaryText)
+            .foregroundStyle(theme.secondaryText)
             .help("Zoom in (+)")
 
             Button {
@@ -415,12 +417,12 @@ struct ThumbnailStripView: View {
             }
             .buttonStyle(.plain)
             .focusable(false)
-            .foregroundStyle(Theme.secondaryText)
+            .foregroundStyle(theme.secondaryText)
             .help("Reset zoom (Command-0)")
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 4)
-        .background(Theme.primaryBackground)
+        .background(theme.primaryBackground)
     }
 
     private func monitorCmdScrollWheel() async {
@@ -603,6 +605,8 @@ private struct ActiveCellBoundsKey: PreferenceKey {
 
 /// Owns the 30 Hz readout state so time ticks never invalidate the grid.
 private struct StripTransportBar: View {
+    @Environment(\.workspaceTheme) private var theme
+
     let model: StripModel
     let player: AVPlayer?
     let frameIndex: SourceFrameIndex?
@@ -625,7 +629,7 @@ private struct StripTransportBar: View {
             }
             .buttonStyle(.plain)
             .focusable(false)
-            .foregroundStyle(Theme.primaryText)
+            .foregroundStyle(theme.primaryText)
             .help("Play/Pause (Space) · J/K/L shuttle · Option-Left/Right Arrow jump 30s · Shift-Left/Right Arrow jump 1min")
 
             // Selected frame: frame-accurate timecode + absolute frame index.
@@ -634,12 +638,12 @@ private struct StripTransportBar: View {
             HStack(spacing: 6) {
                 Text(timecodeString)
                 Text("·")
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
                 ZStack(alignment: .leading) {
                     Text("frame \(totalFrames)").hidden()
                     Text("frame \(frameNumber)")
                 }
-                .foregroundStyle(Theme.secondaryText)
+                .foregroundStyle(theme.secondaryText)
             }
             .font(.system(size: 14, weight: .thin).monospacedDigit())
 
@@ -653,12 +657,12 @@ private struct StripTransportBar: View {
                 Text(scaleString)
             }
             .font(.system(size: 11, weight: .regular).monospacedDigit())
-            .foregroundStyle(Theme.secondaryText)
+            .foregroundStyle(theme.secondaryText)
             .help("Spacing between thumbnails at the current zoom")
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(Theme.secondaryBackground)
+        .background(theme.secondaryBackground)
         .task(id: playerIdentity) { await observePlayerTime() }
         .onReceive(playbackStatusPublisher) { status in
             isPlaying = status == .playing

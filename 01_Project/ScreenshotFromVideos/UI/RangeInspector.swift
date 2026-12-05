@@ -2,6 +2,8 @@ import AppKit
 import SwiftUI
 
 struct RangeInspector: View {
+    @Environment(\.workspaceTheme) private var theme
+
     @Bindable var vm: ExtractionViewModel
 
     var body: some View {
@@ -61,7 +63,7 @@ struct RangeInspector: View {
                 Text("frames")
             }
             .font(.callout)
-            .foregroundStyle(Theme.primaryText)
+            .foregroundStyle(theme.primaryText)
             .padding(.top, 4)
 
             if !vm.rangeIntervalIsValid {
@@ -69,7 +71,7 @@ struct RangeInspector: View {
                     .font(.caption)
             }
         }
-        .foregroundStyle(Theme.secondaryText)
+        .foregroundStyle(theme.secondaryText)
     }
 
     private var sceneStatus: String? {
@@ -110,7 +112,7 @@ struct RangeInspector: View {
             .fixedSize()
 
             ZStack {
-                Theme.emptyCell
+                theme.emptyCell
                 if let frame {
                     ExactPreview {
                         try await vm.previewImage(for: frame, generation: generation)
@@ -162,6 +164,8 @@ struct RangeInspector: View {
 }
 
 private struct EndpointInput: View {
+    @Environment(\.workspaceTheme) private var theme
+
     let name: String
     @Binding var value: Int
 
@@ -170,7 +174,7 @@ private struct EndpointInput: View {
             Text("Frame")
             NumberScrubber(name + " frame number", value: $value, isBoundary: true)
         }
-        .foregroundStyle(Theme.primaryText)
+        .foregroundStyle(theme.primaryText)
     }
 }
 

@@ -19,6 +19,8 @@ import SwiftUI
 import CoreMedia
 
 struct RightPaneView: View {
+    @Environment(\.workspaceTheme) private var theme
+
     @Bindable var vm: ExtractionViewModel
 
     var body: some View {
@@ -59,10 +61,10 @@ struct RightPaneView: View {
             exportFooter
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background(Theme.secondaryBackground)
+                .background(theme.secondaryBackground)
         }
         .frame(minWidth: 320, idealWidth: 360, maxWidth: 480)
-        .background(Theme.primaryBackground)
+        .background(theme.primaryBackground)
     }
 
     private var sectionDivider: some View {
@@ -105,19 +107,19 @@ struct RightPaneView: View {
                     NumberScrubber("Seconds", seconds: $vm.intervalSeconds)
                     Text("seconds")
                         .font(.callout)
-                        .foregroundStyle(Theme.secondaryText)
+                        .foregroundStyle(theme.secondaryText)
                 case .frames:
                     NumberScrubber("Frames", value: $vm.intervalFrames)
                     Text("frames")
                         .font(.callout)
-                        .foregroundStyle(Theme.secondaryText)
+                        .foregroundStyle(theme.secondaryText)
                 }
             }
 
             if let hint = intervalHint {
                 Text(hint)
                     .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
             }
         }
     }
@@ -145,7 +147,7 @@ struct RightPaneView: View {
             if vm.manualTimes.isEmpty {
                 Text("Scrub the player and press Q to add frames to the queue.")
                     .font(.callout)
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 8)
             } else {
@@ -154,20 +156,20 @@ struct RightPaneView: View {
                         HStack {
                             Text(TimestampFormatter.timecode(from: time, fps: vm.metadata?.nominalFrameRate ?? 30))
                                 .font(.system(size: 12).monospacedDigit())
-                                .foregroundStyle(Theme.primaryText)
+                                .foregroundStyle(theme.primaryText)
                                 .help("Captured position (hours:minutes:seconds:frames)")
                             Spacer()
                             Button {
                                 vm.removeManualTime(at: index)
                             } label: {
                                 Image(systemName: "xmark.circle.fill")
-                                    .foregroundStyle(Theme.secondaryText)
+                                    .foregroundStyle(theme.secondaryText)
                             }
                             .buttonStyle(.plain)
                         }
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Theme.secondaryBackground)
+                        .background(theme.secondaryBackground)
                         .cornerRadius(4)
                     }
                 }
@@ -184,7 +186,7 @@ struct RightPaneView: View {
             HStack(spacing: 8) {
                 Text(vm.outputFolder?.path ?? "no folder chosen")
                     .font(.caption)
-                    .foregroundStyle(vm.outputFolder == nil ? Theme.secondaryText : Theme.primaryText)
+                    .foregroundStyle(vm.outputFolder == nil ? theme.secondaryText : theme.primaryText)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer()
@@ -212,7 +214,7 @@ struct RightPaneView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Timestamp position")
                             .font(.caption)
-                            .foregroundStyle(Theme.secondaryText)
+                            .foregroundStyle(theme.secondaryText)
                         FCPSegmented(
                             items: [
                                 ("\u{2196}", OverlayPosition.topLeft),
@@ -229,11 +231,11 @@ struct RightPaneView: View {
                         HStack {
                             Text("Font size")
                                 .font(.caption)
-                                .foregroundStyle(Theme.secondaryText)
+                                .foregroundStyle(theme.secondaryText)
                             Spacer()
                             Text("\(vm.overlay.fontPercent * 100, specifier: "%.1f")% of height")
                                 .font(.caption.monospacedDigit())
-                                .foregroundStyle(Theme.secondaryText)
+                                .foregroundStyle(theme.secondaryText)
                         }
                         Slider(value: $vm.overlay.fontPercent, in: 0.01...0.08)
                             .disabled(!vm.overlay.enabled)
@@ -242,7 +244,7 @@ struct RightPaneView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Filename pattern")
                             .font(.caption)
-                            .foregroundStyle(Theme.secondaryText)
+                            .foregroundStyle(theme.secondaryText)
                         TextField("Pattern", text: $vm.numbering.templater.pattern)
                             .textFieldStyle(.roundedBorder)
                             .disabled(!vm.numbering.enabled)
@@ -322,12 +324,12 @@ struct RightPaneView: View {
                 HStack(spacing: 8) {
                     Text(isEffort ? "Effort" : "Quality")
                         .font(.callout)
-                        .foregroundStyle(Theme.secondaryText)
+                        .foregroundStyle(theme.secondaryText)
                     Slider(value: value, in: 0.1...1.0, step: 0.05)
                         .controlSize(.small)
                     Text("\(Int((value.wrappedValue * 100).rounded()))%")
                         .font(.callout.monospacedDigit())
-                        .foregroundStyle(Theme.secondaryText)
+                        .foregroundStyle(theme.secondaryText)
                         .frame(width: 40, alignment: .trailing)
                 }
             }
@@ -344,7 +346,7 @@ struct RightPaneView: View {
                      ? "\(n) image file\(n == 1 ? "" : "s") will be exported"
                      : "\(n) frame\(n == 1 ? "" : "s") will be exported")
                     .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
             }
 
             if vm.isRunning, let p = vm.progress {
@@ -352,7 +354,7 @@ struct RightPaneView: View {
                     .progressViewStyle(.linear)
                 Text("\(p.completed)/\(p.total) — \(p.lastWritten?.lastPathComponent ?? "")")
                     .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
                     .lineLimit(1)
                     .truncationMode(.middle)
             } else if vm.isRunning {
@@ -361,7 +363,7 @@ struct RightPaneView: View {
             } else if !vm.statusMessage.isEmpty {
                 Text(vm.statusMessage)
                     .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
                     .lineLimit(2)
             }
 
@@ -401,6 +403,6 @@ struct RightPaneView: View {
         Text(text.uppercased())
             .font(.system(size: 10, weight: .semibold))
             .tracking(0.8)
-            .foregroundStyle(Theme.secondaryText)
+            .foregroundStyle(theme.secondaryText)
     }
 }

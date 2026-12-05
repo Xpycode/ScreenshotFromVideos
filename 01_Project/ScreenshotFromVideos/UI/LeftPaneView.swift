@@ -55,6 +55,8 @@ private struct FooterToolTip: NSViewRepresentable {
 }
 
 struct LeftPaneView: View {
+    @Environment(\.workspaceTheme) private var theme
+
     @Bindable var vm: ExtractionViewModel
     @State private var stripModel: StripModel?
     @GestureState private var liveScale: Double = 1.0
@@ -68,7 +70,7 @@ struct LeftPaneView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.primaryBackground)
+        .background(theme.primaryBackground)
     }
 
     // MARK: - Empty state
@@ -79,15 +81,15 @@ struct LeftPaneView: View {
 
             Image(systemName: "film.stack")
                 .font(.system(size: 64, weight: .thin))
-                .foregroundStyle(Theme.secondaryText)
+                .foregroundStyle(theme.secondaryText)
 
             VStack(spacing: 4) {
                 Text("Drop a video here")
                     .font(.title3)
-                    .foregroundStyle(Theme.primaryText)
+                    .foregroundStyle(theme.primaryText)
                 Text("or pick one below")
                     .font(.callout)
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
             }
 
             Button("Pick video…") {
@@ -119,7 +121,7 @@ struct LeftPaneView: View {
                         ThumbnailStripView(model: stripModel, player: vm.player, vm: vm)
                             .id(ObjectIdentifier(stripModel))
                     } else {
-                        Theme.secondaryBackground
+                        theme.secondaryBackground
                     }
                 }
                 .frame(minHeight: 100, idealHeight: 320, maxHeight: .infinity)
@@ -129,7 +131,7 @@ struct LeftPaneView: View {
             footer
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Theme.secondaryBackground)
+                .background(theme.secondaryBackground)
         }
         .task(id: vm.clipGeneration) {
             rebuildStripModel()
@@ -175,7 +177,7 @@ struct LeftPaneView: View {
             } label: {
                 footerLabel("Unload", systemImage: "xmark.circle.fill", compact: compact)
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
             }
             .buttonStyle(.plain)
             .fixedSize()
@@ -184,7 +186,7 @@ struct LeftPaneView: View {
             TimelineView(.periodic(from: .now, by: 1.0 / 30.0)) { _ in
                 Text(currentTimeString)
                     .font(.system(size: 13, weight: .thin).monospacedDigit())
-                    .foregroundStyle(Theme.primaryText)
+                    .foregroundStyle(theme.primaryText)
                     .fixedSize()
             }
 
@@ -216,7 +218,7 @@ struct LeftPaneView: View {
 
             Text("\(vm.capturedCount) captured")
                 .font(.caption)
-                .foregroundStyle(Theme.secondaryText)
+                .foregroundStyle(theme.secondaryText)
                 .fixedSize()
                 .frame(minWidth: 80, alignment: .trailing)
         }
