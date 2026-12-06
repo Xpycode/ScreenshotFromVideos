@@ -1,0 +1,106 @@
+00:47:31.624 === launch clip=/Users/atlas/mkv-spike/fixture-a.mkv script=A pid=44991
+00:47:31.627 verified track: ffmpeg stream 0 tb 1/1000 320x240 pictures=30 ties=0
+00:47:31.642 option load-scripts absent from this libmpv build (feature compiled out): ok
+00:47:31.643 option ytdl absent from this libmpv build (feature compiled out): ok
+00:47:31.643 option load-auto-profiles=no FAILED: option not found
+00:47:31.643 option load-stats-overlay=no FAILED: option not found
+00:47:31.643 option load-osd-console=no FAILED: option not found
+00:47:31.643 option load-select=no FAILED: option not found
+00:47:31.643 option osc=no FAILED: option not found
+00:47:31.648 mpv track 0: type=video id=1 ff-index=0 selected=1 albumart=0
+00:47:31.650 mpv demuxer-start-time=0.000000 s (rebase-start-time is no; clip zero is container zero)
+00:47:31.650 mpv track id 1 is verified stream 0; mpv's own automatic choice was ff-index 0 (same)
+00:47:31.901 STATUS action=(none yet) key=UNRESOLVED (nothing presented yet) barrier=released present#0 detail=
+00:47:31.931 event video-reconfig
+00:47:31.932 event video-reconfig
+00:47:31.932 event playback-restart #1
+00:47:32.051 present #1 new=1 info(flags=1 target=0) update_after=0 | before: pause=1 seeking=0 idle=1 time-pos=0.000000 est-frame=0 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=0.000000 est-frame=0 vo-drops=1 | RESOLVED ord=0
+00:47:32.052 STATUS action=(none yet) key=gen=1 track(stream)=0 ordinal=0 pts=0/1/1000 clip=0 ms barrier=released present#1 detail=new=1 info=1 upd_after=0 restarts=1 issued=1 [pause=1 seeking=0 idle=1 time-pos=0.000000 est-frame=0 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=0.000000 est-frame=0 vo-drops=1]
+00:48:00.686 ACTION A01-open [1/19] steps="open" script-expects="ordinal 0 (pts 0): first picture, new clip generation"
+00:48:00.690 verified track: ffmpeg stream 0 tb 1/1000 320x240 pictures=30 ties=0
+00:48:00.691 option load-scripts absent from this libmpv build (feature compiled out): ok
+00:48:00.691 option ytdl absent from this libmpv build (feature compiled out): ok
+00:48:00.691 option load-auto-profiles=no FAILED: option not found
+00:48:00.691 option load-stats-overlay=no FAILED: option not found
+00:48:00.691 option load-osd-console=no FAILED: option not found
+00:48:00.691 option load-select=no FAILED: option not found
+00:48:00.692 option osc=no FAILED: option not found
+00:48:00.696 mpv track 0: type=video id=1 ff-index=0 selected=1 albumart=0
+00:48:00.698 mpv demuxer-start-time=0.000000 s (rebase-start-time is no; clip zero is container zero)
+00:48:00.698 mpv track id 1 is verified stream 0; mpv's own automatic choice was ff-index 0 (same)
+00:48:00.900 set pause=1 -> success
+00:48:00.901 STATUS action=A01-open [1/19] key=UNRESOLVED (nothing presented yet) barrier=released present#0 detail=
+00:48:00.917 event video-reconfig
+00:48:00.917 event video-reconfig
+00:48:00.917 event playback-restart #1
+00:48:00.946 present #1 new=1 info(flags=1 target=0) update_after=0 | before: pause=1 seeking=0 idle=1 time-pos=0.000000 est-frame=0 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=0.000000 est-frame=0 vo-drops=1 | RESOLVED ord=0
+00:48:00.946 STATUS action=A01-open [1/19] key=gen=2 track(stream)=0 ordinal=0 pts=0/1/1000 clip=0 ms barrier=released present#1 detail=new=1 info=1 upd_after=0 restarts=1 issued=1 [pause=1 seeking=0 idle=1 time-pos=0.000000 est-frame=0 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=0.000000 est-frame=0 vo-drops=1]
+00:48:03.858 ACTION A02-held-entry [2/19] steps="seek 400" script-expects="ordinal 12 (pts 400): the 2 s held picture"
+00:48:03.858 command seek 0.400000 absolute+exact -> success
+00:48:03.861 event seek #1
+00:48:03.861 mpv[mkv/warn] Discarding potentially broken or useless index.
+00:48:04.072 present #2 new=1 info(flags=1 target=32217785917) update_after=1 | before: pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | a newer frame was already pending after the render call ord=-1
+00:48:04.073 STATUS action=A02-held-entry [2/19] key=UNRESOLVED (a newer frame was already pending after the render call) barrier=released present#2 detail=new=1 info=1 upd_after=1 restarts=1 issued=2 [pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1]
+00:48:04.074 event playback-restart #2
+00:48:04.075 present #3 new=1 info(flags=1 target=0) update_after=0 | before: pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | RESOLVED ord=12
+00:48:04.075 STATUS action=A02-held-entry [2/19] key=gen=2 track(stream)=0 ordinal=12 pts=400/1/1000 clip=400 ms barrier=released present#3 detail=new=1 info=1 upd_after=0 restarts=2 issued=2 [pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1]
+00:48:06.556 ACTION A03-seek-inside-hold [3/19] steps="seek 2399" script-expects="ordinal 13 (pts 2400): mpv's exact seek shows the first picture at or after the target, not the held one"
+00:48:06.556 command seek 2.399000 absolute+exact -> success
+00:48:06.559 event seek #2
+00:48:06.767 present #4 new=1 info(flags=1 target=34915632084) update_after=1 | before: pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1 | a newer frame was already pending after the render call ord=-1
+00:48:06.767 STATUS action=A03-seek-inside-hold [3/19] key=UNRESOLVED (a newer frame was already pending after the render call) barrier=released present#4 detail=new=1 info=1 upd_after=1 restarts=2 issued=3 [pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1]
+00:48:06.770 event playback-restart #3
+00:48:06.771 present #5 new=1 info(flags=1 target=0) update_after=0 | before: pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1 | RESOLVED ord=13
+00:48:06.771 STATUS action=A03-seek-inside-hold [3/19] key=gen=2 track(stream)=0 ordinal=13 pts=2400/1/1000 clip=2400 ms barrier=released present#5 detail=new=1 info=1 upd_after=0 restarts=3 issued=3 [pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1]
+00:48:09.368 ACTION A04-step-forward [4/19] steps="step +1" script-expects="ordinal 14 (pts 2433)"
+00:48:09.368 command frame-step -> success
+00:48:09.406 present #6 new=1 info(flags=1 target=37759429166) update_after=0 | before: pause=1 seeking=0 idle=1 time-pos=2.433000 est-frame=60 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=2.433000 est-frame=60 vo-drops=1 | RESOLVED ord=14
+00:48:09.407 STATUS action=A04-step-forward [4/19] key=gen=2 track(stream)=0 ordinal=14 pts=2433/1/1000 clip=2433 ms barrier=released present#6 detail=new=1 info=1 upd_after=0 restarts=3 issued=4 [pause=1 seeking=0 idle=1 time-pos=2.433000 est-frame=60 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=2.433000 est-frame=60 vo-drops=1]
+00:48:09.410 present #7 new=1 info(flags=3 target=0) update_after=0 | before: pause=1 seeking=0 idle=1 time-pos=2.433000 est-frame=60 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=2.433000 est-frame=60 vo-drops=1 | RESOLVED ord=14
+00:48:09.410 STATUS action=A04-step-forward [4/19] key=gen=2 track(stream)=0 ordinal=14 pts=2433/1/1000 clip=2433 ms barrier=released present#7 detail=new=1 info=3 upd_after=0 restarts=3 issued=4 [pause=1 seeking=0 idle=1 time-pos=2.433000 est-frame=60 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=2.433000 est-frame=60 vo-drops=1]
+00:48:12.162 ACTION A05-step-back [5/19] steps="step -1" script-expects="ordinal 13 (pts 2400)"
+00:48:12.162 command frame-back-step -> success
+00:48:12.164 event seek #3
+00:48:12.373 present #8 new=1 info(flags=1 target=40521521334) update_after=1 | before: pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1 | a newer frame was already pending after the render call ord=-1
+00:48:12.374 STATUS action=A05-step-back [5/19] key=UNRESOLVED (a newer frame was already pending after the render call) barrier=released present#8 detail=new=1 info=1 upd_after=1 restarts=3 issued=5 [pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1]
+00:48:12.377 event playback-restart #4
+00:48:12.378 present #9 new=1 info(flags=1 target=0) update_after=0 | before: pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1 | RESOLVED ord=13
+00:48:12.378 STATUS action=A05-step-back [5/19] key=gen=2 track(stream)=0 ordinal=13 pts=2400/1/1000 clip=2400 ms barrier=released present#9 detail=new=1 info=1 upd_after=0 restarts=4 issued=5 [pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=1]
+00:48:14.853 ACTION A06-held-from-after [6/19] steps="step -1" script-expects="ordinal 12 (pts 400): the held picture reached from the other side"
+00:48:14.853 command frame-back-step -> success
+00:48:14.855 event seek #4
+00:48:15.062 present #10 new=1 info(flags=1 target=43212032917) update_after=0 | before: pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | RESOLVED ord=12
+00:48:15.062 STATUS action=A06-held-from-after [6/19] key=gen=2 track(stream)=0 ordinal=12 pts=400/1/1000 clip=400 ms barrier=released present#10 detail=new=1 info=1 upd_after=0 restarts=4 issued=6 [pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1]
+00:48:15.065 event playback-restart #5
+00:48:15.068 present #11 new=0 info(flags=0 target=0) update_after=0 | before: pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | RESOLVED ord=12
+00:48:15.068 STATUS action=A06-held-from-after [6/19] key=gen=2 track(stream)=0 ordinal=12 pts=400/1/1000 clip=400 ms barrier=released present#11 detail=new=0 info=0 upd_after=0 restarts=5 issued=6 [pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1]
+00:48:36.328 ACTION A07-barrier-A-to-B-held [7/19] steps="hold;seek 2400" script-expects="surface keeps ordinal 12; report ordinal 12 (ordinal 13 is decoded and held). Wait 1 s, screenshot, copy/export now"
+00:48:36.328 barrier HELD
+00:48:36.329 command seek 2.400000 absolute+exact -> success
+00:48:36.329 STATUS action=A07-barrier-A-to-B-held [7/19] key=gen=2 track(stream)=0 ordinal=12 pts=400/1/1000 clip=400 ms barrier=HELD (render calls suppressed) present#11 detail=new=0 info=0 upd_after=0 restarts=5 issued=6 [pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1]
+00:48:36.332 event seek #5
+00:48:36.538 event playback-restart #6
+00:48:39.418 ACTION A08-barrier-A-to-B-released [8/19] steps="release" script-expects="surface and report ordinal 13"
+00:48:39.418 barrier released
+00:48:39.418 STATUS action=A08-barrier-A-to-B-released [8/19] key=gen=2 track(stream)=0 ordinal=12 pts=400/1/1000 clip=400 ms barrier=released present#11 detail=new=0 info=0 upd_after=0 restarts=5 issued=6 [pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=1]
+00:48:39.423 present #12 new=0 info(flags=0 target=0) update_after=0 | before: pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=2 | after: pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=2 | RESOLVED ord=13
+00:48:39.424 STATUS action=A08-barrier-A-to-B-released [8/19] key=gen=2 track(stream)=0 ordinal=13 pts=2400/1/1000 clip=2400 ms barrier=released present#12 detail=new=0 info=0 upd_after=0 restarts=6 issued=7 [pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=2 | pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=2]
+00:48:42.415 ACTION A09-barrier-B-to-A-held [9/19] steps="hold;seek 400" script-expects="surface keeps ordinal 13; report ordinal 13 (ordinal 12 decoded and held)"
+00:48:42.415 barrier HELD
+00:48:42.415 command seek 0.400000 absolute+exact -> success
+00:48:42.416 STATUS action=A09-barrier-B-to-A-held [9/19] key=gen=2 track(stream)=0 ordinal=13 pts=2400/1/1000 clip=2400 ms barrier=HELD (render calls suppressed) present#12 detail=new=0 info=0 upd_after=0 restarts=6 issued=7 [pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=2 | pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=2]
+00:48:42.418 event seek #6
+00:48:42.622 event playback-restart #7
+00:48:45.506 ACTION A10-barrier-B-to-A-released [10/19] steps="release" script-expects="surface and report ordinal 12"
+00:48:45.507 barrier released
+00:48:45.507 STATUS action=A10-barrier-B-to-A-released [10/19] key=gen=2 track(stream)=0 ordinal=13 pts=2400/1/1000 clip=2400 ms barrier=released present#12 detail=new=0 info=0 upd_after=0 restarts=6 issued=7 [pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=2 | pause=1 seeking=0 idle=1 time-pos=2.400000 est-frame=60 vo-drops=2]
+00:48:45.514 present #13 new=0 info(flags=0 target=0) update_after=0 | before: pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=2 | after: pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=2 | RESOLVED ord=12
+00:48:45.515 STATUS action=A10-barrier-B-to-A-released [10/19] key=gen=2 track(stream)=0 ordinal=12 pts=400/1/1000 clip=400 ms barrier=released present#13 detail=new=0 info=0 upd_after=0 restarts=7 issued=8 [pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=2 | pause=1 seeking=0 idle=1 time-pos=0.400000 est-frame=10 vo-drops=2]
+00:48:48.568 ACTION A11-final-delayed [11/19] steps="seek 2900" script-expects="ordinal 29 (pts 2900): last picture, delayed by reordering"
+00:48:48.568 command seek 2.900000 absolute+exact -> success
+00:48:48.570 event seek #7
+00:48:48.773 present #14 new=1 info(flags=1 target=76927181917) update_after=1 | before: pause=1 seeking=0 idle=1 time-pos=2.900000 est-frame=72 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=2.900000 est-frame=72 vo-drops=1 | a newer frame was already pending after the render call ord=-1
+00:48:48.774 STATUS action=A11-final-delayed [11/19] key=UNRESOLVED (a newer frame was already pending after the render call) barrier=released present#14 detail=new=1 info=1 upd_after=1 restarts=7 issued=9 [pause=1 seeking=0 idle=1 time-pos=2.900000 est-frame=72 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=2.900000 est-frame=72 vo-drops=1]
+00:48:48.778 event playback-restart #8
+00:48:48.778 present #15 new=1 info(flags=1 target=0) update_after=0 | before: pause=1 seeking=0 idle=1 time-pos=2.900000 est-frame=72 vo-drops=1 | after: pause=1 seeking=0 idle=1 time-pos=2.900000 est-frame=72 vo-drops=1 | RESOLVED ord=29
+00:48:48.779 STATUS action=A11-final-delayed [11/19] key=gen=2 track(stream)=0 ordinal=29 pts=2900/1/1000 clip=2900 ms barrier=released present#15 detail=new=1 info=1 upd_after=0 restarts=8 issued=9 [pause=1 seeking=0 idle=1 time-pos=2.900000 est-frame=72 vo-drops=1 | pause=1 seeking=0 idle=1 time-pos=2.900000 est-frame=72 vo-drops=1]

@@ -1,0 +1,42 @@
+# Headless replay of the visible app's `n`-key script B: the same primitives, the same order, 1 s between actions.
+# want=N is the ordinal the README promises for the step; check_tools.py verifies it against the marker the surface really shows.
+open $CLIP
+pump 1000
+shot B01-open want=0
+seek 0
+pump 1000
+shot B02-clip-zero-in-gap want=0
+seek 499
+pump 1000
+shot B03-gap-end want=0
+seek 1000
+pump 1000
+shot B04-second-picture want=1
+seek 2999
+pump 1000
+shot B05-seek-inside-hold want=2
+seek 3000
+pump 1000
+shot B06-third-picture want=2
+seek 3999
+pump 1000
+shot B07-last-held want=2
+seek 1000
+pump 1000
+shot B08-seek-second want=1
+hold
+seek 3000
+pump 1000
+shot B09-barrier-held want=1
+release
+pump 1000
+shot B10-barrier-released want=2
+hold
+seek 0
+pump 1000
+shot B11-barrier-reverse-held want=2
+release
+pump 1000
+shot B12-barrier-reverse-released want=0
+close
+

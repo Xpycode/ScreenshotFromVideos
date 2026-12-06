@@ -1,0 +1,88 @@
+# Fixture A (VFR hold, B-frames): ordinals 0..29; hold at ordinal 12 (400..2400 ms); last picture ordinal 29 (2900 ms).
+# $CLIP is substituted by check.sh. Expected keys are never given here: the verifier reads the markers.
+open $CLIP
+settle
+shot A01-first-picture
+seek 400
+settle
+shot A02-held-entry
+seek 2399
+settle
+shot A03-seek-inside-hold
+step +1
+settle
+shot A04-adjacent-after-hold
+step -1
+settle
+shot A05-step-back
+step -1
+settle
+shot A06-adjacent-before-hold
+redraw
+settle
+shot A07-redraw
+# Barrier A -> B: A (ordinal 11) stays on the surface while B (ordinal 13) is requested, decoded and queued.
+hold
+seek 2400
+sleep 150
+shot A08-hold-A-to-B-150ms control=naive-differs
+sleep 500
+shot A09-hold-A-to-B-650ms control=naive-differs
+release
+settle
+shot A10-release-B
+# Barrier B -> A.
+hold
+seek 400
+sleep 500
+shot A11-hold-B-to-A control=naive-differs
+release
+settle
+shot A12-release-A
+# A hold much longer than the VO's 200 ms flip_page wait (dropped presentation inside mpv).
+hold
+seek 0
+sleep 1500
+shot A13-long-hold control=naive-differs
+release
+settle
+shot A14-after-long-hold
+# Final delayed picture and a step past the end.
+seek 2900
+settle
+shot A15-final-delayed-picture
+step +1
+settle
+shot A16-step-past-end
+# Overlapping seeks under a hold: two requests while one picture is on the surface.
+seek 0
+settle
+hold
+seek 400
+sleep 300
+seek 2433
+sleep 50
+shot A17-overlap-held control=naive-differs
+release
+settle
+shot A18-overlap-released
+# Rapid seek reversals with the surface running.
+seek 2400
+pump 30
+seek 0
+pump 30
+seek 2900
+pump 30
+seek 33
+settle
+shot A19-rapid-reversals
+# Play, then pause. While playing the adapter must refuse; after pause it must settle on the picture shown.
+seek 0
+settle
+play
+pump 700
+shot A20-playing expect=unresolved
+pause
+settle
+shot A21-paused-after-play
+close

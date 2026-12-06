@@ -1,0 +1,38 @@
+# Fixture B with its audio track enabled (MKV_SPIKE_AUDIO=yes, ao=null). Fixture B (offset tracks): default video stream 1 (marker track 3), pictures at 500/1000/3000 ms, display end 4000 ms.
+# The 500 ms leading gap is clip time 0..500. Cover art is an attachment, the other video stream is marker track 2.
+open $CLIP
+settle
+shot B01-first-picture
+seek 0
+settle
+shot B02-clip-zero-inside-gap
+seek 499
+settle
+shot B03-gap-end
+seek 1000
+settle
+shot B04-second-picture
+seek 2999
+settle
+shot B05-seek-inside-hold expect=unresolved
+seek 3000
+settle
+shot B06-third-picture
+seek 3999
+settle
+shot B07-last-held expect=unresolved
+hold
+seek 1000
+sleep 500
+shot B08-hold-C-to-B expect=unresolved
+release
+settle
+shot B09-release-B
+hold
+seek 0
+sleep 500
+shot B10-hold-B-to-first control=naive-differs
+release
+settle
+shot B11-release-first
+close
