@@ -2,7 +2,7 @@
 
 | Date | Focus |
 |------|-------|
-| [2026-12-06](2026-12-06.md) | Merged the unpushed 1.0.1 fixes into main (main's job isolation kept), pushed, pruned merged branches, the icon-handoff remote branch and old test builds. Debug 1.0 (1000) build open on M1 Max. Next: MKV plan review; E1 still open. |
+| [2026-12-06](2026-12-06.md) | Merged the 1.0.1 fixes into main and tidied branches and builds. Evening: MKV experiment Wave 1 passed (numbered MKVs; signed universal libmpv + FFmpeg probe loads on arm64), 2/5. Next: Wave 2 (2.1 libmpv frame identity, 2.2 FFmpeg reader). Open: x86_64 runtime, licence review, E1. |
 | [2026-12-05](2026-12-05.md) | The user accepted Custom Grey and both signed 1.1 exports. The direct MKV feasibility plan is ready. Wave 1 pairs numbered test movies with a signed library probe once the effort limit is agreed and execution is requested. |
 | [2026-12-03](2026-12-03.md) | The user accepted scene discovery, range navigation, the Manual frame selector and all five draggable numeric fields. Interval exports matched predictions of 41 and 86 PNGs. Both Manual stills passed. Repeat the fixture check on the next signed disk image. |
 | [2026-12-02](2026-12-02.md) | Completed and archived all nine scene and range export tasks. Verified 18 fresh PNGs, all nine spec rows and eight regression suites. The v1.0 clean-account smoke test and portal page remain open. |
