@@ -10,8 +10,8 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Packages:** adopt MediaKit + FolderAccessKit · source for MediaKit + ImageIOKit — see `docs/PACKAGE-NOTES.md`.
 
 ## Now
-- **Phase** — feasibility planning for direct MKV support. <!-- Phase changed: 2026-12-05 -->
-- **Execution** — planning complete for the [direct MKV feasibility experiment](../IMPLEMENTATION_PLAN.md), 0/5 tasks complete. Wave 1 tasks 1.1 (numbered MKVs) and 1.2 (signed library probe) have no task prerequisites. The effort limit and execution request are pending. The [feature spec](../specs/direct-mkv-support.md) retains the full release criteria.
+- **Phase** — feasibility experiment for direct MKV support. <!-- Phase changed: 2026-12-06 -->
+- **Execution** — [direct MKV feasibility experiment](../IMPLEMENTATION_PLAN.md), Wave 1 under the accepted two engineer-day limit: 1.1 numbered MKVs passed December 6; 1.2 signed library probe still running. 1/5 complete. The [feature spec](../specs/direct-mkv-support.md) retains the full release criteria.
 - **Release verification** — the user passed Interval and Manual exports in the app copied from the notarized 1.1 (1100) disk image. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
 - **Current handoff** — [December 6 merge and test build](sessions/2026-12-06.md#resume); the MKV plan handoff is [December 5](sessions/2026-12-05.md#resume-with-the-direct-mkv-feasibility-plan).
 
