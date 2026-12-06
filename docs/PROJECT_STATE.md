@@ -13,7 +13,7 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Phase** — feasibility planning for direct MKV support. <!-- Phase changed: 2026-12-05 -->
 - **Execution** — planning complete for the [direct MKV feasibility experiment](../IMPLEMENTATION_PLAN.md), 0/5 tasks complete. Wave 1 tasks 1.1 (numbered MKVs) and 1.2 (signed library probe) have no task prerequisites. The effort limit and execution request are pending. The [feature spec](../specs/direct-mkv-support.md) retains the full release criteria.
 - **Release verification** — the user passed Interval and Manual exports in the app copied from the notarized 1.1 (1100) disk image. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
-- **Current handoff** — [Resume with the direct MKV feasibility plan](sessions/2026-12-05.md#resume-with-the-direct-mkv-feasibility-plan).
+- **Current handoff** — [December 6 merge and test build](sessions/2026-12-06.md#resume); the MKV plan handoff is [December 5](sessions/2026-12-05.md#resume-with-the-direct-mkv-feasibility-plan).
 
 ## Recent
 - **2026-12-06** — Merged the unpushed 1.0.1 fix branch into main: overflow-safe and sub-1-FPS timecodes, filename containment, endpoint exclusion, ordered decode retry and their headless suites. Main's generation-based export and load isolation replaced the branch's equivalent, so its job-state suite was retired; main's range view-model suite covers that behavior. [Archived plan](sessions/_archive/2026-11-14_1.0.1_FIXES_PLAN.md).
