@@ -16,12 +16,11 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Current handoff** — [December 6 merge and test build](sessions/2026-12-06.md#resume); the MKV plan handoff is [December 5](sessions/2026-12-05.md#resume-with-the-direct-mkv-feasibility-plan).
 
 ## Recent
-- **2026-12-06** — Merged the unpushed 1.0.1 fix branch into main: overflow-safe and sub-1-FPS timecodes, filename containment, endpoint exclusion, ordered decode retry and their headless suites. Main's generation-based export and load isolation replaced the branch's equivalent, so its job-state suite was retired; main's range view-model suite covers that behavior. [Archived plan](sessions/_archive/2026-11-14_1.0.1_FIXES_PLAN.md).
+- **2026-12-06** — Merged the leftover 1.0.1 fixes into main and pushed; tidied old branches and test builds. A fresh test build is open for informal checks.
 - **2026-12-05** — The MKV plan defines how to check which picture gets copied and exported while a seek is pending.
 - **2026-12-05** — The user accepted the Appearance slider after reviewing dark and pale grey settings. Earlier helper tests verified dragging with the menu open and restoring the saved shade on launch.
 - **2026-12-03** — On the user's clip, Interval reported writing 41 and 86 PNGs as predicted. The user confirmed both Manual stills matched their selections.
 - **2026-12-03** — The user accepted drag and typed entry across all five numeric fields. The mode tabs stay visible during inspector scrolling.
-- **2026-12-03** — The user passed the original Manual selector gesture, completing [scene discovery and navigation acceptance](sessions/_archive/2026-12-03_SCENE_DISCOVERY_PLAN.md).
 
 ## Backlog (none blocking)
 - **Perf tuning ideas:** raise default zoom 1.0 → ~3 for a friendlier first view; re-tune prefetch pads for the grid layout; tune the 256 in-flight decode cap per hardware.

@@ -504,3 +504,9 @@ Implement detection in the app as one dense pass at reduced size: a small bright
 **December 2, 2026 · User-approved after plan review.** Thumbnail cells sit at evenly spaced times and decode loosely, so a cell cannot identify an exact source frame.
 
 Ranges is a third tab beside Interval and Manual. Mark First and Mark Last buttons in the Range inspector, and the I and O keys on the strip, mark the frame under the playhead. Each endpoint has single-frame step buttons and an exact-frame preview, which is the authority for what will be exported. The strip shows the marked span as a highlight. Click-to-seek, Command-click capture and the existing strip keys are unchanged. [Implementation plan](sessions/_archive/2026-12-02_SCENE_AND_RANGE_EXPORT_PLAN.md)
+
+## 20. Keep main's generation-based job isolation when merging the 1.0.1 fixes
+
+**December 6, 2026 · Merge resolution.** The unpushed 1.0.1 branch guarded exports and clip loads with per-job and per-load UUIDs (`jobID`, `loadID`) and an `invalidateJob()` helper. Meanwhile `main` had independently guarded the same races with a clip-wide `clipGeneration` token, a load task that `clear()` cancels, and export jobs that queue behind their predecessor so a synchronous final write drains before a replacement starts.
+
+Main's design was kept because it also covers scene scans, range indexing, clipboard copies and grouped range exports, which the branch never saw. Combining both would have produced two competing ownership schemes. The branch's other fixes were kept: overflow-safe and sub-1-FPS timecodes, filename containment, clip-endpoint exclusion, ordered decode with one retry, and the end-of-clip Manual capture guard. The branch's job-state suite was retired; main's range view-model suite covers queued cancellation across reloads. [Session](sessions/2026-12-06.md) · [Archived 1.0.1 plan](sessions/_archive/2026-11-14_1.0.1_FIXES_PLAN.md)

@@ -54,6 +54,7 @@ Planning requested and completed November 14 using three agents, repository evid
 - [v1.1] Command-Comma opens nothing — no Settings scene; arguably correct since settings live in the inspector (#9). Decide, don't build by default.
 - [v1.1] Add a justification comment to `CancellableGenerator` `@unchecked Sendable` in `Thumbnail/ThumbnailRenderer.swift:16` (pipeline copy has one) (#11).
 - [v1.1] Delete the unused `Assets.xcassets/AppIcon.appiconset` — the app icon is now `02_Design/StillsFromVideos-icon.icon` (2026-11-12).
+- Set the version above 1.1/1100 in `01_Project/project.yml` before the next release; 1.1 was built with one-off overrides and `main` still says 1.0/1000 (2026-12-06).
 
 ## Inbox
 - Existing zoom-out redraw slowness: distinguish cache eviction from never-cached frames (see archived performance plan’s July 19 evidence).
