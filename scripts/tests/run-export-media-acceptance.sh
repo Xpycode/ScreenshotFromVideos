@@ -45,7 +45,7 @@ run_harness() {
     git -C "$project_root" rev-parse HEAD
     shasum -a 256 "$src/Core/ExtractionPipeline.swift" "$src/Core/TimeListGenerator.swift" \
         "$src/Core/VideoMetadataLoader.swift" "$src/Core/FrameExtractor.swift" \
-        "$src/Models/ExtractionRequest.swift" "$src/Core/TimestampFormatter.swift" \
+        "$src/Models/ExtractionRequest.swift" "$src/Models/RangeExportPlan.swift" "$src/Core/SourceFrameIndex.swift" "$src/Core/TimestampFormatter.swift" \
         "$src/Services/FilenameTemplater.swift" "$src/Models/ExportFormat.swift" \
         "$src/Services/ImageExportService.swift" \
         "$project_root/scripts/tests/ExportMediaFixtures.swift" \
@@ -55,7 +55,7 @@ run_harness() {
         -module-cache-path "$evidence/module-cache" \
         "$src/Core/ExtractionPipeline.swift" "$src/Core/TimeListGenerator.swift" \
         "$src/Core/VideoMetadataLoader.swift" "$src/Core/FrameExtractor.swift" \
-        "$src/Models/ExtractionRequest.swift" "$src/Core/TimestampFormatter.swift" \
+        "$src/Models/ExtractionRequest.swift" "$src/Models/RangeExportPlan.swift" "$src/Core/SourceFrameIndex.swift" "$src/Core/TimestampFormatter.swift" \
         "$src/Services/FilenameTemplater.swift" "$src/Models/ExportFormat.swift" \
         "$src/Services/ImageExportService.swift" \
         "$project_root/scripts/tests/ExportMediaFixtures.swift" \

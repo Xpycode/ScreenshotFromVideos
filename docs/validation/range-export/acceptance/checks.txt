@@ -1,0 +1,97 @@
+$ bash scripts/tests/run-range-index-tests.sh
+PASS cut (20 authored timestamps and decoded frame IDs)
+PASS control (20 authored timestamps and decoded frame IDs)
+PASS variable (26 authored timestamps and decoded frame IDs)
+PASS late (20 authored timestamps and decoded frame IDs)
+PASS reordered (60 authored timestamps and decoded frame IDs)
+PASS range selection, held/late lookups, multi-sample filtering, interruption and cancellation
+Exit 0
+
+$ bash scripts/tests/run-scene-folder-tests.sh
+2026-12-02 15:08:13.452 xcodebuild[43161:2487400]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-02 15:08:13.674 xcodebuild[43161:2487398] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+2026-12-02 15:08:14.432 xcodebuild[43214:2487562]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-02 15:08:14.597 xcodebuild[43214:2487533] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+SceneOutputFolder: default labels, repeat exports, file and link collisions, invalid inputs and concurrent allocations passed
+Exit 0
+
+$ bash scripts/tests/run-range-export-tests.sh
+PASS six-image export, repeated destinations, overlap, manual ranges, all variable and late frame IDs
+PASS path containment, duplicate filenames, injected partial write, numbering gaps and cancellation totals
+PASS preferred rotation and original-time overlay pixels match generator reference
+PASS unavailable source PTS counted as a file failure, including at the first requested frame
+Exit 0
+
+$ bash scripts/tests/run-scene-scan-tests.sh
+PASS 13 qualified fixtures, reference recording, single-frame, final-cut, delayed and reordered movies, cancellation, timestamp mismatch and decode failures.
+Exit 0
+
+$ bash scripts/tests/run-range-view-model-tests.sh
+PASS Interval count and Manual export through the view model
+PASS exact endpoint previews, stepping, invalid intervals and exported frames 12, 16, 20
+PASS overlapping ranges and cancellation totals
+PASS same-URL reload, ordered failed/successful loads and cancelled index on tab reentry
+PASS detected cut, grouped PNG pixels 0/4/8 and 10/14/18, corrected preview and 11/15/19, manual edits, rescan, and uninterrupted clip
+PASS scan failure and cancellation, late results after clear, same-file reload, matching-metadata replacement, and an overlapping rescan
+PASS queued cancellation and unique destinations while draining a legacy writer across repeated reloads
+Exit 0
+
+$ bash scripts/tests/run-seek-coalescer-tests.sh
+2026-12-02 15:08:13.082 xcodebuild[43107:2487264]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-02 15:08:13.271 xcodebuild[43107:2487250] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+2026-12-02 15:08:13.833 xcodebuild[43195:2487504]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-02 15:08:13.983 xcodebuild[43195:2487488] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+Seek coalescer tests passed (one-flight/latest, repeated targets, failures, reset, stale callbacks, player/item replacement)
+Exit 0
+
+$ bash scripts/tests/run-thumbnail-viewport-tests.sh
+2026-12-02 15:08:13.074 xcodebuild[43106:2487267]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-02 15:08:13.268 xcodebuild[43106:2487251] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+2026-12-02 15:08:13.825 xcodebuild[43194:2487498]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-02 15:08:13.977 xcodebuild[43194:2487489] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+ThumbnailViewport: all regression checks passed
+Exit 0
+
+$ bash scripts/tests/run-thumbnail-renderer-retry-tests.sh
+2026-12-02 15:08:13.075 xcodebuild[43108:2487263]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-02 15:08:13.267 xcodebuild[43108:2487249] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+2026-12-02 15:08:13.815 xcodebuild[43196:2487496]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-02 15:08:13.966 xcodebuild[43196:2487490] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+strip frame failed at 3.3666666666666667s: Error Domain=test Code=1 "(null)"
+strip frame failed at 3.3333333333333335s: Error Domain=test Code=1 "(null)"
+strip frame failed at 3.3666666666666667s: Error Domain=test Code=1 "(null)"
+strip frame failed at 3.4s: Error Domain=test Code=1 "(null)"
+strip frame failed at 3.3333333333333335s: Error Domain=test Code=1 "(null)"
+strip frame failed at 3.3666666666666667s: Error Domain=test Code=1 "(null)"
+strip frame failed at 3.4s: Error Domain=test Code=1 "(null)"
+strip frame failed at 3.3333333333333335s: Error Domain=AVFoundationErrorDomain Code=-11878 "(null)"
+strip frame failed at 3.3666666666666667s: Error Domain=AVFoundationErrorDomain Code=-11878 "(null)"
+strip frame failed at 3.4s: Error Domain=AVFoundationErrorDomain Code=-11878 "(null)"
+strip frame failed at 3.3333333333333335s: Error Domain=test Code=1 "(null)"
+strip frame failed at 3.3666666666666667s: Error Domain=test Code=1 "(null)"
+strip frame failed at 3.4s: Error Domain=test Code=1 "(null)"
+PASS: renderer success, missing-only retry, omitted results, bounded failure, thrown failure, cancellation in either pass, requested identity and configuration
+Exit 0
+
+$ bash scripts/tests/run-range-output-check.sh docs/validation/range-export/acceptance/fixtures/both.json docs/validation/range-export/acceptance/exports/both
+PASS Scene 001: 3 sequential PNGs, pixel IDs [0, 4, 8]
+PASS Scene 002: 3 sequential PNGs, pixel IDs [10, 14, 18]
+PASS 2 folders, 6 files
+Exit 0
+
+$ bash scripts/tests/run-range-output-check.sh docs/validation/range-export/acceptance/fixtures/second.json docs/validation/range-export/acceptance/exports/second
+PASS Scene 001: 3 sequential PNGs, pixel IDs [10, 14, 18]
+PASS 1 folders, 3 files
+Exit 0
+
+$ bash scripts/tests/run-range-output-check.sh docs/validation/range-export/acceptance/fixtures/manual.json docs/validation/range-export/acceptance/exports/manual
+PASS Scene 001: 3 sequential PNGs, pixel IDs [12, 16, 20]
+PASS 1 folders, 3 files
+Exit 0
+
+$ bash scripts/tests/run-range-output-check.sh docs/validation/range-export/acceptance/fixtures/overlap.json docs/validation/range-export/acceptance/exports/overlap
+PASS Scene 001: 3 sequential PNGs, pixel IDs [0, 4, 8]
+PASS Scene 002: 3 sequential PNGs, pixel IDs [4, 8, 12]
+PASS 2 folders, 6 files
+Exit 0
+

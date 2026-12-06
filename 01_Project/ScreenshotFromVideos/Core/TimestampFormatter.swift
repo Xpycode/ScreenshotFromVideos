@@ -13,11 +13,21 @@ enum TimestampFormatter {
     static func string(from time: CMTime) -> String {
         let total = CMTimeGetSeconds(time)
         guard let whole = nonnegativeInt(total.rounded(.down)) else { return "00:00.000" }
+        return timestamp(whole: whole, millis: Int((total - floor(total)) * 1000))
+    }
+
+    /// Keep exact millisecond boundaries from the indexed presentation clock. Converting
+    /// via Double's fractional part would format some exact values one millisecond early.
+    static func sourceString(from time: CMTime) -> String {
+        let ticks = time.convertScale(1_000, method: .roundTowardZero)
+        guard ticks.isNumeric, ticks.value >= 0 else { return "00:00.000" }
+        return timestamp(whole: Int(ticks.value / 1_000), millis: Int(ticks.value % 1_000))
+    }
+
+    private static func timestamp(whole: Int, millis: Int) -> String {
         let hours = whole / 3600
         let minutes = (whole % 3600) / 60
         let seconds = whole % 60
-        let millis = Int((total - floor(total)) * 1000)
-
         if hours > 0 {
             return String(format: "%02ld:%02ld:%02ld.%03ld", hours, minutes, seconds, millis)
         }

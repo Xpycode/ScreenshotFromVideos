@@ -92,7 +92,7 @@ final class Probe: @unchecked Sendable {
 
     func dependencies() -> ExtractionPipeline.Dependencies {
         var deps = ExtractionPipeline.Dependencies()
-        deps.loadMetadata = { _ in VideoMetadata(duration: 10, width: 1, height: 1, nominalFrameRate: 30) }
+        deps.loadMetadata = { _ in VideoMetadata(duration: 10, width: 1, height: 1, nominalFrameRate: 30, minimumFrameDuration: nil, lastNominalFrame: nil) }
         deps.makeDecoder = { request in
             let id = self.factories
             self.factories += 1

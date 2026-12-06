@@ -2,16 +2,7 @@
 //  ExtractionViewModel.swift
 //  ScreenshotFromVideos
 //
-//  Single @MainActor view-model owning the full UI state for one extraction
-//  job. Concurrency shape mirrors CropBatch/Models/AppState.swift: one
-//  Task<Void, Never>, cancelled before any new launch; progress hops back
-//  to the main actor via the @MainActor callback that ExtractionPipeline
-//  invokes per frame.
-//
-//  Stores the discrete UI fields (tab + interval unit + per-unit values +
-//  manual list) and resolves them into a locked ExtractionRequest at the
-//  moment Export is pressed. This avoids the redundancy of also keeping a
-//  separate `mode: ExtractionMode` in sync.
+//  Main-actor state for one clip, its marked ranges and the current export.
 //
 
 import Foundation
@@ -24,6 +15,7 @@ import AppKit
 enum ExtractionTab: String, CaseIterable, Identifiable {
     case interval
     case manual
+    case ranges
     var id: String { rawValue }
 }
 
@@ -34,6 +26,22 @@ enum IntervalUnit: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+enum RangeEndpoint {
+    case first, last
+}
+
+struct MarkedRange: Equatable, Identifiable {
+    let id = UUID()
+    var bounds: ClosedRange<Int>
+    /// Original suggestion, retained when the user corrects either endpoint.
+    let detectedBounds: ClosedRange<Int>?
+
+    init(bounds: ClosedRange<Int>, detectedBounds: ClosedRange<Int>? = nil) {
+        self.bounds = bounds
+        self.detectedBounds = detectedBounds
+    }
+}
+
 @MainActor
 @Observable
 final class ExtractionViewModel {
@@ -42,6 +50,14 @@ final class ExtractionViewModel {
     var sourceURL: URL?
     var player: AVPlayer?
     var metadata: VideoMetadata?
+    private(set) var clipGeneration = UUID()
+    let seekCoalescer = SeekCoalescer()
+
+    @ObservationIgnored private var loadJob: Task<VideoMetadata, Error>?
+    @ObservationIgnored private var indexJob: Task<Void, Never>?
+    @ObservationIgnored private var clipboardJob: Task<Void, Never>?
+    @ObservationIgnored private var scanJob: (id: UUID, task: Task<Void, Never>)?
+    private let sceneScanner: @Sendable (SourceFrameIndex, SceneScan.ProgressHandler) async -> SceneScan
 
     // MARK: Output (persisted)
     var outputFolder: URL? {
@@ -50,7 +66,14 @@ final class ExtractionViewModel {
 
     // MARK: Mode & parameters (persisted, except manualTimes which is per-clip)
     var tab: ExtractionTab {
-        didSet { Preferences.setTab(tab) }
+        didSet {
+            Preferences.setTab(tab)
+            if tab == .ranges {
+                prepareRangeIndex()
+            } else {
+                cancelIndexing()
+            }
+        }
     }
     var intervalUnit: IntervalUnit {
         didSet { Preferences.setIntervalUnit(intervalUnit) }
@@ -62,6 +85,43 @@ final class ExtractionViewModel {
         didSet { Preferences.setIntervalFrames(intervalFrames) }
     }
     var manualTimes: [CMTime] = []
+
+    // MARK: Range selection
+    var rangeIntervalText: String {
+        didSet {
+            if let rangeInterval { Preferences.setRangeInterval(rangeInterval) }
+        }
+    }
+    private var rangeInterval: Int? {
+        guard let value = Int(rangeIntervalText.trimmingCharacters(in: .whitespacesAndNewlines)),
+              value > 0 else { return nil }
+        return value
+    }
+    var rangeIntervalIsValid: Bool { rangeInterval != nil }
+
+    private(set) var sourceFrameIndex: SourceFrameIndex?
+    private(set) var isIndexing = false
+    private(set) var indexError: String?
+    private(set) var rangeMessage: String?
+    private(set) var isScanning = false
+    private(set) var scannedFrameCount = 0
+    private(set) var scanMessage: String?
+
+    struct RangeNavigation: Equatable {
+        let id = UUID()
+        let time: CMTime
+    }
+    private(set) var rangeNavigation: RangeNavigation?
+    private(set) var markedRanges: [MarkedRange] = []
+    private var draftFirst: Int?
+    var selectedRangeIDs: Set<UUID> = [] {
+        didSet {
+            if selectedRangeIDs != oldValue {
+                draftFirst = nil
+                rangeMessage = nil
+            }
+        }
+    }
 
     // MARK: Options (persisted)
     var overlay: OverlaySettings {
@@ -95,21 +155,16 @@ final class ExtractionViewModel {
     /// "Show in Finder" affordance; cleared when a new job starts.
     private(set) var lastExportedURLs: [URL] = []
 
-    @ObservationIgnored
-    // Read-only internally so headless lifecycle tests can await the exact task.
-    // Only this view model may replace or clear the cancellation handle.
-    private(set) var job: Task<Void, Never>?
+    private var lastGroupedFolder: URL?
+    var hasExportToReveal: Bool { lastGroupedFolder != nil || !lastExportedURLs.isEmpty }
 
     @ObservationIgnored
-    private var jobID: UUID?
-
-    // Observed because canExport depends on loading even while the old source
-    // remains available. Only the latest load may publish its result.
-    private var loadID: UUID?
+    private var job: (generation: UUID, task: Task<Void, Never>)?
 
     // MARK: - Init
 
-    init() {
+    init(sceneScanner: @escaping @Sendable (SourceFrameIndex, SceneScan.ProgressHandler) async -> SceneScan = SceneScan.scan(index:progress:)) {
+        self.sceneScanner = sceneScanner
         // Read persisted settings from UserDefaults. Properties have no
         // default values, so these assignments are first-time inits and
         // do NOT trigger didSet — no redundant write-back on launch.
@@ -118,6 +173,7 @@ final class ExtractionViewModel {
         self.intervalUnit    = Preferences.intervalUnit()
         self.intervalSeconds = Preferences.intervalSeconds()
         self.intervalFrames  = Preferences.intervalFrames()
+        self.rangeIntervalText = String(Preferences.rangeInterval())
         self.overlay         = Preferences.overlay()
         self.numbering       = Preferences.numbering()
         self.exportFormat    = Preferences.exportFormat()
@@ -129,12 +185,14 @@ final class ExtractionViewModel {
     // MARK: - Computed
 
     var canExport: Bool {
-        guard loadID == nil, !isRunning, sourceURL != nil, outputFolder != nil else { return false }
+        guard !isRunning, sourceURL != nil, outputFolder != nil else { return false }
         switch tab {
         case .interval:
             return intervalUnit == .seconds ? intervalSeconds > 0 : intervalFrames > 0
         case .manual:
             return !manualTimes.isEmpty
+        case .ranges:
+            return rangeIntervalIsValid && sourceFrameIndex != nil && !selectedBounds.isEmpty
         }
     }
 
@@ -160,12 +218,20 @@ final class ExtractionViewModel {
             }
         case .manual:
             return manualTimes.isEmpty ? nil : .timestamps(manualTimes)
+        case .ranges:
+            return nil
         }
     }
 
     /// Number of frames the current settings would export. 0 when no clip is
     /// loaded or the mode is incomplete.
     var previewFrameCount: Int {
+        if tab == .ranges {
+            guard let step = rangeInterval else { return 0 }
+            return selectedBounds.reduce(0) { count, bounds in
+                count + (bounds.upperBound - bounds.lowerBound) / step + 1
+            }
+        }
         guard let metadata, let mode = currentMode else { return 0 }
         return TimeListGenerator.count(for: mode, duration: metadata.duration, fps: metadata.nominalFrameRate)
     }
@@ -173,33 +239,32 @@ final class ExtractionViewModel {
     // MARK: - Source loading
 
     func load(_ url: URL) async {
-        let id = UUID()
-        loadID = id
-        defer {
-            if loadID == id { loadID = nil }
-        }
-        invalidateJob()
-        isRunning = false
-        progress = nil
-        lastExportedURLs = []
+        clear()
+        let generation = clipGeneration
         statusMessage = "Loading…"
-        lastError = nil
+        let task = Task { try await VideoMetadataLoader.load(url) }
+        loadJob = task
         do {
-            let meta = try await VideoMetadataLoader.load(url)
-            guard loadID == id else { return }
+            let meta = try await withTaskCancellationHandler {
+                try await task.value
+            } onCancel: { task.cancel() }
+            guard clipGeneration == generation else { return }
+            try Task.checkCancellation()
             sourceURL = url
             metadata = meta
             player = AVPlayer(url: url)
-            // New source → drop the previous manual-capture list; those
-            // timestamps no longer make sense.
-            manualTimes = []
-            progress = nil
             statusMessage = ""
+            prepareRangeIndex()
         } catch {
-            guard loadID == id else { return }
-            lastError = error.localizedDescription
-            statusMessage = "Failed to load: \(error.localizedDescription)"
+            guard clipGeneration == generation else { return }
+            if Task.isCancelled || error is CancellationError {
+                statusMessage = ""
+            } else {
+                lastError = error.localizedDescription
+                statusMessage = "Failed to load: \(error.localizedDescription)"
+            }
         }
+        loadJob = nil
     }
 
     func setOutputFolder(_ url: URL) {
@@ -210,10 +275,28 @@ final class ExtractionViewModel {
     /// the user can drop a new clip without leaving a zombie task running.
     /// Output folder + options are intentionally preserved across clears.
     func clear() {
-        loadID = nil
-        invalidateJob()
-        lastExportedURLs = []
+        clipGeneration = UUID()
+        loadJob?.cancel()
+        loadJob = nil
+        // Keep the task until its final write drains, even when the new clip is already usable.
+        job?.task.cancel()
+        cancelIndexing()
+        cancelSceneScan()
+        scanMessage = nil
+        scannedFrameCount = 0
+        rangeNavigation = nil
+        clipboardJob?.cancel()
+        clipboardJob = nil
+        seekCoalescer.reset()
         player?.pause()
+        sourceFrameIndex = nil
+        draftFirst = nil
+        markedRanges = []
+        selectedRangeIDs = []
+        indexError = nil
+        rangeMessage = nil
+        lastExportedURLs = []
+        lastGroupedFolder = nil
         sourceURL = nil
         player = nil
         metadata = nil
@@ -222,6 +305,198 @@ final class ExtractionViewModel {
         statusMessage = ""
         lastError = nil
         isRunning = false
+    }
+
+    // MARK: - Range selection
+
+    private func prepareRangeIndex() {
+        guard tab == .ranges, let url = sourceURL, sourceFrameIndex == nil, !isIndexing else { return }
+        let generation = clipGeneration
+        isIndexing = true
+        indexError = nil
+        indexJob = Task {
+            do {
+                let index = try await SourceFrameIndex.build(for: url)
+                guard !Task.isCancelled, clipGeneration == generation else { return }
+                sourceFrameIndex = index
+            } catch {
+                guard !Task.isCancelled, clipGeneration == generation else { return }
+                indexError = error.localizedDescription
+            }
+            isIndexing = false
+            indexJob = nil
+        }
+    }
+
+    private func cancelIndexing() {
+        indexJob?.cancel()
+        indexJob = nil
+        isIndexing = false
+    }
+
+    @discardableResult
+    func detectScenes() -> Task<Void, Never>? {
+        guard tab == .ranges, let index = sourceFrameIndex else { return nil }
+        scanJob?.task.cancel()
+        let generation = clipGeneration
+        let id = UUID()
+        scannedFrameCount = 0
+        isScanning = true
+        scanMessage = "Detecting scenes…"
+        let task = Task {
+            let result = await sceneScanner(index) { [weak self] count in
+                guard let self, self.scanJob?.id == id else { return }
+                self.scannedFrameCount = count
+            }
+            guard clipGeneration == generation, scanJob?.id == id else { return }
+            switch Task.isCancelled ? .cancelled : result {
+            case .completed(let scenes):
+                mergeDetectedScenes(scenes)
+                scanMessage = scenes.count == 1
+                    ? "No cuts detected."
+                    : "Detected \(scenes.count) scenes."
+            case .cancelled:
+                scanMessage = "Scene detection cancelled."
+            case .failed(let reason):
+                scanMessage = "Scene detection failed: \(reason)"
+            }
+            isScanning = false
+            scanJob = nil
+        }
+        scanJob = (id, task)
+        return task
+    }
+
+    func cancelSceneScan() {
+        guard let scanJob else { return }
+        scanJob.task.cancel()
+        self.scanJob = nil
+        isScanning = false
+        scanMessage = "Scene detection cancelled."
+    }
+
+    private func mergeDetectedScenes(_ scenes: [ClosedRange<Int>]) {
+        let current = Set(scenes)
+        // Keep manual work and selections even if a subsequent scan proposes different cuts.
+        var rows = markedRanges.filter { row in
+            guard let original = row.detectedBounds else { return true }
+            return current.contains(original) || row.bounds != original || selectedRangeIDs.contains(row.id)
+        }
+        var existing = Set(rows.compactMap(\.detectedBounds))
+        for bounds in scenes where existing.insert(bounds).inserted {
+            rows.append(MarkedRange(bounds: bounds, detectedBounds: bounds))
+        }
+        markedRanges = rows
+    }
+
+    private var selectedBounds: [ClosedRange<Int>] {
+        markedRanges.compactMap { selectedRangeIDs.contains($0.id) ? $0.bounds : nil }
+    }
+
+    private var singleSelection: Int? {
+        guard selectedRangeIDs.count == 1, let id = selectedRangeIDs.first else { return nil }
+        return markedRanges.firstIndex { $0.id == id }
+    }
+
+    func showSelectedRange() {
+        guard tab == .ranges, let player, let first = endpointFrame(.first),
+              selectedRangeIDs.count == 1 else { return }
+        player.pause()
+        seekCoalescer.request(first.presentationTime, on: player)
+        rangeNavigation = RangeNavigation(time: first.presentationTime)
+    }
+
+    var rangeHighlightTimes: [CMTimeRange] {
+        guard tab == .ranges, let index = sourceFrameIndex else { return [] }
+        let ranges = draftFirst.map { [$0...$0] } ?? selectedBounds
+        return ranges.flatMap(index.displaySpans(for:))
+    }
+
+    func endpointFrame(_ endpoint: RangeEndpoint) -> SourceFrameIndex.Frame? {
+        guard let index = sourceFrameIndex else { return nil }
+        if let draftFirst { return endpoint == .first ? index.frames[draftFirst] : nil }
+        guard let selected = singleSelection else { return nil }
+        let bounds = markedRanges[selected].bounds
+        return index.frames[endpoint == .first ? bounds.lowerBound : bounds.upperBound]
+    }
+
+    func markEndpoint(_ endpoint: RangeEndpoint) {
+        guard tab == .ranges, let player, let index = sourceFrameIndex else { return }
+        let playhead = seekCoalescer.pendingTarget(on: player) ?? player.currentTime()
+        guard let frame = index.frame(at: playhead) else {
+            rangeMessage = "There is no source frame at the playhead."
+            return
+        }
+        rangeMessage = nil
+        switch endpoint {
+        case .first:
+            selectedRangeIDs = []
+            draftFirst = frame.ordinal
+        case .last:
+            guard let first = endpointFrame(.first)?.ordinal else {
+                rangeMessage = "Mark the first frame of the range."
+                return
+            }
+            guard frame.ordinal >= first else {
+                rangeMessage = "The last frame must be at or after frame \(first)."
+                return
+            }
+            let bounds = first...frame.ordinal
+            if draftFirst != nil {
+                let range = MarkedRange(bounds: bounds)
+                markedRanges.append(range)
+                selectedRangeIDs = [range.id]
+            } else if let selected = singleSelection {
+                markedRanges[selected].bounds = bounds
+            }
+        }
+    }
+
+    private func endpointLimits(_ endpoint: RangeEndpoint) -> ClosedRange<Int>? {
+        guard let lastFrame = sourceFrameIndex?.frames.last?.ordinal else { return nil }
+        if draftFirst != nil { return endpoint == .first ? 0...lastFrame : nil }
+        guard let selected = singleSelection else { return nil }
+        let bounds = markedRanges[selected].bounds
+        return endpoint == .first ? 0...bounds.upperBound : bounds.lowerBound...lastFrame
+    }
+
+    func canStepEndpoint(_ endpoint: RangeEndpoint, by delta: Int) -> Bool {
+        guard delta == -1 || delta == 1, let frame = endpointFrame(endpoint),
+              let limits = endpointLimits(endpoint) else { return false }
+        return limits.contains(frame.ordinal + delta)
+    }
+
+    func stepEndpoint(_ endpoint: RangeEndpoint, by delta: Int) {
+        guard canStepEndpoint(endpoint, by: delta), let frame = endpointFrame(endpoint) else { return }
+        setEndpoint(endpoint, to: frame.ordinal + delta)
+    }
+
+    func setEndpoint(_ endpoint: RangeEndpoint, to ordinal: Int) {
+        guard tab == .ranges, let limits = endpointLimits(endpoint),
+              let player, let index = sourceFrameIndex else { return }
+        let target = min(max(ordinal, limits.lowerBound), limits.upperBound)
+        guard target != endpointFrame(endpoint)?.ordinal else { return }
+        if draftFirst != nil {
+            draftFirst = target
+        } else if let selected = singleSelection {
+            let bounds = markedRanges[selected].bounds
+            markedRanges[selected].bounds = endpoint == .first ? target...bounds.upperBound : bounds.lowerBound...target
+        }
+        rangeMessage = nil
+        player.pause()
+        seekCoalescer.request(index.frames[target].presentationTime, on: player)
+    }
+
+    /// Check the timestamp returned by AVFoundation so a neighboring frame is never labeled as this endpoint.
+    func previewImage(for frame: SourceFrameIndex.Frame, generation: UUID) async throws -> CGImage {
+        guard clipGeneration == generation, let url = sourceURL else { throw CancellationError() }
+        let generator = FrameExtractor.makeGenerator(for: AVURLAsset(url: url))
+        generator.maximumSize = CGSize(width: 384, height: 216)
+        let result = try await generator.image(at: frame.presentationTime)
+        try Task.checkCancellation()
+        guard clipGeneration == generation else { throw CancellationError() }
+        guard result.actualTime == frame.presentationTime else { throw SourceFrameIndex.ReadError.incomplete }
+        return result.image
     }
 
     // MARK: - Manual capture
@@ -266,12 +541,15 @@ final class ExtractionViewModel {
     func copyCurrentFrameToClipboard() {
         guard let player, let url = sourceURL else { return }
         let time = player.currentTime()
-        Task {
+        let generation = clipGeneration
+        clipboardJob?.cancel()
+        clipboardJob = Task {
             let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
             generator.appliesPreferredTrackTransform = true
             generator.requestedTimeToleranceBefore = .zero
             generator.requestedTimeToleranceAfter = .zero
-            guard let result = try? await generator.image(at: time) else { return }
+            guard let result = try? await generator.image(at: time),
+                  !Task.isCancelled, clipGeneration == generation else { return }
             let image = NSImage(cgImage: result.image, size: .zero)
             let pasteboard = NSPasteboard.general
             pasteboard.clearContents()
@@ -282,59 +560,116 @@ final class ExtractionViewModel {
     // MARK: - Extraction lifecycle
 
     func startExtraction() {
-        guard loadID == nil, !isRunning, let request = buildRequest() else { return }
+        guard canExport, let outputFolder, let sourceURL else { return }
+        let request: ExportJob
+        if tab == .ranges {
+            guard let index = sourceFrameIndex else { return }
+            do {
+                let plan = try RangeExportPlan(index: index, selectedRanges: selectedBounds, interval: rangeIntervalText)
+                request = .grouped(GroupedExtractionRequest(
+                    plan: plan, outputFolder: outputFolder, overlay: overlay,
+                    numbering: numbering, format: exportFormat, quality: encodingQuality, lossless: exportLossless
+                ))
+            } catch {
+                lastError = error.localizedDescription
+                statusMessage = error.localizedDescription
+                return
+            }
+        } else {
+            guard let mode = currentMode else { return }
+            request = .standard(ExtractionRequest(
+                sourceURL: sourceURL, outputFolder: outputFolder, mode: mode, overlay: overlay,
+                numbering: numbering, format: exportFormat, quality: encodingQuality, lossless: exportLossless
+            ))
+        }
 
-        invalidateJob()
-        let id = UUID()
-        jobID = id
-
+        let generation = clipGeneration
+        let format = exportFormat.rawValue
         progress = nil
         lastError = nil
         lastExportedURLs = []
+        lastGroupedFolder = nil
         statusMessage = "Extracting…"
         isRunning = true
 
-        job = Task { @MainActor [weak self] in
-            guard let self, self.jobID == id else { return }
-            do {
-                let outcome = try await ExtractionPipeline.run(request) { update in
-                    guard self.jobID == id, self.job?.isCancelled == false else { return }
-                    self.progress = update
-                }
-                guard self.jobID == id else { return }
-                // Cancellation can arrive after the pipeline's final check.
-                try Task.checkCancellation()
-                self.lastExportedURLs = outcome.written
-                self.reportOutcome(outcome, format: request.format.rawValue)
-            } catch is CancellationError {
-                guard self.jobID == id else { return }
-                self.statusMessage = "Cancelled — partial frames remain on disk"
-            } catch {
-                guard self.jobID == id else { return }
-                self.lastError = error.localizedDescription
-                self.statusMessage = "Failed: \(error.localizedDescription)"
+        let predecessor = job?.task
+        let task = Task {
+            defer {
+                if job?.generation == generation { job = nil }
             }
-            guard self.jobID == id else { return }
-            self.isRunning = false
-            self.job = nil
-            self.jobID = nil
+            // An encoder already inside a synchronous write cannot stop midway. Keep every
+            // replacement behind its predecessor, including jobs cancelled while waiting.
+            await predecessor?.value
+            guard clipGeneration == generation else { return }
+
+            let onProgress: @MainActor (ExtractionPipeline.Progress) -> Void = { [weak self] update in
+                guard let self, self.clipGeneration == generation else { return }
+                self.progress = update
+            }
+            do {
+                try Task.checkCancellation()
+                let outcome: ExtractionPipeline.Outcome
+                switch request {
+                case .standard(let standard):
+                    outcome = try await ExtractionPipeline.run(standard, onProgress: onProgress)
+                case .grouped(let grouped):
+                    outcome = try await ExtractionPipeline.run(grouped, onProgress: onProgress)
+                }
+                guard clipGeneration == generation else { return }
+                lastExportedURLs = outcome.written
+                if case .grouped = request {
+                    lastGroupedFolder = outputFolder
+                    reportGroupedOutcome(outcome)
+                } else {
+                    reportOutcome(outcome, format: format)
+                }
+            } catch {
+                guard clipGeneration == generation else { return }
+                if case .grouped(let grouped) = request {
+                    // Preflight failed before the pipeline could write any images.
+                    let cancelled = error is CancellationError
+                    reportGroupedOutcome(.init(written: [], total: grouped.plan.fileCount,
+                        failedCount: cancelled ? 0 : grouped.plan.fileCount,
+                        firstFailure: cancelled ? nil : error.localizedDescription, wasCancelled: cancelled))
+                } else if error is CancellationError {
+                    statusMessage = "Cancelled — partial frames remain on disk"
+                } else {
+                    lastError = error.localizedDescription
+                    statusMessage = "Failed: \(error.localizedDescription)"
+                }
+            }
+            isRunning = false
         }
+        job = (generation, task)
     }
 
-    /// Detach identity before cancellation: suspended callbacks must no longer
-    /// own any UI state, including a successor's task handle.
-    private func invalidateJob() {
-        jobID = nil
-        job?.cancel()
-        job = nil
+    private enum ExportJob {
+        case standard(ExtractionRequest)
+        case grouped(GroupedExtractionRequest)
+    }
+
+    private var encodingQuality: Double {
+        exportFormat == .webp && exportLossless ? exportEffort : exportQuality
     }
 
     func cancel() {
-        job?.cancel()
+        job?.task.cancel()
     }
 
-    /// Status line for a finished run. Never says "Done" when frames were
-    /// lost: partial failure names the shortfall, total failure is an error.
+    private func reportGroupedOutcome(_ outcome: ExtractionPipeline.Outcome) {
+        let written = outcome.written.count
+        let counts = "\(written) written, \(outcome.failedCount) failed of \(outcome.total) planned"
+        let reason = outcome.firstFailure.map { " (\($0))" } ?? ""
+        if outcome.wasCancelled {
+            statusMessage = "Cancelled — \(counts)\(reason)"
+        } else if written == 0 && outcome.failedCount > 0 {
+            statusMessage = "Failed — \(counts)\(reason)"
+            lastError = statusMessage
+        } else {
+            statusMessage = "Done — \(counts)\(reason)"
+        }
+    }
+
     private func reportOutcome(_ outcome: ExtractionPipeline.Outcome, format: String) {
         let n = outcome.written.count
         let noun = "\(format)\(n == 1 ? "" : "s")"
@@ -353,29 +688,12 @@ final class ExtractionViewModel {
     /// Reveal the most recent export in Finder, selecting the written files.
     /// Falls back to opening the output folder if the file list is empty.
     func revealInFinder() {
-        if !lastExportedURLs.isEmpty {
+        if let lastGroupedFolder {
+            NSWorkspace.shared.open(lastGroupedFolder)
+        } else if !lastExportedURLs.isEmpty {
             NSWorkspace.shared.activateFileViewerSelecting(lastExportedURLs)
         } else if let outputFolder {
             NSWorkspace.shared.activateFileViewerSelecting([outputFolder])
         }
-    }
-
-    // MARK: - Request builder
-
-    private func buildRequest() -> ExtractionRequest? {
-        guard let sourceURL, let outputFolder, let mode = currentMode else { return nil }
-        // libwebp reuses the quality param as effort when lossless, so feed it
-        // the effort value in that mode; everything else uses exportQuality.
-        let isWebPLossless = exportFormat == .webp && exportLossless
-        return ExtractionRequest(
-            sourceURL: sourceURL,
-            outputFolder: outputFolder,
-            mode: mode,
-            overlay: overlay,
-            numbering: numbering,
-            format: exportFormat,
-            quality: isWebPLossless ? exportEffort : exportQuality,
-            lossless: exportLossless
-        )
     }
 }

@@ -162,3 +162,17 @@ enum ImageExportService {
         return rep.cgImage ?? cgImage
     }
 }
+
+extension ImageExportService {
+    typealias Writer = @Sendable (CGImage, URL, ExportFormat, Double, Bool) throws -> Void
+
+    /// Publish only a fully encoded file. Keep the staging file on the same volume.
+    static func writeAtomically(_ image: CGImage, to url: URL, request: GroupedExtractionRequest,
+                                writer: Writer) throws {
+        let scratch = url.deletingLastPathComponent()
+            .appendingPathComponent(".\(UUID().uuidString).\(request.format.fileExtension)")
+        defer { try? FileManager.default.removeItem(at: scratch) }
+        try writer(image, scratch, request.format, request.quality, request.lossless)
+        try FileManager.default.moveItem(at: scratch, to: url)
+    }
+}

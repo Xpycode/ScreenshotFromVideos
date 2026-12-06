@@ -4,10 +4,10 @@
 //
 //  Inspector side of the HSplitView shell. Sections (each separated by a
 //  Divider with vertical padding):
-//    1. Mode picker (Interval / Manual)
-//    2. Interval params      (visible when tab == .interval)
-//    3. Manual timestamps    (visible when tab == .manual)
-//    4. Output folder
+//    1. Mode picker (Interval / Manual / Scenes & Ranges)
+//    2. Controls for the selected mode
+//    3. Output folder
+//    4. Format
 //    5. Options (toggles + DisclosureGroup for advanced)
 //    6. Export footer (progress, per-frame caption, Export / Cancel)
 //
@@ -19,22 +19,31 @@ import SwiftUI
 import CoreMedia
 
 struct RightPaneView: View {
+    @Environment(\.workspaceTheme) private var theme
+
     @Bindable var vm: ExtractionViewModel
 
     var body: some View {
         VStack(spacing: 0) {
+            modeSection
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
+                .padding(.bottom, 8)
+            Divider()
+                .padding(.horizontal, 16)
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    modeSection
-                    sectionDivider
-
-                    if vm.tab == .interval {
+                    switch vm.tab {
+                    case .interval:
                         intervalSection
-                        sectionDivider
-                    } else {
+                    case .manual:
                         manualSection
-                        sectionDivider
+                    case .ranges:
+                        RangeInspector(vm: vm)
                     }
+                    sectionDivider
 
                     outputSection
                     sectionDivider
@@ -44,16 +53,18 @@ struct RightPaneView: View {
 
                     optionsSection
                 }
-                .padding(16)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
             }
 
             exportFooter
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background(Theme.secondaryBackground)
+                .background(theme.secondaryBackground)
         }
         .frame(minWidth: 320, idealWidth: 360, maxWidth: 480)
-        .background(Theme.primaryBackground)
+        .background(theme.primaryBackground)
     }
 
     private var sectionDivider: some View {
@@ -69,6 +80,7 @@ struct RightPaneView: View {
                 items: [
                     ("Interval", ExtractionTab.interval),
                     ("Manual", ExtractionTab.manual),
+                    ("Scenes & Ranges", ExtractionTab.ranges),
                 ],
                 selection: $vm.tab
             )
@@ -92,26 +104,22 @@ struct RightPaneView: View {
             HStack(spacing: 8) {
                 switch vm.intervalUnit {
                 case .seconds:
-                    TextField("Seconds", value: $vm.intervalSeconds, format: .number)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 80)
+                    NumberScrubber("Seconds", seconds: $vm.intervalSeconds)
                     Text("seconds")
                         .font(.callout)
-                        .foregroundStyle(Theme.secondaryText)
+                        .foregroundStyle(theme.secondaryText)
                 case .frames:
-                    TextField("Frames", value: $vm.intervalFrames, format: .number)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 80)
+                    NumberScrubber("Frames", value: $vm.intervalFrames)
                     Text("frames")
                         .font(.callout)
-                        .foregroundStyle(Theme.secondaryText)
+                        .foregroundStyle(theme.secondaryText)
                 }
             }
 
             if let hint = intervalHint {
                 Text(hint)
                     .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
             }
         }
     }
@@ -142,7 +150,7 @@ struct RightPaneView: View {
             if vm.manualTimes.isEmpty {
                 Text("Scrub the player and press Q to add frames to the queue.")
                     .font(.callout)
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 8)
             } else {
@@ -151,20 +159,20 @@ struct RightPaneView: View {
                         HStack {
                             Text(TimestampFormatter.timecode(from: time, fps: vm.metadata?.nominalFrameRate ?? 30))
                                 .font(.system(size: 12).monospacedDigit())
-                                .foregroundStyle(Theme.primaryText)
+                                .foregroundStyle(theme.primaryText)
                                 .help("Captured position (hours:minutes:seconds:frames)")
                             Spacer()
                             Button {
                                 vm.removeManualTime(at: index)
                             } label: {
                                 Image(systemName: "xmark.circle.fill")
-                                    .foregroundStyle(Theme.secondaryText)
+                                    .foregroundStyle(theme.secondaryText)
                             }
                             .buttonStyle(.plain)
                         }
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Theme.secondaryBackground)
+                        .background(theme.secondaryBackground)
                         .cornerRadius(4)
                     }
                 }
@@ -181,7 +189,7 @@ struct RightPaneView: View {
             HStack(spacing: 8) {
                 Text(vm.outputFolder?.path ?? "no folder chosen")
                     .font(.caption)
-                    .foregroundStyle(vm.outputFolder == nil ? Theme.secondaryText : Theme.primaryText)
+                    .foregroundStyle(vm.outputFolder == nil ? theme.secondaryText : theme.primaryText)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer()
@@ -209,7 +217,7 @@ struct RightPaneView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Timestamp position")
                             .font(.caption)
-                            .foregroundStyle(Theme.secondaryText)
+                            .foregroundStyle(theme.secondaryText)
                         FCPSegmented(
                             items: [
                                 ("\u{2196}", OverlayPosition.topLeft),
@@ -226,11 +234,11 @@ struct RightPaneView: View {
                         HStack {
                             Text("Font size")
                                 .font(.caption)
-                                .foregroundStyle(Theme.secondaryText)
+                                .foregroundStyle(theme.secondaryText)
                             Spacer()
                             Text("\(vm.overlay.fontPercent * 100, specifier: "%.1f")% of height")
                                 .font(.caption.monospacedDigit())
-                                .foregroundStyle(Theme.secondaryText)
+                                .foregroundStyle(theme.secondaryText)
                         }
                         Slider(value: $vm.overlay.fontPercent, in: 0.01...0.08)
                             .disabled(!vm.overlay.enabled)
@@ -239,7 +247,7 @@ struct RightPaneView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Filename pattern")
                             .font(.caption)
-                            .foregroundStyle(Theme.secondaryText)
+                            .foregroundStyle(theme.secondaryText)
                         TextField("Pattern", text: $vm.numbering.templater.pattern)
                             .textFieldStyle(.roundedBorder)
                             .disabled(!vm.numbering.enabled)
@@ -319,12 +327,12 @@ struct RightPaneView: View {
                 HStack(spacing: 8) {
                     Text(isEffort ? "Effort" : "Quality")
                         .font(.callout)
-                        .foregroundStyle(Theme.secondaryText)
+                        .foregroundStyle(theme.secondaryText)
                     Slider(value: value, in: 0.1...1.0, step: 0.05)
                         .controlSize(.small)
                     Text("\(Int((value.wrappedValue * 100).rounded()))%")
                         .font(.callout.monospacedDigit())
-                        .foregroundStyle(Theme.secondaryText)
+                        .foregroundStyle(theme.secondaryText)
                         .frame(width: 40, alignment: .trailing)
                 }
             }
@@ -337,9 +345,11 @@ struct RightPaneView: View {
         VStack(alignment: .leading, spacing: 8) {
             if vm.metadata != nil && !vm.isRunning {
                 let n = vm.previewFrameCount
-                Text("\(n) frame\(n == 1 ? "" : "s") will be exported")
+                Text(vm.tab == .ranges
+                     ? "\(n) image file\(n == 1 ? "" : "s") will be exported"
+                     : "\(n) frame\(n == 1 ? "" : "s") will be exported")
                     .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
             }
 
             if vm.isRunning, let p = vm.progress {
@@ -347,7 +357,7 @@ struct RightPaneView: View {
                     .progressViewStyle(.linear)
                 Text("\(p.completed)/\(p.total) — \(p.lastWritten?.lastPathComponent ?? "")")
                     .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
                     .lineLimit(1)
                     .truncationMode(.middle)
             } else if vm.isRunning {
@@ -356,7 +366,7 @@ struct RightPaneView: View {
             } else if !vm.statusMessage.isEmpty {
                 Text(vm.statusMessage)
                     .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
                     .lineLimit(2)
             }
 
@@ -374,7 +384,7 @@ struct RightPaneView: View {
                     }
                     .buttonStyle(FCPButtonStyle())
                     .keyboardShortcut(.cancelAction)
-                } else if !vm.lastExportedURLs.isEmpty {
+                } else if vm.hasExportToReveal {
                     Button {
                         vm.revealInFinder()
                     } label: {
@@ -396,6 +406,6 @@ struct RightPaneView: View {
         Text(text.uppercased())
             .font(.system(size: 10, weight: .semibold))
             .tracking(0.8)
-            .foregroundStyle(Theme.secondaryText)
+            .foregroundStyle(theme.secondaryText)
     }
 }

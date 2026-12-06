@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated: 2026-11-15 — E1 preparation checked; 8/8 plan tasks complete; acceptance and 1.0.1 release remain on hold.*
+*Last updated December 6, 2026 — the 1.0.1 fix branch was merged into main; the direct MKV feasibility plan is ready for review.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -10,26 +10,18 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Packages:** adopt MediaKit + FolderAccessKit · source for MediaKit + ImageIOKit — see `docs/PACKAGE-NOTES.md`.
 
 ## Now
-- **Phase:** implementation — 1.0.1 fixes after published v1.0. <!-- Phase changed: 2026-11-14 -->
-- **Focus:** E1 real-media/product acceptance is next; independent integrated review has no unresolved in-scope findings.
-- **Plan:** [1.0.1 fixes](../IMPLEMENTATION_PLAN.md), 8/8 tasks across five waves; external gates E1–E4 open. Prior v1.0 closeout remains in `TASKS.md`; performance plan remains archived.
-- **Blockers:** source fixes pass headless checks; original-clip recovery/performance and real-media acceptance remain unverified. Candidate build/signature/version passed; fresh launch pending after approval review blocked older-app inspection. See [release review](validation/release-review-2026-11-14/README.md).
-- **Next:** run the finite E1 real-media/user acceptance batch when requested. Clean-account artifact smoke, website and publication checks stay open.
-- **Done for v1.0** (proposed by `/check ship` 2026-11-09):
-  - [ ] A notarized, stapled DMG built from the release commit installs and runs on a clean account *(notarized, stapled, Gatekeeper-accepted 2026-11-13; clean-account install pending)*
-  - [ ] Interval and Manual exports write the expected frame count, and failures are reported to the user *(failure reporting + Manual passed 2026-11-12; Interval to confirm in the DMG smoke test)*
-  - [x] The appcast has a Sparkle-signed v1.0 item, or v1.0 is explicitly released without auto-update
-  - [ ] The About Website link resolves, or is removed for v1.0
-  - Everything else → v1.1.
-- **Execution:** [plan](../IMPLEMENTATION_PLAN.md), Wave 5 task 5.1 complete; awaiting E1–E4 acceptance with no unresolved code-review findings.
-- **Current handoff:** [2026-11-15 Resume](sessions/2026-11-15.md#resume).
+- **Phase** — feasibility planning for direct MKV support. <!-- Phase changed: 2026-12-05 -->
+- **Execution** — planning complete for the [direct MKV feasibility experiment](../IMPLEMENTATION_PLAN.md), 0/5 tasks complete. Wave 1 tasks 1.1 (numbered MKVs) and 1.2 (signed library probe) have no task prerequisites. The effort limit and execution request are pending. The [feature spec](../specs/direct-mkv-support.md) retains the full release criteria.
+- **Release verification** — the user passed Interval and Manual exports in the app copied from the notarized 1.1 (1100) disk image. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
+- **Current handoff** — [Resume with the direct MKV feasibility plan](sessions/2026-12-05.md#resume-with-the-direct-mkv-feasibility-plan).
 
 ## Recent
-- **2026-11-15** — E1 handoff prepared; original clip and both app bundles present, candidate metadata 1.0.1/1010. No new tests or launch; E1–E4 open.
-- **2026-11-14 Wave 5** — Independent integrated review found no unresolved correctness defects. Source/candidate identity matches validated evidence; all eight tasks complete, E1–E4 open.
-- **2026-11-14 Wave 4** — Nine regression suites and candidate build/signature/version pass; real-media harness compiles, acceptance checklist ready. Wave 5/E1–E4 open; app handoff not launched.
-- **2026-11-14 Wave 3** — Export-job and replacement-loading isolation passed deterministic tests and independent review. Wave 4 ready; real-media acceptance remains open.
-- **2026-11-14 Wave 2** — Endpoint requests excluded and serial decoding with one fresh retry validated by headless tests and independent review. Wave 3 ready; real-media acceptance remains open.
+- **2026-12-06** — Merged the unpushed 1.0.1 fix branch into main: overflow-safe and sub-1-FPS timecodes, filename containment, endpoint exclusion, ordered decode retry and their headless suites. Main's generation-based export and load isolation replaced the branch's equivalent, so its job-state suite was retired; main's range view-model suite covers that behavior. [Archived plan](sessions/_archive/2026-11-14_1.0.1_FIXES_PLAN.md).
+- **2026-12-05** — The MKV plan defines how to check which picture gets copied and exported while a seek is pending.
+- **2026-12-05** — The user accepted the Appearance slider after reviewing dark and pale grey settings. Earlier helper tests verified dragging with the menu open and restoring the saved shade on launch.
+- **2026-12-03** — On the user's clip, Interval reported writing 41 and 86 PNGs as predicted. The user confirmed both Manual stills matched their selections.
+- **2026-12-03** — The user accepted drag and typed entry across all five numeric fields. The mode tabs stay visible during inspector scrolling.
+- **2026-12-03** — The user passed the original Manual selector gesture, completing [scene discovery and navigation acceptance](sessions/_archive/2026-12-03_SCENE_DISCOVERY_PLAN.md).
 
 ## Backlog (none blocking)
 - **Perf tuning ideas:** raise default zoom 1.0 → ~3 for a friendlier first view; re-tune prefetch pads for the grid layout; tune the 256 in-flight decode cap per hardware.

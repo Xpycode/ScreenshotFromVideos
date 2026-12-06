@@ -55,6 +55,8 @@ private struct FooterToolTip: NSViewRepresentable {
 }
 
 struct LeftPaneView: View {
+    @Environment(\.workspaceTheme) private var theme
+
     @Bindable var vm: ExtractionViewModel
     @State private var stripModel: StripModel?
     @GestureState private var liveScale: Double = 1.0
@@ -68,7 +70,7 @@ struct LeftPaneView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.primaryBackground)
+        .background(theme.primaryBackground)
     }
 
     // MARK: - Empty state
@@ -79,15 +81,15 @@ struct LeftPaneView: View {
 
             Image(systemName: "film.stack")
                 .font(.system(size: 64, weight: .thin))
-                .foregroundStyle(Theme.secondaryText)
+                .foregroundStyle(theme.secondaryText)
 
             VStack(spacing: 4) {
                 Text("Drop a video here")
                     .font(.title3)
-                    .foregroundStyle(Theme.primaryText)
+                    .foregroundStyle(theme.primaryText)
                 Text("or pick one below")
                     .font(.callout)
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
             }
 
             Button("Pick video…") {
@@ -117,8 +119,9 @@ struct LeftPaneView: View {
                 Group {
                     if let stripModel {
                         ThumbnailStripView(model: stripModel, player: vm.player, vm: vm)
+                            .id(ObjectIdentifier(stripModel))
                     } else {
-                        Theme.secondaryBackground
+                        theme.secondaryBackground
                     }
                 }
                 .frame(minHeight: 100, idealHeight: 320, maxHeight: .infinity)
@@ -128,9 +131,9 @@ struct LeftPaneView: View {
             footer
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Theme.secondaryBackground)
+                .background(theme.secondaryBackground)
         }
-        .task(id: vm.metadata) {
+        .task(id: vm.clipGeneration) {
             rebuildStripModel()
         }
         .simultaneousGesture(pinch)
@@ -174,7 +177,7 @@ struct LeftPaneView: View {
             } label: {
                 footerLabel("Unload", systemImage: "xmark.circle.fill", compact: compact)
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.secondaryText)
+                    .foregroundStyle(theme.secondaryText)
             }
             .buttonStyle(.plain)
             .fixedSize()
@@ -183,7 +186,7 @@ struct LeftPaneView: View {
             TimelineView(.periodic(from: .now, by: 1.0 / 30.0)) { _ in
                 Text(currentTimeString)
                     .font(.system(size: 13, weight: .thin).monospacedDigit())
-                    .foregroundStyle(Theme.primaryText)
+                    .foregroundStyle(theme.primaryText)
                     .fixedSize()
             }
 
@@ -215,7 +218,7 @@ struct LeftPaneView: View {
 
             Text("\(vm.capturedCount) captured")
                 .font(.caption)
-                .foregroundStyle(Theme.secondaryText)
+                .foregroundStyle(theme.secondaryText)
                 .fixedSize()
                 .frame(minWidth: 80, alignment: .trailing)
         }
@@ -234,10 +237,19 @@ struct LeftPaneView: View {
 
     private var currentTimeString: String {
         guard let player = vm.player else { return "00:00:00:00" }
-        return TimestampFormatter.timecode(from: player.currentTime(), fps: vm.metadata?.nominalFrameRate ?? 30)
+        return stripModel?.playheadTimecode(at: player.currentTime()) ?? "00:00:00:00"
     }
 
     // MARK: - Burn-in preview
+
+    private var burnInTimestamp: String {
+        guard vm.tab == .ranges else {
+            return TimestampFormatter.timecode(from: vm.player?.currentTime() ?? .zero,
+                                              fps: vm.metadata?.nominalFrameRate ?? 30)
+        }
+        guard let time = vm.player?.currentTime(), let frame = vm.sourceFrameIndex?.frame(at: time) else { return "" }
+        return TimestampFormatter.sourceString(from: frame.presentationTime)
+    }
 
     /// WYSIWYG-ish preview of the export timestamp overlay, pinned to the actual
     /// letterboxed video rect (not the pane) so corner + relative size match what
@@ -255,7 +267,7 @@ struct LeftPaneView: View {
                 let fontSize = rect.height * CGFloat(vm.overlay.fontPercent)
                 let inset = fontSize * 0.4   // matches applyTextOverlay's padding
                 TimelineView(.periodic(from: .now, by: 1.0 / 30.0)) { _ in
-                    Text(currentTimeString)
+                    Text(burnInTimestamp)
                         .font(.system(size: fontSize, weight: .semibold).monospacedDigit())
                         .foregroundStyle(.white)
                         .shadow(color: .black, radius: 1)
@@ -313,6 +325,8 @@ struct LeftPaneView: View {
         stripModel = StripModel(
             duration: meta.duration,
             nominalFPS: meta.nominalFrameRate,
+            minimumFrameDuration: meta.minimumFrameDuration,
+            lastNominalFrame: meta.lastNominalFrame,
             cache: cache,
             renderer: renderer
         )

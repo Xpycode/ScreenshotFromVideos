@@ -1,0 +1,46 @@
+{
+  "bottomLeftFontPercent": 8.0,
+  "firstExportReceipt": "first-export-sha256.json",
+  "interval": 4,
+  "movie": "variable.mov",
+  "rotation": 0,
+  "selections": [
+    {
+      "first": 0,
+      "last": 25
+    },
+    {
+      "first": 8,
+      "last": 25
+    }
+  ],
+  "ticks": [
+    0,
+    30,
+    3030,
+    5030,
+    8030,
+    11030,
+    13030,
+    16030,
+    19030,
+    49030,
+    52030,
+    55030,
+    57030,
+    60030,
+    63030,
+    65030,
+    68030,
+    71030,
+    73030,
+    76030,
+    79030,
+    81030,
+    84030,
+    87030,
+    89030,
+    92030
+  ],
+  "timescale": 60000
+}

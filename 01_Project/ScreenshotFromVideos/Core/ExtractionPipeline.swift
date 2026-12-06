@@ -33,6 +33,7 @@ enum ExtractionPipeline {
         let total: Int
         let failedCount: Int
         let firstFailure: String?
+        var wasCancelled = false
     }
 
     enum ExtractionError: LocalizedError {

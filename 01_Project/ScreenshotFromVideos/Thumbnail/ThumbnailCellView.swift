@@ -11,6 +11,8 @@ import CoreMedia
 import AppKit
 
 struct ThumbnailCellView: View, Equatable {
+    @Environment(\.workspaceTheme) private var theme
+
     let time: CMTime
     let widthBucket: Int
     let displaySize: CGSize
@@ -21,6 +23,7 @@ struct ThumbnailCellView: View, Equatable {
     let onTap: (CMTime) -> Void
     let onCmdTap: (CMTime) -> Void
     let manualPinned: Bool
+    let rangeHighlighted: Bool
 
     // Holds the last successfully-displayed exact-match image so the cell can
     // bridge zoom transitions (new bucket OR new density timestamps) without
@@ -31,6 +34,7 @@ struct ThumbnailCellView: View, Equatable {
         lhs.widthBucket == rhs.widthBucket && lhs.time == rhs.time &&
         lhs.displaySize == rhs.displaySize && lhs.cache === rhs.cache &&
         lhs.cacheVersion == rhs.cacheVersion && lhs.manualPinned == rhs.manualPinned &&
+        lhs.rangeHighlighted == rhs.rangeHighlighted &&
         lhs.playerIdentity == rhs.playerIdentity && lhs.captureOwnerIdentity == rhs.captureOwnerIdentity
     }
 
@@ -47,10 +51,11 @@ struct ThumbnailCellView: View, Equatable {
                 // read as "loading" rather than "void" while the renderer
                 // catches up. The 1pt cell-spacing gap then shows through as
                 // a lighter divider, giving the grid a visible structure.
-                Theme.emptyCell
+                theme.emptyCell
                     .frame(width: displaySize.width, height: displaySize.height)
             }
         }
+        .overlay { if rangeHighlighted { RangeCellHighlight() } }
         .overlay(alignment: .topTrailing) {
             if manualPinned {
                 Circle()

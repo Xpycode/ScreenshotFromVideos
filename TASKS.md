@@ -1,25 +1,37 @@
 # Tasks
 
 ## Active plan
-**1.0.1 bug fixes and release preparation** — [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), 8/8 tasks complete. Wave 5 independent integrated review found no unresolved in-scope correctness defects; external acceptance is next. The plan owns task status and evidence. E1–E4 remain open; no release authorized.
 
-## Prior v1.0 release closeout (preserved)
-**v1.0 release** (from `/check ship`, 2026-11-09). Done-for-v1.0 criteria live in `docs/PROJECT_STATE.md`.
+[Direct MKV feasibility plan](IMPLEMENTATION_PLAN.md) — Wave 1 starts with the numbered MKV fixtures (1.1) and the signed library probe (1.2). Both await the effort limit and an execution request.
+
+## Completed plans
+
+[1.0.1 fixes](docs/sessions/_archive/2026-11-14_1.0.1_FIXES_PLAN.md) — all eight tasks passed headless checks and independent review November 14, 2026; merged into main December 6, 2026. Real-media acceptance gates E1–E4 were never run.
+
+[Scene detection discovery and frame selector](docs/sessions/_archive/2026-12-03_SCENE_DISCOVERY_PLAN.md) — all three tasks passed. The user confirmed the original Manual-mode gesture on December 3.
+
+[Scene detection and range export](docs/sessions/_archive/2026-12-02_SCENE_AND_RANGE_EXPORT_PLAN.md) — all nine tasks and integrated acceptance passed December 2, 2026.
+
+## v1.0 release closeout
+
+**v1.0 release** (from `/check ship`, 2026-11-09). Historical verification of the published installer.
 - [x] **Report export failures (#4)** — implemented 2026-11-09 (`ExtractionPipeline.Outcome` + output-folder pre-check); **user-passed 2026-11-12**: normal export, deleted folder, read-only folder (Manual mode). Partial-failure wording verified by code reading only.
-- [ ] **About Website link (#6).** `apps.lucesumbrarum.com/stillsfromvideo` 404s (`apps.json` row `portalPage: false`). Publish the portal page, or drop `websiteURL` for v1.0. Feedback, tips and `/privacy` already work.
+- [x] **About Website link (#6).** Verified December 3, 2026. The URL shipped in v1.0 forwards to the [Stills From Video product page](https://apps.lucesumbrarum.com/apps/stillsfromvideo.html). The page returned HTTP 200, displayed the app name as its heading and linked to its GitHub repository.
 - [x] **Notarized DMG (gate 1).** Released 2026-11-13 from `ef9cf50` (tag `v1.0`) on the M1 Max; notarization Accepted, stapled, app passes Gatekeeper.
 - [x] **Sparkle-signed appcast item (gate 2).** Signed with `eH6j…` (key switched 2026-11-13); live on `main`.
-- [ ] **Artifact smoke test (gate 3).** Install the signed DMG on a clean account/fresh prefs; run Interval and Manual exports and check frame counts.
+- [ ] **Artifact smoke test (gate 3).** Install the signed DMG on a clean account/fresh prefs; run Interval and Manual exports and check frame counts. On December 3 the published 1.0 (1000) app installed and launched in the separate AppAtlas account. Both Stills From Video and QuickTime left the native Open button disabled for the same valid MP4. The v1.0 source exported the expected three Interval PNGs and two Manual PNGs in AppAtlas. Those counts remain unverified in the installed v1.0 app. This historical check is deferred. The user passed both export checks on the [signed 1.1 candidate](docs/sessions/2026-12-05.md#resume-after-signed-export-checks). [Smoke test evidence](docs/validation/v1.0-dmg-smoke/README.md)
 
 ## Standalone follow-up
+- Interval Frames and Seconds, the scene interval, and First and Last frame support dragging and exact entry. The mode tabs stay visible during inspector scrolling. The user accepted the shared fields on December 3 after the range tests and helper interaction checks passed. [Acceptance](docs/sessions/2026-12-03.md#resume-after-numeric-field-acceptance)
+
+Compact footer and native hover tooltips accepted November 6; strict build and all finite user checks passed. See [evidence](docs/validation/window-width-2026-10-29/README.md).
+
 - [x] **Timestamp preview/export format mismatch (2026-11-14) — user-accepted.** User screenshot shows frame timecode in the preview and manual list (`HH:MM:SS:FF`). Inspected `/Users/sim/ProgrammingProjects/1-macOS/LLM-UsageStatus/03_Screenshots/Screen Recording 2026-11-14 at 01.07.17_00-00-05-33.png`: filename uses frame timecode, but burned-in text is `00:05.740` (milliseconds). Before the fix, `LeftPaneView.currentTimeString` used `TimestampFormatter.timecode`, whereas `ExtractionPipeline` burned in `TimestampFormatter.string`.
   - Implemented change: use the existing frame-timecode formatter and source nominal frame rate for the exported overlay, matching preview/manual list and `{timecode}` filenames. Preserve the explicit `{seconds}` filename token's millisecond semantics. User authorized this direction on November 14.
   - Validation: Debug build and strict signature verification passed; four headless formatter/filename cases passed (including fractional FPS and hour rollover), plus unchanged millisecond formatting. User confirmed “works” on November 14; accepted timestamp fix. Specific mode/fractional-rate coverage was not enumerated. See [session and artifact](docs/sessions/2026-11-14.md#resume).
 
-Compact footer and native hover tooltips accepted November 6; strict build and all finite user checks passed. See [evidence](docs/validation/window-width-2026-10-29/README.md).
-
 ## 1.0.1 findings — plan mapping
-Planning requested and completed November 14 using three agents, repository evidence and official web documentation. The linked plan now owns status; these entries preserve the finding-to-task mapping. Wave 1 foundations, Wave 2 boundaries/recovery and Wave 3 job isolation are implemented and validated; all implementation/review tasks are now complete; external gates stay open. Release remains on hold. Evidence: [independent review and probes](docs/validation/release-review-2026-11-14/README.md).
+Planning requested and completed November 14 using three agents, repository evidence and official web documentation. The [archived plan](docs/sessions/_archive/2026-11-14_1.0.1_FIXES_PLAN.md) now owns status; these entries preserve the finding-to-task mapping. Wave 1 foundations, Wave 2 boundaries/recovery and Wave 3 job isolation are implemented and validated; all implementation/review tasks are now complete; external gates stay open. Release remains on hold. Evidence: [independent review and probes](docs/validation/release-review-2026-11-14/README.md).
 
 - **Recover batch decode failures.** → plan 2.2. Original video reproduces exactly 9/12; fresh single-image retries recover all three. Plan bounded retry preserving requested labels/order/count and cancellation; keep failure reporting for unrecoverable frames.
 - **Prevent low-FPS timecode crash.** → plan 1.1. Valid 0.25 fps clip rounds the formatter denominator to zero; reproduced trap. Define safe formatting semantics and regression coverage.

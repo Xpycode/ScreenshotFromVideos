@@ -20,6 +20,8 @@ final class StripModel {
     var visibleTimeRange: ClosedRange<Double> = 0...1
     let duration: Double
     let nominalFPS: Float
+    private let frameDuration: CMTime?
+    private let lastNominalFrame: Int?
     let cache: ThumbnailCache
     let renderer: ThumbnailRenderer
     var cacheVersion: Int = 0
@@ -29,9 +31,19 @@ final class StripModel {
     @ObservationIgnored private var zoomRenderDeadline: ContinuousClock.Instant?
     @ObservationIgnored private var cachedTimes: (density: Double, times: [CMTime])?
 
-    init(duration: Double, nominalFPS: Float, cache: ThumbnailCache, renderer: ThumbnailRenderer) {
+    init(duration: Double, nominalFPS: Float, minimumFrameDuration: CMTime? = nil,
+         lastNominalFrame: Int? = nil, cache: ThumbnailCache, renderer: ThumbnailRenderer) {
         self.duration = max(0, duration)
-        self.nominalFPS = nominalFPS > 0 ? nominalFPS : 30
+        self.nominalFPS = nominalFPS.isFinite && nominalFPS > 0 ? nominalFPS : 30
+        // A constant-rate track supplies the exact rational cadence (e.g. 1001/30000).
+        // On a variable-rate track the shortest sample can differ from the nominal grid.
+        if let step = minimumFrameDuration, step.isNumeric, step > .zero,
+           abs(Float(1 / step.seconds) - nominalFPS) <= nominalFPS.ulp {
+            frameDuration = step
+        } else {
+            frameDuration = nil
+        }
+        self.lastNominalFrame = lastNominalFrame
         self.cache = cache
         self.renderer = renderer
     }
@@ -69,18 +81,51 @@ final class StripModel {
 
     var totalContentWidth: CGFloat { CGFloat(duration) * pointsPerSecond }
 
-    /// Number of thumbnails across the whole clip at the current density,
-    /// without allocating the array. Time at index i is i / density, so the
-    /// largest valid index is floor(duration * density).
+    private var samplesEveryFrame: Bool { density == Double(nominalFPS) }
+
+    private func nominalFrameStart(_ ordinal: Int) -> CMTime {
+        if let frameDuration {
+            return CMTimeMultiply(frameDuration, multiplier: Int32(ordinal))
+        }
+        return CMTime(seconds: Double(ordinal) / Double(nominalFPS), preferredTimescale: 600_000)
+    }
+
+    /// The displayed frame holds until the next sample starts. Compare rational times so
+    /// landing exactly on a fractional-rate frame differs from landing one tick before it.
+    func nominalFrame(at time: CMTime) -> Int {
+        guard time.isNumeric, duration.isFinite, duration > 0 else { return 0 }
+        let seconds = max(0, min(time.seconds, duration))
+        let rate = frameDuration.map { 1 / $0.seconds } ?? Double(nominalFPS)
+        let nearest = Int(min(Double(lastNominalFrame ?? 1_000_000_000), (seconds * rate).rounded()))
+        let start = nominalFrameStart(nearest)
+        // The duration is a timeline endpoint, outside the final frame's display span.
+        if start > time || start.seconds >= duration { return max(0, nearest - 1) }
+        return nearest
+    }
+
+    func playheadTimecode(at time: CMTime) -> String {
+        let displayTime = time.seconds >= duration || nominalFPS < 0.5
+            ? time : nominalFrameStart(nominalFrame(at: time))
+        return TimestampFormatter.timecode(from: displayTime, fps: nominalFPS)
+    }
+
+    private var endTime: CMTime {
+        CMTime(seconds: duration, preferredTimescale: 600_000_000)
+    }
+
+    /// At every-frame zoom there is one cell per nominal source frame. Coarser grids
+    /// retain a nearest-sample selection and their existing endpoint navigation.
     var thumbnailCount: Int {
-        guard density > 0, duration > 0 else { return 0 }
-        let raw = (duration * density).rounded(.down)
-        guard raw.isFinite else { return 0 }
-        // Clamp before the Int conversion — Double can't exactly represent
-        // values near Int.max, so an unclamped absurd duration/density pair
-        // could round up past Int.max and trap on conversion.
-        let capped = min(raw, 1_000_000_000)
-        return Int(capped) + 1
+        guard duration.isFinite, duration > 0 else { return 0 }
+        if samplesEveryFrame { return nominalFrame(at: endTime) + 1 }
+        return Int(min(1_000_000_000, (duration * density).rounded(.down))) + 1
+    }
+
+    func activeThumbnail(at time: CMTime) -> Int? {
+        guard time.isNumeric, duration.isFinite, duration > 0 else { return nil }
+        if samplesEveryFrame { return nominalFrame(at: time) }
+        let seconds = max(0, min(duration, time.seconds))
+        return Int(min(Double(thumbnailCount - 1), (seconds * density).rounded()))
     }
 
     /// Full-clip thumbnail times, memoized per density so the view and
@@ -90,9 +135,40 @@ final class StripModel {
             return cached.times
         }
         let count = thumbnailCount
-        let times = (0..<count).map { CMTime(seconds: Double($0) / density, preferredTimescale: 600) }
+        let times = samplesEveryFrame ? (0..<count).map(nominalFrameStart) : (0..<count).map {
+            CMTime(seconds: Double($0) / density, preferredTimescale: 600)
+        }
         cachedTimes = (density, times)
         return times
+    }
+
+    /// Highlight sampled playhead positions inside the range. A range shorter than the
+    /// spacing can fall between thumbnails, so use its nearest cell in that case.
+    func highlightedCells(in spans: [CMTimeRange]) -> IndexSet {
+        guard !spans.isEmpty else { return [] }
+        let times = allTimes
+        guard !times.isEmpty else { return [] }
+        func lowerBound(_ target: CMTime) -> Int {
+            var low = 0, high = times.count
+            while low < high {
+                let mid = low + (high - low) / 2
+                if times[mid] < target { low = mid + 1 } else { high = mid }
+            }
+            return low
+        }
+
+        var cells = IndexSet()
+        for span in spans {
+            let start = lowerBound(span.start), end = lowerBound(span.end)
+            if start < end {
+                cells.insert(integersIn: start..<end)
+            } else {
+                let next = min(start, times.count - 1), previous = max(0, next - 1)
+                let nearest = span.start - times[previous] < times[next] - span.start ? previous : next
+                cells.insert(nearest)
+            }
+        }
+        return cells
     }
 
     func thumbnailTimes(in range: ClosedRange<Double>) -> [CMTime] {
@@ -102,13 +178,6 @@ final class StripModel {
             // O(1) copy-on-write share of the whole-clip array.
             return all
         }
-        // Index generation makes times[i] == i / density exact (the old
-        // accumulating `t += step` loop drifted in floating point), which is
-        // what lets the active-cell index be computed as round(seconds *
-        // density) without off-by-one. Cache keys (timeMillis) shift
-        // slightly versus the old drifted values, so the in-memory thumbnail
-        // cache re-fills once per session — acceptable, the cache is
-        // per-session.
         let loIdx = max(0, Int((max(0, range.lowerBound) * density).rounded(.down)))
         let hiIdx = min(thumbnailCount - 1, Int((min(duration, range.upperBound) * density).rounded(.down)))
         guard loIdx <= hiIdx else { return [] }

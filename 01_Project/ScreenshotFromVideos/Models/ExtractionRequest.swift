@@ -40,3 +40,14 @@ struct NumberingSettings {
     var enabled: Bool = true
     var templater: FilenameTemplater = .init()
 }
+
+/// Snapshot used by grouped exports. The plan supplies both the source and all frame positions.
+struct GroupedExtractionRequest: Sendable {
+    let plan: RangeExportPlan
+    let outputFolder: URL
+    var overlay = OverlaySettings()
+    var numbering = NumberingSettings()
+    var format: ExportFormat = .png
+    var quality: Double = 0.85
+    var lossless = false
+}
