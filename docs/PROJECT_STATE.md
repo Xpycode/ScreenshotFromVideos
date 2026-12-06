@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated: 2026-11-14 — Wave 5 review complete; 8/8 plan tasks complete; hold 1.0.1.*
+*Last updated: 2026-11-15 — E1 preparation checked; 8/8 plan tasks complete; acceptance and 1.0.1 release remain on hold.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -22,14 +22,14 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
   - [ ] The About Website link resolves, or is removed for v1.0
   - Everything else → v1.1.
 - **Execution:** [plan](../IMPLEMENTATION_PLAN.md), Wave 5 task 5.1 complete; awaiting E1–E4 acceptance with no unresolved code-review findings.
-- **Current handoff:** [2026-11-14 Wave 5 Resume](sessions/2026-11-14.md#wave-5-resume).
+- **Current handoff:** [2026-11-15 Resume](sessions/2026-11-15.md#resume).
 
 ## Recent
+- **2026-11-15** — E1 handoff prepared; original clip and both app bundles present, candidate metadata 1.0.1/1010. No new tests or launch; E1–E4 open.
 - **2026-11-14 Wave 5** — Independent integrated review found no unresolved correctness defects. Source/candidate identity matches validated evidence; all eight tasks complete, E1–E4 open.
 - **2026-11-14 Wave 4** — Nine regression suites and candidate build/signature/version pass; real-media harness compiles, acceptance checklist ready. Wave 5/E1–E4 open; app handoff not launched.
 - **2026-11-14 Wave 3** — Export-job and replacement-loading isolation passed deterministic tests and independent review. Wave 4 ready; real-media acceptance remains open.
 - **2026-11-14 Wave 2** — Endpoint requests excluded and serial decoding with one fresh retry validated by headless tests and independent review. Wave 3 ready; real-media acceptance remains open.
-- **2026-11-14 Wave 1** — Safe low-FPS formatting, filename containment and release safeguards passed focused tests and independent review. No full app build or release; Wave 2 ready.
 
 ## Backlog (none blocking)
 - **Perf tuning ideas:** raise default zoom 1.0 → ~3 for a friendlier first view; re-tune prefetch pads for the grid layout; tune the 256 in-flight decode cap per hardware.
