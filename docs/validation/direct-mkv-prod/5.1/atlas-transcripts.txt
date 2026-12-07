@@ -1,0 +1,175 @@
+===== atlas-driver/driver-output.txt
+S01-home-first-picture want=0 marker=[track=1 ordinal=0] outline=[outline matches the picture] texts=[00:00.000 / 00:02.940 | 00:00.000 | frame 0 | every frame · 1:1 | 00:00.000 | 0 captured | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out]
+S02-right-x12-hold-picture want=12 marker=[track=1 ordinal=12] outline=[outline matches the picture] texts=[00:00.400 / 00:02.940 | 00:00.400 | frame 12 | every frame · 1:1 | 00:00.400 | 0 captured | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out]
+C02-copy-12 copy: changeCount=46 wrote=tiff types=public.tiff,NeXT TIFF v4.0 pasteboard type
+S03-q-queues-12 want=12 marker=[track=1 ordinal=12] outline=[outline matches the picture] texts=[00:00.400 / 00:02.940 | 00:00.400 | frame 12 | every frame · 1:1 | 00:00.400 | 1 captured | frame 12 · 00:00.400 | /Users/atlas/sfv-5.1/out]
+S04-pending-seek-held want=12 marker=[track=1 ordinal=12] outline=[outline matches the picture] texts=[00:00.400 / 00:02.940 | 00:00.400 | frame 12 | every frame · 1:1 | 00:00.400 | 1 captured | frame 12 · 00:00.400 | /Users/atlas/sfv-5.1/out]
+C04-copy-during-pending-seek copy: changeCount=47 wrote=tiff types=public.tiff,NeXT TIFF v4.0 pasteboard type
+S05-released-13 want=13 marker=[track=1 ordinal=13] outline=[outline matches the picture] texts=[00:02.400 / 00:02.940 | 00:02.400 | frame 13 | every frame · 1:1 | 00:02.400 | 1 captured | frame 12 · 00:00.400 | /Users/atlas/sfv-5.1/out]
+C05-copy-13 copy: changeCount=48 wrote=tiff types=public.tiff,NeXT TIFF v4.0 pasteboard type
+S06-command-click-queues-14 want=13 marker=[track=1 ordinal=13] outline=[outline matches the picture] texts=[00:02.400 / 00:02.940 | 00:02.400 | frame 13 | every frame · 1:1 | 00:02.400 | 2 captured | frame 12 · 00:00.400 | frame 14 · 00:02.433 | /Users/atlas/sfv-5.1/out]
+S07-bar-step-forward want=14 marker=[track=1 ordinal=14] outline=[outline matches the picture] texts=[00:02.433 / 00:02.940 | 00:02.433 | frame 14 | every frame · 1:1 | 00:02.433 | 2 captured | frame 12 · 00:00.400 | frame 14 · 00:02.433 | /Users/atlas/sfv-5.1/out]
+S08-bar-step-back want=13 marker=[track=1 ordinal=13] outline=[outline matches the picture] texts=[00:02.400 / 00:02.940 | 00:02.400 | frame 13 | every frame · 1:1 | 00:02.400 | 2 captured | frame 12 · 00:00.400 | frame 14 · 00:02.433 | /Users/atlas/sfv-5.1/out]
+S09-bar-scrub-to-1.5s-held-12 want=12 marker=[track=1 ordinal=12] outline=[outline matches the picture] texts=[00:00.400 / 00:02.940 | 00:00.400 | frame 12 | every frame · 1:1 | 00:00.400 | 2 captured | frame 12 · 00:00.400 | frame 14 · 00:02.433 | /Users/atlas/sfv-5.1/out]
+S10-bar-play-to-end want=29 marker=[track=1 ordinal=29] outline=[outline matches the picture] texts=[00:02.900 / 00:02.940 | 00:02.900 | frame 29 | every frame · 1:1 | 00:02.900 | 2 captured | frame 12 · 00:00.400 | frame 14 · 00:02.433 | /Users/atlas/sfv-5.1/out]
+C10-copy-final-29 copy: changeCount=49 wrote=tiff types=public.tiff,NeXT TIFF v4.0 pasteboard type
+S11-native-mp4-after-switch want=- marker=[-] outline=[-] texts=[elapsed time | duration | 00:00:00:00 | frame 0 | every frame · 1:1 | 00:00:00:00 | 0 captured]
+S11b-native-mp4-cell-1.33s want=- marker=[-] outline=[-] texts=[elapsed time | duration | 00:00:01:00 | frame 1 | every frame · 1:1 | 00:00:01:00 | 0 captured]
+C11-copy-native-mp4 copy: changeCount=51 wrote=tiff types=public.tiff,NeXT TIFF v4.0 pasteboard type
+S12-back-to-mkv-A want=0 marker=[track=1 ordinal=0] outline=[-] texts=[00:00.000 / 00:02.940 | 00:00.000 | frame 0 | every 7 fr · 660ms | 00:00.000 | 0 captured | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out | Quality | 85%]
+S13-hevc-refused want=- marker=[-] outline=[-] texts=[Drop a video here | or pick one below | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out | Quality | 85% | Couldn’t open “HEVC.mkv”: Video encoded as HEVC isn't supported yet.]
+S14-audio-only-refused want=- marker=[-] outline=[-] texts=[Drop a video here | or pick one below | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out | Quality | 85% | Couldn’t open “AudioOnly.mkv”: The file contains only audio.]
+S15-corrupt-header-refused want=- marker=[-] outline=[-] texts=[Drop a video here | or pick one below | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out | Quality | 85% | Couldn’t open “CorruptHeader.mkv”: The file can't be read: it isn't a readable Matroska file]
+S16-cut-short-opens-with-notice want=- marker=[-] outline=[-] texts=[00:00.000 / 00:00.840 | 00:00.000 | frame 0 | every 16 fr · 660ms | 00:00.000 | 0 captured | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out | Quality | 85%]
+S17-next-clip-opens-A want=0 marker=[track=1 ordinal=0] outline=[-] texts=[00:00.000 / 00:02.940 | 00:00.000 | frame 0 | every 7 fr · 660ms | 00:00.000 | 0 captured | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out | Quality | 85%]
+driver failures=0
+exit 0
+
+===== atlas-seq2/output.txt
+R01-burst-net-5 want=5 marker=[track=1 ordinal=5] outline=[outline matches the picture] texts=[00:00.133 / 00:02.940 | 00:00.133 | frame 5 | every frame · 1:1 | 00:00.133 | 0 captured | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out]
+R02-end-burst-27 want=27 marker=[track=1 ordinal=27] outline=[outline matches the picture] texts=[00:02.833 / 00:02.940 | 00:02.833 | frame 27 | every frame · 1:1 | 00:02.833 | 0 captured | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out]
+R02c-copy-27 copy: changeCount=52 wrote=tiff types=public.tiff,NeXT TIFF v4.0 pasteboard type
+R03-back-across-hold-12 want=12 marker=[track=1 ordinal=12] outline=[outline matches the picture] texts=[00:00.400 / 00:02.940 | 00:00.400 | frame 12 | every frame · 1:1 | 00:00.400 | 0 captured | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out]
+R04-forward-out-of-hold-13 want=13 marker=[track=1 ordinal=13] outline=[outline matches the picture] texts=[00:02.400 / 00:02.940 | 00:02.400 | frame 13 | every frame · 1:1 | 00:02.400 | 0 captured | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out]
+paused at counter 12
+R05-play-pause-12 want=12 marker=[track=1 ordinal=12] outline=[outline matches the picture] texts=[00:00.400 / 00:02.940 | 00:00.400 | frame 12 | every frame · 1:1 | 00:00.400 | 0 captured | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out]
+R05c-copy-paused-12 copy: changeCount=53 wrote=tiff types=public.tiff,NeXT TIFF v4.0 pasteboard type
+R06-at-20 want=20 marker=[track=1 ordinal=20] outline=[outline matches the picture] texts=[00:02.633 / 00:02.940 | 00:02.633 | frame 20 | every frame · 1:1 | 00:02.633 | 0 captured | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out]
+FAIL R07-pending-21-held-20: outline: none fully visible
+R07-pending-21-held-20 want=20 marker=[track=1 ordinal=20] outline=[outline: none fully visible] texts=[00:02.633 / 00:02.940 | 00:02.633 | frame 20 | every frame · 1:1 | 00:02.633 | 0 captured | Scrub the player and press Q to add frames to the queue. | /Users/atlas/sfv-5.1/out]
+FAIL R08-q-during-pending: outline: none fully visible
+R08-q-during-pending want=20 marker=[track=1 ordinal=20] outline=[outline: none fully visible] texts=[00:02.633 / 00:02.940 | 00:02.633 | frame 20 | every frame · 1:1 | 00:02.633 | 1 captured | frame 20 · 00:02.633 | /Users/atlas/sfv-5.1/out]
+R08c-copy-during-pending copy: changeCount=54 wrote=tiff types=public.tiff,NeXT TIFF v4.0 pasteboard type
+R09-released-21 want=21 marker=[track=1 ordinal=21] outline=[outline matches the picture] texts=[00:02.667 / 00:02.940 | 00:02.667 | frame 21 | every frame · 1:1 | 00:02.667 | 1 captured | frame 20 · 00:02.633 | /Users/atlas/sfv-5.1/out]
+R10-cmd-click-22 want=21 marker=[track=1 ordinal=21] outline=[outline matches the picture] texts=[00:02.667 / 00:02.940 | 00:02.667 | frame 21 | every frame · 1:1 | 00:02.667 | 2 captured | frame 20 · 00:02.633 | frame 22 · 00:02.700 | /Users/atlas/sfv-5.1/out]
+R11-queue-0-20-22-29 want=0 marker=[track=1 ordinal=0] outline=[outline matches the picture] texts=[00:00.000 / 00:02.940 | 00:00.000 | frame 0 | every frame · 1:1 | 00:00.000 | 4 captured | frame 0 · 00:00.000 | frame 20 · 00:02.633 | frame 22 · 00:02.700 | frame 29 · 00:02.900]
+seq2 failures=2
+exit 0
+
+===== atlas-burnin/output.txt
+at20: 00:02.633 | 00:02.633 / 00:02.940 | 00:02.633 | frame 20 | every frame · 1:1 | 00:02.633 | 4 captured | No first frame | No last frame
+held-pending21: 00:02.667 | 00:02.633 / 00:02.940 | 00:02.633 | frame 20 | every frame · 1:1 | 00:02.633 | 4 captured | No first frame | No last frame
+B01-ranges-pending-21-held-20 want=20 marker=[track=1 ordinal=20] outline=[-] texts=[00:02.667 | 00:02.633 / 00:02.940 | 00:02.633 | frame 20 | every frame · 1:1 | 00:02.633 | 4 captured | No first frame | No last frame]
+released: 00:02.667 | 00:02.667 / 00:02.940 | 00:02.667 | frame 21 | every frame · 1:1 | 00:02.667 | 4 captured | No first frame | No last frame
+at13: 00:02.400 | 00:02.400 / 00:02.940 | 00:02.400 | frame 13 | every frame · 1:1 | 00:02.400 | 4 captured | No first frame | No last frame
+at12 (hold): 00:00.400 | 00:00.400 / 00:02.940 | 00:00.400 | frame 12 | every frame · 1:1 | 00:00.400 | 4 captured | No first frame | No last frame
+
+===== atlas-alt/output.txt
+FAIL A01-F28-nonascii-mkv: picture reads ' ', want ordinal=0
+A01-F28-nonascii-mkv want=0 marker=[ ] outline=[-] texts=[00:00.000 / 00:28.000 | 00:00.000 | frame 0 | every frame · 1:1 | 00:00.000 | 0 captured | No first frame | No last frame | Mark the first and last frames, or detect scenes. | Every | frames]
+A02-B-mp4 want=- marker=[-] outline=[-] texts=[elapsed time | duration | 00:00:00:00 | frame 0 | every frame · 1:1 | 00:00:00:00 | 0 captured]
+A03-A-mkv want=0 marker=[track=1 ordinal=0] outline=[-] texts=[00:00.000 / 00:02.940 | 00:00.000 | frame 0 | every 7 fr · 660ms | 00:00.000 | 0 captured | No first frame | No last frame | Mark the first and last frames, or detect scenes. | Every | frames]
+A04-numbered-mp4 want=- marker=[-] outline=[-] texts=[elapsed time | duration | 00:00:00:00 | frame 0 | every frame · 1:1 | 00:00:00:00 | 0 captured]
+FAIL A05-silent-mkv: picture reads ' ', want ordinal=0
+A05-silent-mkv want=0 marker=[ ] outline=[-] texts=[00:00.000 / 00:02.000 | 00:00.000 | frame 0 | every 16 fr · 660ms | 00:00.000 | 0 captured | No first frame | No last frame | Mark the first and last frames, or detect scenes. | Every | frames]
+silent paused at 49
+FAIL A05b-silent-played-49: picture reads ' ', want ordinal=49
+A05b-silent-played-49 want=49 marker=[ ] outline=[-] texts=[00:01.960 / 00:02.000 | 00:01.960 | frame 49 | every 16 fr · 660ms | 00:01.960 | 0 captured | No first frame | No last frame | Mark the first and last frames, or detect scenes. | Every | frames]
+A06-B-mp4-again want=- marker=[-] outline=[-] texts=[elapsed time | duration | 00:00:00:00 | frame 0 | every frame · 1:1 | 00:00:00:00 | 0 captured]
+A07-corrupt-header want=- marker=[-] outline=[-] texts=[Drop a video here | or pick one below | Open a video to detect scenes. | No first frame | No last frame | No ranges yet. | Every | frames | /Users/atlas/sfv-5.1/out | Couldn’t open “CorruptHeader.mkv”: The file can't be read: it isn't a readable Matroska file]
+A08-A-mkv-after-failure want=0 marker=[track=1 ordinal=0] outline=[-] texts=[00:00.000 / 00:02.940 | 00:00.000 | frame 0 | every 7 fr · 660ms | 00:00.000 | 0 captured | No first frame | No last frame | Mark the first and last frames, or detect scenes. | Every | frames]
+A09-audio-only want=- marker=[-] outline=[-] texts=[Drop a video here | or pick one below | Open a video to detect scenes. | No first frame | No last frame | No ranges yet. | Every | frames | /Users/atlas/sfv-5.1/out | Couldn’t open “AudioOnly.mkv”: The file contains only audio.]
+key cmd+o failed
+FAIL A10-numbered-mp4-after-failure: '0 captured' not shown
+A10-numbered-mp4-after-failure want=- marker=[-] outline=[-] texts=[Drop a video here | or pick one below | Open a video to detect scenes. | No first frame | No last frame | No ranges yet. | Every | frames | /Users/atlas/sfv-5.1/out | Couldn’t open “AudioOnly.mkv”: The file contains only audio.]
+FAIL A11-hevc: 'Couldn’t open “HEVC.mkv”: Video encoded as HEVC isn't supported yet.' not shown
+A11-hevc want=- marker=[-] outline=[-] texts=[elapsed time | duration | 00:00:00:00 | frame 0 | every frame · 1:1 | 00:00:00:00 | 0 captured]
+FAIL A12-oriented-mkv: 'frame 0' not shown
+A12-oriented-mkv want=- marker=[-] outline=[-] texts=[Drop a video here | or pick one below | Open a video to detect scenes. | No first frame | No last frame | No ranges yet. | Every | frames | /Users/atlas/sfv-5.1/out | Couldn’t open “HEVC.mkv”: Video encoded as HEVC isn't supported yet.]
+FAIL A12c-copy-oriented: the pasteboard did not change
+A12c-copy-oriented copy: changeCount=54 wrote=tiff types=public.tiff,NeXT TIFF v4.0 pasteboard type
+alt failures=8
+
+===== atlas-alt2-output.txt
+A13-oriented-mkv want=- marker=[-] outline=[-] texts=[00:00.000 / 00:01.000 | 00:00.000 | frame 0 | every 7 fr · 660ms | 00:00.000 | 0 captured | No first frame | No last frame | Mark the first and last frames, or detect scenes. | Every | frames]
+A13c-copy-oriented copy: changeCount=55 wrote=tiff types=public.tiff,NeXT TIFF v4.0 pasteboard type
+A14-F28-again want=- marker=[-] outline=[-] texts=[00:00.000 / 00:28.000 | 00:00.000 | frame 0 | every frame · 1:1 | 00:00.000 | 0 captured | No first frame | No last frame | Mark the first and last frames, or detect scenes. | Every | frames]
+alt2 failures=0
+
+===== atlas-audio/seek0.8-play.txt
+set-value {"mechanism":"accessibility","ok":true,"performed":1,"verification":"matched"}
+after seek: frame 0
+timeline ms: {'frame 0': 189, 'frame 1': 789, 'frame 2': 2639}
+frame1->frame2 ms: 1850
+transport button samples (ms, name): [(189, 'Pause'), (392, 'Pause'), (789, 'Pause'), (973, 'Pause'), (1173, 'Pause'), (1373, 'Pause'), (1554, 'Pause'), (1738, 'Pause'), (1938, 'Pause'), (2140, 'Pause'), (2396, 'Pause'), (2639, 'Pause'), (2819, 'Pause'), (2991, 'Pause')]
+pmset assertions mentioning the app/audio: ['pid 665(coreaudiod): [0x000ce39c00018667] 00:00:00 PreventUserIdleSystemSleep named: "com.apple.audio.com.insanearts.atlas.mute.1141.36.context.preventuseridlesleep"', 'Resources: audio-in 0E7C457C-F09A-4777-9613-9E9B9F43AD81', 'pid 665(coreaudiod): [0x000ce39c00018663] 00:00:00 PreventUserIdleSystemSleep named: "com.apple.audio.BuiltInSpeakerDevice.context.preventuseridlesleep"', 'Resources: audio-out BuiltInSpeakerDevice', 'pid 665(coreaudiod): [0x000ca81d00018d1f] 04:13:51 PreventUserIdleSystemSleep named: "com.apple.audio.BuiltInSpeakerDevice.context.preventuseridlesleep"', 'Resources: audio-out BuiltInSpeakerDevice']
+
+===== atlas-audio/seek0.6-play-L.txt
+set-value {"mechanism":"accessibility","ok":true,"performed":1,"verification":"matched"}
+after seek: frame 0
+timeline ms: {'frame 0': 193, 'frame 1': 736, 'L-sent': 935, 'frame 2': 2603}
+frame1->frame2 ms: 1867
+transport button samples (ms, name): [(193, 'Pause'), (369, 'Pause'), (736, 'Pause'), (1105, 'Pause'), (1278, 'Pause'), (1450, 'Pause'), (1627, 'Pause'), (1835, 'Pause'), (2026, 'Pause'), (2219, 'Pause'), (2412, 'Pause'), (2603, 'Pause'), (2799, 'Pause'), (2987, 'Pause')]
+pmset assertions mentioning the app/audio: ['pid 665(coreaudiod): [0x000ce39c00018667] 00:00:12 PreventUserIdleSystemSleep named: "com.apple.audio.com.insanearts.atlas.mute.1141.36.context.preventuseridlesleep"', 'Resources: audio-in 0E7C457C-F09A-4777-9613-9E9B9F43AD81', 'pid 665(coreaudiod): [0x000ce39c00018663] 00:00:12 PreventUserIdleSystemSleep named: "com.apple.audio.BuiltInSpeakerDevice.context.preventuseridlesleep"', 'Resources: audio-out BuiltInSpeakerDevice', 'pid 665(coreaudiod): [0x000ca81d00018d1f] 04:14:02 PreventUserIdleSystemSleep named: "com.apple.audio.BuiltInSpeakerDevice.context.preventuseridlesleep"', 'Resources: audio-out BuiltInSpeakerDevice']
+
+===== atlas-audio/seek0.6-play-L-focused.txt
+set-value {"mechanism":"accessibility","ok":true,"performed":1,"verification":"matched"}
+after seek: frame 0
+timeline ms: {'frame 0': 192, 'frame 1': 721, 'L-sent': 940, 'frame 2': 2123}
+frame1->frame2 ms: 1402
+transport button samples (ms, name): [(192, 'Pause'), (375, 'Pause'), (721, 'Pause'), (1159, 'Pause'), (1331, 'Pause'), (1524, 'Pause'), (1711, 'Pause'), (1946, 'Pause'), (2123, 'Pause'), (2292, 'Pause'), (2471, 'Pause')]
+pmset assertions mentioning the app/audio: ['pid 665(coreaudiod): [0x000ce3b500018663] 00:00:00 PreventUserIdleSystemSleep named: "com.apple.audio.BuiltInSpeakerDevice.context.preventuseridlesleep"', 'Resources: audio-out BuiltInSpeakerDevice', 'pid 665(coreaudiod): [0x000ce39c00018667] 00:00:25 PreventUserIdleSystemSleep named: "com.apple.audio.com.insanearts.atlas.mute.1141.36.context.preventuseridlesleep"', 'Resources: audio-in 0E7C457C-F09A-4777-9613-9E9B9F43AD81', 'pid 665(coreaudiod): [0x000ca81d00018d1f] 04:14:15 PreventUserIdleSystemSleep named: "com.apple.audio.BuiltInSpeakerDevice.context.preventuseridlesleep"', 'Resources: audio-out BuiltInSpeakerDevice']
+
+===== atlas-audio/flicker-L.txt
+[(220, 'L'), (220, 'Pause'), (422, 'Pause'), (592, 'Pause'), (776, 'Pause'), (1198, 'L'), (1198, 'Pause'), (1385, 'Pause'), (1552, 'Pause'), (1725, 'Pause'), (2134, 'L'), (2134, 'Pause'), (2323, 'Pause'), (2542, 'Pause')]
+non-Pause samples while playing: []
+
+===== release-open-files.txt
+Stills    30856 atlas  cwd    DIR               1,15       736                   2 /
+Stills    30856 atlas  txt    REG               1,15   8304064            47841863 /Users/Shared/Atlas/Open/01742a9e8e58351de5c5f763034326465bd78c8938258028/Stills From Video.app/Contents/MacOS/Stills From Video
+Stills    30856 atlas  txt    REG               1,15    977840            47842005 /Users/Shared/Atlas/Open/01742a9e8e58351de5c5f763034326465bd78c8938258028/Stills From Video.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle
+Stills    30856 atlas  txt    REG               1,15    131072            47842390 /private/var/folders/lk/2ps2_lp115j_h1w6r71bzwdc0000gp/C/com.lucesumbrarum.ScreenshotFromVideos/com.apple.metal/16777235_530/functions1.data
+Stills    30856 atlas    6u   REG               1,15      2060            47842389 /private/var/folders/lk/2ps2_lp115j_h1w6r71bzwdc0000gp/C/com.lucesumbrarum.ScreenshotFromVideos/com.apple.metal/16777235_530/functions1.list
+Stills    30856 atlas    7u   REG               1,15    131072            47842390 /private/var/folders/lk/2ps2_lp115j_h1w6r71bzwdc0000gp/C/com.lucesumbrarum.ScreenshotFromVideos/com.apple.metal/16777235_530/functions1.data
+Stills    30856 atlas    8r   REG               1,15      7450            47823295 /Users/atlas/sfv-5.1/Prøve klip/28 frames – 1 fps.mkv
+Stills    30856 atlas   10r   REG               1,15      7450            47823295 /Users/atlas/sfv-5.1/Prøve klip/28 frames – 1 fps.mkv
+--- net:
+lsof -i exit 1
+time,,interface,state,bytes_in,bytes_out,rx_dupe,rx_ooo,re-tx,rtt_avg,rcvsize,tx_win,tc_class,tc_mgt,cc_algo,P,C,R,W,arch,
+
+Video.app/Contents/Frameworks/libass.9.dylib
+Video.app/Contents/Frameworks/libavcodec.63.dylib
+Video.app/Contents/Frameworks/libavfilter.12.dylib
+Video.app/Contents/Frameworks/libavformat.63.dylib
+Video.app/Contents/Frameworks/libavutil.61.dylib
+Video.app/Contents/Frameworks/libfreetype.6.dylib
+Video.app/Contents/Frameworks/libfribidi.0.dylib
+Video.app/Contents/Frameworks/libharfbuzz.0.dylib
+Video.app/Contents/Frameworks/libmpv.2.dylib
+Video.app/Contents/Frameworks/libplacebo.387.dylib
+Video.app/Contents/Frameworks/libswresample.7.dylib
+Video.app/Contents/Frameworks/libswscale.10.dylib
+Video.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle
+
+
+===== release-net-checksums.txt
+lsof: WARNING: can't stat() devicefs file system /Users/sim/Library/Developer/CoreDevice/DeviceFS
+      Output information may be incomplete.
+      assuming "dev=30000004" from mount table
+lsof -i exit 1
+10161dcc8bacf23a4d2eedf2372d93b3215c50fd5cacb5864e54568a79410859  Prøve klip/28 frames – 1 fps.mkv
+40c14f99ea1a75231546e3b1d9b5cf96883df16aaead61655e1db95cd5c6414f  Prøve klip/Fixture B – offset tracks.mkv
+4c8ee23cc2ba1d1e337c47e4750e3a6567369e60c948ce56ab1912231d7d861d  clips/AudioOnly.mkv
+f72fc4aec258e8891929624e43499558246586b2447c0f3b853fd0681b116398  clips/CorruptHeader.mkv
+08d17b92cd6f3d63a7dfb2a8ba422b4eb6a6a7893a0cee9f900c330a4934270e  clips/CorruptMid.mkv
+10161dcc8bacf23a4d2eedf2372d93b3215c50fd5cacb5864e54568a79410859  clips/F28.mkv
+5c240f084688b7b740dd5c56b6179f8fa8c83e36d4d4ab5af1546cbff27ed48d  clips/FixtureA.mkv
+40c14f99ea1a75231546e3b1d9b5cf96883df16aaead61655e1db95cd5c6414f  clips/FixtureB.mkv
+dcb0dafae25cd41312cdb2e28b03eef9c2c119f22f7a20cc4f9d00a57b6950e0  clips/FixtureB.mp4
+56ed6978f14f31c05fdbdbd268f877523538dab3ea3e0debc4198dbd17bc7dc8  clips/HEVC.mkv
+e46a4db436b9b92d459b69ec50f622edc99f80fbc41a5256fa9d9210786cb34b  clips/numbered.mp4
+b53567924267167ecf3fe99b9ab172c2d6beda3eb21ac6211b0d155014eba9af  clips/Oriented.mkv
+dd40071ef0cc7184df53d2a6df5d7fd7fcf41c378328484a406024b4e450849a  clips/Silent.mkv
+452	/var/folders/lk/2ps2_lp115j_h1w6r71bzwdc0000gp/C//com.lucesumbrarum.ScreenshotFromVideos
+124	/Users/atlas/Library/Caches/com.lucesumbrarum.ScreenshotFromVideos
+/var/folders/lk/2ps2_lp115j_h1w6r71bzwdc0000gp/C//com.lucesumbrarum.ScreenshotFromVideos/com.apple.metal/16777235_530/functions1.data
+/var/folders/lk/2ps2_lp115j_h1w6r71bzwdc0000gp/C//com.lucesumbrarum.ScreenshotFromVideos/com.apple.metal/16777235_530/functions.data
+/var/folders/lk/2ps2_lp115j_h1w6r71bzwdc0000gp/C//com.lucesumbrarum.ScreenshotFromVideos/com.apple.metal/archiveUsage.db/data.mdb
+
+
+===== native-legacy-check.txt (LegacyOutputCheck.swift on the Release build's native exports)
+PASS interval public.png, 3 files at 192×128, pixel IDs [0, 10, 20]
+PASS interval org.webmproject.webp, 3 files at 192×128, pixel IDs [0, 10, 20]
+PASS manual public.png, 2 files at 192×128, pixel IDs [0, 27]
+PASS manual org.webmproject.webp, 2 files at 192×128, pixel IDs [0, 27]
+
