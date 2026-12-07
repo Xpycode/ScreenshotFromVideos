@@ -1,0 +1,100 @@
+Mon Dec  7 10:31:49 UTC 2026
+cwd=/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2
+command=bash scripts/tests/run-mkv-latency.sh /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/build/mkv-fixtures/run-20261207-092436-1 /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/build/lat/final 5 
+stack=/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mediastack-20261207-0920/dist
+head=58990423c08370a1ef885863118185cc2efe764c
+runs=5
+swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Target: arm64-apple-macosx27.2.0
+Apple M1 Max
+68719476736
+ProductName:		macOS
+ProductVersion:		27.2
+BuildVersion:		26B5091g
+b93396c40c8449ce420b83178003a16ee6cdadca45e7860eff8ef750479d28a4  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/01_Project/ScreenshotFromVideos/Core/MKV/MKVBackend.swift
+4d1545b67d376ebfd77a0c3a379a696a6f42e6ca17e107de00db217a9b729140  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/01_Project/ScreenshotFromVideos/Core/MKV/MKVClip.swift
+26b8ed1e11f78870d50734ee8a0eddb035a5e1a5017780c3f1be09e5731a5f35  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/01_Project/ScreenshotFromVideos/Core/MKV/MKVFrameSource+Session.swift
+71bf3e68ab07c145a04e359bfa557dea2340cfa4c2d8729b0531c2ca05299332  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/01_Project/ScreenshotFromVideos/Core/MKV/MKVFrameSource.swift
+ed304427c6dec04ccd5b2e2a315640aa4c669faeb3175e2d110023ce80871369  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/01_Project/ScreenshotFromVideos/Core/MKV/MKVPlaybackController.swift
+79330537e3ea853daaabd4e0a8ba1c719f8f3e1bcf6b21215495a3273533ecbe  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/01_Project/ScreenshotFromVideos/Core/MKV/MKVPlaybackKey.swift
+a962092fd3edce6e7141464333100518ad7dc6dac9b7373b674bd64b9cdd425a  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/01_Project/ScreenshotFromVideos/Core/MKV/MKVPlaybackOptions.swift
+0b11f5cb9f752bfe278cdd3288327958df8ae1612d8023e131a26686b8359912  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/01_Project/ScreenshotFromVideos/Core/MKV/MKVPlaybackRenderer.swift
+cdd7dbf68586084e12e94d537ac475156488de17e3e521ec4589d788ddadb633  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/01_Project/ScreenshotFromVideos/Core/MKV/PlayerShim/MKVPlayerShim.c
+f07383e98739501aee0b05209c7841e03d7ade0c354bcdfe7f41ec18fbf7ae23  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/build/mediastack-current/lib/libmpv.2.dylib
+56151a662d2a802947ca3cb11e855d8af8a3c1189d181dc1930cb0868c42d70f  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/build/lat/final/build/MKVLatencyProbe
+ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers
+2e72cebc330114f097f049a7ed17bf82dbfca9403c9e49e333e55060f0955ab0  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/build/lat/final/clips/gop20s-1080p30.mkv
+e16e5af1abf3ea16b28e3a89aca88d310f9683593851ac64f580b7670cb8e369  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-3.2/build/lat/final/clips/gop2s-1080p30.mkv
+baseline-latency-1 exit=0
+baseline-latency-2 exit=0
+baseline-latency-3 exit=0
+baseline-latency-4 exit=0
+baseline-latency-5 exit=0
+baseline-clips-1 exit=0
+baseline-clips-2 exit=0
+baseline-clips-3 exit=0
+baseline-clips-4 exit=0
+baseline-clips-5 exit=0
+baseline-pacing-1 exit=0
+baseline-pacing-2 exit=0
+baseline-pacing-3 exit=0
+baseline-pacing-4 exit=0
+baseline-pacing-5 exit=0
+hwdec-no-latency-1 exit=0
+hwdec-no-latency-2 exit=0
+hwdec-no-latency-3 exit=0
+hwdec-no-latency-4 exit=0
+hwdec-no-latency-5 exit=0
+hwdec-no-clips-1 exit=0
+hwdec-no-clips-2 exit=0
+hwdec-no-clips-3 exit=0
+hwdec-no-clips-4 exit=0
+hwdec-no-clips-5 exit=0
+dither-off-latency-1 exit=0
+dither-off-latency-2 exit=0
+dither-off-latency-3 exit=0
+dither-off-latency-4 exit=0
+dither-off-latency-5 exit=0
+hwdec-no+dither-off-latency-1 exit=0
+hwdec-no+dither-off-latency-2 exit=0
+hwdec-no+dither-off-latency-3 exit=0
+hwdec-no+dither-off-latency-4 exit=0
+hwdec-no+dither-off-latency-5 exit=0
+initial-audio-sync-no-pacing-1 exit=0
+initial-audio-sync-no-pacing-2 exit=0
+initial-audio-sync-no-pacing-3 exit=0
+initial-audio-sync-no-pacing-4 exit=0
+initial-audio-sync-no-pacing-5 exit=0
+reseek-after-rate-pacing-1 exit=0
+reseek-after-rate-pacing-2 exit=0
+reseek-after-rate-pacing-3 exit=0
+reseek-after-rate-pacing-4 exit=0
+reseek-after-rate-pacing-5 exit=0
+initial-audio-sync-no+reseek-pacing-1 exit=0
+initial-audio-sync-no+reseek-pacing-2 exit=0
+initial-audio-sync-no+reseek-pacing-3 exit=0
+initial-audio-sync-no+reseek-pacing-4 exit=0
+initial-audio-sync-no+reseek-pacing-5 exit=0
+video-sync-desync-pacing-1 exit=0
+video-sync-desync-pacing-2 exit=0
+video-sync-desync-pacing-3 exit=0
+video-sync-desync-pacing-4 exit=0
+video-sync-desync-pacing-5 exit=0
+trace-latency-1 exit=0
+trace-clips-1 exit=0
+trace-pacing-1 exit=0
+trace-hwdec-no-latency-1 exit=0
+trace-hwdec-no-clips-1 exit=0
+trace-initial-audio-sync-no-pacing-1 exit=0
+spike-as-recorded-1 exit=0
+spike-as-recorded-2 exit=0
+spike-as-recorded-3 exit=0
+spike-as-recorded-4 exit=0
+spike-as-recorded-5 exit=0
+spike-video-latency-hacks-1 exit=0
+spike-video-latency-hacks-2 exit=0
+spike-video-latency-hacks-3 exit=0
+spike-video-latency-hacks-4 exit=0
+spike-video-latency-hacks-5 exit=0
+analysis exit=0
+final_exit=0

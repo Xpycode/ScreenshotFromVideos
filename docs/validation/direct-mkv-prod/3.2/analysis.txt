@@ -1,0 +1,639 @@
+====================================================================================================
+FIRST PICTURE (ms from controller init to the first picture published on the main actor)
+cold = first open in a fresh process (fixture A); warm = later opens in the same process (A, A, B, SILENT)
+
+  variant baseline
+    first picture cold:   171.7  (153.1–190.8, n=5)
+    first picture warm:    55.5  (45.1–91.9, n=20)
+    seek A (to keyed picture):    20.7  (12.8–78.4, n=70)
+    seek B (to keyed picture):     8.5  (6.9–23.1, n=15)
+
+  variant dither-off
+    first picture cold:   142.5  (133.1–256.8, n=5)
+    first picture warm:    36.3  (24.1–59.0, n=20)
+    seek A (to keyed picture):    33.0  (12.4–107.9, n=70)
+    seek B (to keyed picture):    21.1  (7.4–41.6, n=15)
+
+  variant hwdec-no
+    first picture cold:    59.6  (58.1–64.5, n=5)
+    first picture warm:    36.3  (33.5–57.1, n=20)
+    seek A (to keyed picture):     2.2  (1.6–20.7, n=70)
+    seek B (to keyed picture):     2.2  (1.4–7.8, n=15)
+
+  variant hwdec-no+dither-off
+    first picture cold:    44.7  (40.8–55.9, n=5)
+    first picture warm:    16.0  (14.0–21.7, n=20)
+    seek A (to keyed picture):     2.2  (1.6–25.0, n=70)
+    seek B (to keyed picture):     2.2  (1.5–10.2, n=15)
+
+  variant trace
+    first picture cold:   174.2  (174.2–174.2, n=1)
+    first picture warm:    55.3  (50.9–65.2, n=4)
+    seek A (to keyed picture):    18.5  (13.0–35.7, n=14)
+    seek B (to keyed picture):     8.4  (8.3–8.7, n=3)
+
+  variant trace-hwdec-no
+    first picture cold:    71.5  (71.5–71.5, n=1)
+    first picture warm:    43.0  (38.8–49.9, n=4)
+    seek A (to keyed picture):     2.4  (1.6–14.9, n=14)
+    seek B (to keyed picture):     2.1  (2.0–3.3, n=3)
+
+SEEK ON FIXTURE A BY TARGET (median ms over runs; pictures from the preceding keyframe = target - keyframe + 1)
+  baseline               #0(1):16 #1(2):18 #5(6):33 #11(12):38 #12(1):17 #13(2):20 #14(3):21 #20(9):34 #22(11):44 #23(12):35 #24(1):15 #25(2):14 #28(5):15 #29(6):17
+  dither-off             #0(1):14 #1(2):29 #5(6):30 #11(12):67 #12(1):17 #13(2):23 #14(3):27 #20(9):39 #22(11):89 #23(12):59 #24(1):20 #25(2):46 #28(5):19 #29(6):20
+  hwdec-no               #0(1):3 #1(2):2 #5(6):2 #11(12):3 #12(1):2 #13(2):2 #14(3):2 #20(9):3 #22(11):3 #23(12):3 #24(1):2 #25(2):2 #28(5):2 #29(6):2
+  hwdec-no+dither-off    #0(1):2 #1(2):2 #5(6):2 #11(12):4 #12(1):2 #13(2):2 #14(3):2 #20(9):3 #22(11):2 #23(12):2 #24(1):2 #25(2):2 #28(5):2 #29(6):2
+  trace                  #0(1):16 #1(2):17 #5(6):25 #11(12):35 #12(1):17 #13(2):19 #14(3):22 #20(9):31 #22(11):34 #23(12):36 #24(1):15 #25(2):13 #28(5):18 #29(6):15
+  trace-hwdec-no         #0(1):5 #1(2):12 #5(6):2 #11(12):2 #12(1):2 #13(2):2 #14(3):3 #20(9):3 #22(11):2 #23(12):2 #24(1):2 #25(2):2 #28(5):4 #29(6):15
+
+PHASES (median (min–max) ms, from the controller's log lines and render/publish stamps)
+
+  variant baseline
+    cold 1 init: mpv_create+options+initialize+GL/render context+self-check                            31.3  (25.9–34.5, n=5)
+    cold 2 loadfile -> on_preloaded hook answered (demuxer open, main-actor hop)                        2.0  (1.8–2.0, n=5)
+    cold 3 hook -> FILE_LOADED drained (decoder + hwdec open)                                         107.9  (96.8–126.1, n=5)
+    cold 4 FILE_LOADED -> first render returned (decode, VO reconfig, shaders, dither, render)         29.2  (28.1–32.8, n=5)
+    cold 5 render returned -> published on main actor                                                   0.1  (0.1–0.2, n=5)
+    seek A a seek call -> render returned                                                              20.6  (12.7–78.3, n=70)
+    seek A b render returned -> published                                                               0.0  (0.0–0.1, n=70)
+    seek B a seek call -> render returned                                                               8.4  (6.9–23.0, n=15)
+    seek B b render returned -> published                                                               0.0  (0.0–0.1, n=15)
+    warm 1 init: mpv_create+options+initialize+GL/render context+self-check                             8.2  (5.7–21.5, n=20)
+    warm 2 loadfile -> on_preloaded hook answered (demuxer open, main-actor hop)                        0.4  (0.3–1.3, n=20)
+    warm 3 hook -> FILE_LOADED drained (decoder + hwdec open)                                           6.9  (4.8–18.4, n=20)
+    warm 4 FILE_LOADED -> first render returned (decode, VO reconfig, shaders, dither, render)         39.9  (27.4–59.2, n=20)
+    warm 5 render returned -> published on main actor                                                   0.1  (0.1–0.4, n=20)
+
+  variant dither-off
+    cold 1 init: mpv_create+options+initialize+GL/render context+self-check                            26.6  (26.3–109.5, n=5)
+    cold 2 loadfile -> on_preloaded hook answered (demuxer open, main-actor hop)                        1.9  (1.8–2.1, n=5)
+    cold 3 hook -> FILE_LOADED drained (decoder + hwdec open)                                         104.2  (96.5–134.8, n=5)
+    cold 4 FILE_LOADED -> first render returned (decode, VO reconfig, shaders, dither, render)          9.9  (7.9–10.1, n=5)
+    cold 5 render returned -> published on main actor                                                   0.1  (0.1–0.1, n=5)
+    seek A a seek call -> render returned                                                              33.0  (12.4–107.8, n=70)
+    seek A b render returned -> published                                                               0.0  (0.0–0.1, n=70)
+    seek B a seek call -> render returned                                                              21.1  (7.3–41.4, n=15)
+    seek B b render returned -> published                                                               0.1  (0.0–0.5, n=15)
+    warm 1 init: mpv_create+options+initialize+GL/render context+self-check                            10.1  (5.5–28.6, n=20)
+    warm 2 loadfile -> on_preloaded hook answered (demuxer open, main-actor hop)                        0.5  (0.4–1.9, n=20)
+    warm 3 hook -> FILE_LOADED drained (decoder + hwdec open)                                           5.2  (4.5–15.7, n=20)
+    warm 4 FILE_LOADED -> first render returned (decode, VO reconfig, shaders, dither, render)         21.3  (8.0–34.9, n=20)
+    warm 5 render returned -> published on main actor                                                   0.1  (0.1–0.3, n=20)
+
+  variant hwdec-no
+    cold 1 init: mpv_create+options+initialize+GL/render context+self-check                            27.3  (26.3–28.4, n=5)
+    cold 2 loadfile -> on_preloaded hook answered (demuxer open, main-actor hop)                        1.9  (1.9–7.5, n=5)
+    cold 3 hook -> FILE_LOADED drained (decoder + hwdec open)                                           1.2  (1.2–1.3, n=5)
+    cold 4 FILE_LOADED -> first render returned (decode, VO reconfig, shaders, dither, render)         28.5  (28.4–28.9, n=5)
+    cold 5 render returned -> published on main actor                                                   0.1  (0.1–0.1, n=5)
+    seek A a seek call -> render returned                                                               2.2  (1.6–20.6, n=70)
+    seek A b render returned -> published                                                               0.0  (0.0–0.1, n=70)
+    seek B a seek call -> render returned                                                               2.2  (1.4–7.8, n=15)
+    seek B b render returned -> published                                                               0.0  (0.0–0.3, n=15)
+    warm 1 init: mpv_create+options+initialize+GL/render context+self-check                             6.5  (5.5–26.5, n=20)
+    warm 2 loadfile -> on_preloaded hook answered (demuxer open, main-actor hop)                        0.5  (0.3–1.3, n=20)
+    warm 3 hook -> FILE_LOADED drained (decoder + hwdec open)                                           0.6  (0.5–4.4, n=20)
+    warm 4 FILE_LOADED -> first render returned (decode, VO reconfig, shaders, dither, render)         27.5  (26.2–36.9, n=20)
+    warm 5 render returned -> published on main actor                                                   0.1  (0.1–0.3, n=20)
+
+  variant hwdec-no+dither-off
+    cold 1 init: mpv_create+options+initialize+GL/render context+self-check                            31.3  (28.2–43.2, n=5)
+    cold 2 loadfile -> on_preloaded hook answered (demuxer open, main-actor hop)                        2.1  (1.9–2.1, n=5)
+    cold 3 hook -> FILE_LOADED drained (decoder + hwdec open)                                           1.1  (1.0–1.2, n=5)
+    cold 4 FILE_LOADED -> first render returned (decode, VO reconfig, shaders, dither, render)          9.6  (9.4–10.2, n=5)
+    cold 5 render returned -> published on main actor                                                   0.1  (0.1–0.2, n=5)
+    seek A a seek call -> render returned                                                               2.1  (1.5–25.0, n=70)
+    seek A b render returned -> published                                                               0.0  (0.0–0.1, n=70)
+    seek B a seek call -> render returned                                                               2.2  (1.5–10.1, n=15)
+    seek B b render returned -> published                                                               0.0  (0.0–0.1, n=15)
+    warm 1 init: mpv_create+options+initialize+GL/render context+self-check                             6.2  (5.4–13.2, n=20)
+    warm 2 loadfile -> on_preloaded hook answered (demuxer open, main-actor hop)                        0.4  (0.3–0.6, n=20)
+    warm 3 hook -> FILE_LOADED drained (decoder + hwdec open)                                           0.6  (0.5–1.4, n=20)
+    warm 4 FILE_LOADED -> first render returned (decode, VO reconfig, shaders, dither, render)          7.8  (7.1–8.9, n=20)
+    warm 5 render returned -> published on main actor                                                   0.1  (0.1–0.3, n=20)
+
+  variant trace
+    cold 1 init: mpv_create+options+initialize+GL/render context+self-check                            27.8  (27.8–27.8, n=1)
+    cold 2 loadfile -> on_preloaded hook answered (demuxer open, main-actor hop)                        2.0  (2.0–2.0, n=1)
+    cold 3 hook -> FILE_LOADED drained (decoder + hwdec open)                                         144.4  (144.4–144.4, n=1)
+    cold 4 FILE_LOADED -> first render returned (decode, VO reconfig, shaders, dither, render)         -0.3  (-0.3–-0.3, n=1)
+    cold 5 render returned -> published on main actor                                                   0.4  (0.4–0.4, n=1)
+    seek A a seek call -> render returned                                                              18.4  (13.0–35.6, n=14)
+    seek A b render returned -> published                                                               0.0  (0.0–0.1, n=14)
+    seek B a seek call -> render returned                                                               8.4  (8.3–8.7, n=3)
+    seek B b render returned -> published                                                               0.0  (0.0–0.0, n=3)
+    warm 1 init: mpv_create+options+initialize+GL/render context+self-check                             9.7  (6.8–15.8, n=4)
+    warm 2 loadfile -> on_preloaded hook answered (demuxer open, main-actor hop)                        0.5  (0.4–1.2, n=4)
+    warm 3 hook -> FILE_LOADED drained (decoder + hwdec open)                                           7.0  (4.7–8.8, n=4)
+    warm 4 FILE_LOADED -> first render returned (decode, VO reconfig, shaders, dither, render)         39.3  (33.8–41.4, n=4)
+    warm 5 render returned -> published on main actor                                                   0.1  (0.1–0.3, n=4)
+
+  variant trace-hwdec-no
+    cold 1 init: mpv_create+options+initialize+GL/render context+self-check                            37.8  (37.8–37.8, n=1)
+    cold 2 loadfile -> on_preloaded hook answered (demuxer open, main-actor hop)                        2.0  (2.0–2.0, n=1)
+    cold 3 hook -> FILE_LOADED drained (decoder + hwdec open)                                           1.2  (1.2–1.2, n=1)
+    cold 4 FILE_LOADED -> first render returned (decode, VO reconfig, shaders, dither, render)         30.3  (30.3–30.3, n=1)
+    cold 5 render returned -> published on main actor                                                   0.1  (0.1–0.1, n=1)
+    seek A a seek call -> render returned                                                               2.4  (1.6–14.8, n=14)
+    seek A b render returned -> published                                                               0.0  (0.0–0.1, n=14)
+    seek B a seek call -> render returned                                                               2.1  (1.9–3.3, n=3)
+    seek B b render returned -> published                                                               0.0  (0.0–0.0, n=3)
+    warm 1 init: mpv_create+options+initialize+GL/render context+self-check                             8.1  (7.1–16.4, n=4)
+    warm 2 loadfile -> on_preloaded hook answered (demuxer open, main-actor hop)                        0.6  (0.5–1.1, n=4)
+    warm 3 hook -> FILE_LOADED drained (decoder + hwdec open)                                           0.8  (0.7–2.1, n=4)
+    warm 4 FILE_LOADED -> first render returned (decode, VO reconfig, shaders, dither, render)         31.9  (28.4–34.9, n=4)
+    warm 5 render returned -> published on main actor                                                   0.2  (0.1–0.3, n=4)
+
+====================================================================================================
+LIBMPV INTERNAL TIMELINE (trace runs: libmpv debug log, aligned on the loadfile command; ms from the op start)
+
+  trace-clips-1 clip-gop20s-1080p30 (first picture published at 78.1 ms)
+    loadfile command                                   7.8
+    demuxer: Matroska detected                         7.8
+    on_preloaded hook run                              7.8
+    decoder: opening h264                              7.8
+    decoder: requesting hw pixfmt / sw                 8.8
+    decoder: selected (VT session made if hw)         15.8
+    first decoded picture format known                43.8
+    VO configured                                     48.8
+    renderer: dither setup                            57.8
+    first frame shown (vo_wait_frame done)            77.8
+
+  trace-clips-1 clip-gop2s-1080p30 (first picture published at 188.8 ms)
+    loadfile command                                  28.0
+    demuxer: Matroska detected                        28.0
+    on_preloaded hook run                             28.0
+    decoder: opening h264                             29.0
+    decoder: requesting hw pixfmt / sw                29.0
+    decoder: selected (VT session made if hw)        123.0
+    first decoded picture format known               152.0
+    VO configured                                    157.0
+    renderer: dither setup                           168.0
+    first frame shown (vo_wait_frame done)           189.0
+
+  trace-hwdec-no-clips-1 clip-gop20s-1080p30 (first picture published at 50.3 ms)
+    loadfile command                                   7.9
+    demuxer: Matroska detected                         8.9
+    on_preloaded hook run                              8.9
+    decoder: opening h264                              8.9
+    decoder: requesting hw pixfmt / sw                 8.9
+    decoder: selected (VT session made if hw)         12.9
+    first decoded picture format known                19.9
+    VO configured                                     19.9
+    renderer: dither setup                            29.9
+    first frame shown (vo_wait_frame done)            50.9
+
+  trace-hwdec-no-clips-1 clip-gop2s-1080p30 (first picture published at 92.3 ms)
+    loadfile command                                  40.2
+    demuxer: Matroska detected                        45.2
+    on_preloaded hook run                             45.2
+    decoder: opening h264                             45.2
+    decoder: requesting hw pixfmt / sw                45.2
+    decoder: selected (VT session made if hw)         46.2
+    first decoded picture format known                55.2
+    VO configured                                     55.2
+    renderer: dither setup                            68.2
+    first frame shown (vo_wait_frame done)            92.2
+
+  trace-hwdec-no-latency-1 open0-A (first picture published at 71.5 ms)
+    loadfile command                                  37.8
+    demuxer: Matroska detected                        38.8
+    on_preloaded hook run                             38.8
+    decoder: opening h264                             40.8
+    decoder: requesting hw pixfmt / sw                40.8
+    decoder: selected (VT session made if hw)         40.8
+    first decoded picture format known                41.8
+    VO configured                                     41.8
+    renderer: dither setup                            51.8
+    first frame shown (vo_wait_frame done)            71.8
+
+  trace-hwdec-no-latency-1 open1-A (first picture published at 38.8 ms)
+    loadfile command                                   8.9
+    demuxer: Matroska detected                         8.9
+    on_preloaded hook run                              8.9
+    decoder: opening h264                              8.9
+    decoder: requesting hw pixfmt / sw                 8.9
+    decoder: selected (VT session made if hw)          9.9
+    first decoded picture format known                10.9
+    VO configured                                     10.9
+    renderer: dither setup                            17.9
+    first frame shown (vo_wait_frame done)            37.9
+
+  trace-hwdec-no-latency-1 open2-A (first picture published at 40.4 ms)
+    loadfile command                                   7.1
+    demuxer: Matroska detected                         7.1
+    on_preloaded hook run                              7.1
+    decoder: opening h264                              8.1
+    decoder: requesting hw pixfmt / sw                 8.1
+    decoder: selected (VT session made if hw)          8.1
+    first decoded picture format known                 9.1
+    VO configured                                      9.1
+    renderer: dither setup                            16.1
+    first frame shown (vo_wait_frame done)            40.1
+
+  trace-hwdec-no-latency-1 open3-B (first picture published at 45.7 ms)
+    loadfile command                                   7.4
+    demuxer: Matroska detected                         8.4
+    on_preloaded hook run                              8.4
+    decoder: opening h264                              8.4
+    decoder: requesting hw pixfmt / sw                 9.4
+    decoder: selected (VT session made if hw)         10.4
+    first decoded picture format known                11.4
+    VO configured                                     11.4
+    renderer: dither setup                            21.4
+    first frame shown (vo_wait_frame done)            45.4
+
+  trace-hwdec-no-latency-1 open4-SILENT (first picture published at 49.9 ms)
+    loadfile command                                  16.4
+    demuxer: Matroska detected                        17.4
+    on_preloaded hook run                             17.4
+    decoder: opening h264                             17.4
+    decoder: requesting hw pixfmt / sw                17.4
+    decoder: selected (VT session made if hw)         17.4
+    first decoded picture format known                18.4
+    VO configured                                     18.4
+    renderer: dither setup                            27.4
+    first frame shown (vo_wait_frame done)            50.4
+
+  trace-latency-1 open0-A (first picture published at 174.2 ms)
+    loadfile command                                  27.8
+    demuxer: Matroska detected                        27.8
+    on_preloaded hook run                             27.8
+    decoder: opening h264                             29.8
+    decoder: requesting hw pixfmt / sw                30.8
+    decoder: selected (VT session made if hw)        130.8
+    first decoded picture format known               142.8
+    VO configured                                    145.8
+    renderer: dither setup                           152.8
+    first frame shown (vo_wait_frame done)           173.8
+
+  trace-latency-1 open1-A (first picture published at 50.9 ms)
+    loadfile command                                   6.9
+    demuxer: Matroska detected                         6.9
+    on_preloaded hook run                              6.9
+    decoder: opening h264                              7.9
+    decoder: requesting hw pixfmt / sw                 7.9
+    decoder: selected (VT session made if hw)         11.9
+    first decoded picture format known                21.9
+    VO configured                                     23.9
+    renderer: dither setup                            29.9
+    first frame shown (vo_wait_frame done)            50.9
+
+  trace-latency-1 open2-A (first picture published at 65.2 ms)
+    loadfile command                                  15.8
+    demuxer: Matroska detected                        15.8
+    on_preloaded hook run                             16.8
+    decoder: opening h264                             18.8
+    decoder: requesting hw pixfmt / sw                18.8
+    decoder: selected (VT session made if hw)         24.8
+    first decoded picture format known                35.8
+    VO configured                                     37.8
+    renderer: dither setup                            44.8
+    first frame shown (vo_wait_frame done)            64.8
+
+  trace-latency-1 open3-B (first picture published at 52.9 ms)
+    loadfile command                                  12.4
+    demuxer: Matroska detected                        12.4
+    on_preloaded hook run                             12.4
+    decoder: opening h264                             12.4
+    decoder: requesting hw pixfmt / sw                13.4
+    decoder: selected (VT session made if hw)         17.4
+    first decoded picture format known                25.4
+    VO configured                                     25.4
+    renderer: dither setup                            32.4
+    first frame shown (vo_wait_frame done)            52.4
+
+  trace-latency-1 open4-SILENT (first picture published at 57.8 ms)
+    loadfile command                                   7.1
+    demuxer: Matroska detected                         8.1
+    on_preloaded hook run                              8.1
+    decoder: opening h264                              8.1
+    decoder: requesting hw pixfmt / sw                 8.1
+    decoder: selected (VT session made if hw)         16.1
+    first decoded picture format known                31.1
+    VO configured                                     31.1
+    renderer: dither setup                            37.1
+    first frame shown (vo_wait_frame done)            58.1
+
+  trace-clips-1 seeks in clip-gop20s-1080p30 (ms after the seek call; median (min–max) over its seeks)
+    seek command                                     -0.3  (-0.4–0.0, n=3)
+    decoder reset ('Reinit context')                  4.0  (1.7–4.6, n=3)
+    first decoded picture after seek                 29.6  (28.7–31.0, n=3)
+    target frame shown (vo_wait_frame done)        1167.7  (38.0–2272.6, n=3)
+    playback restart complete                      1168.7  (38.0–2272.6, n=3)
+
+  trace-clips-1 seeks in clip-gop2s-1080p30 (ms after the seek call; median (min–max) over its seeks)
+    seek command                                     -0.1  (-0.3–0.3, n=6)
+    decoder reset ('Reinit context')                  4.1  (3.8–4.7, n=6)
+    first decoded picture after seek                 29.8  (29.2–31.3, n=6)
+    target frame shown (vo_wait_frame done)         143.8  (36.0–253.2, n=6)
+    playback restart complete                       143.8  (36.0–253.2, n=6)
+
+  trace-hwdec-no-clips-1 seeks in clip-gop20s-1080p30 (ms after the seek call; median (min–max) over its seeks)
+    seek command                                      0.3  (0.3–0.6, n=3)
+    decoder reset ('Reinit context')                  2.3  (2.3–2.6, n=3)
+    first decoded picture after seek                  7.3  (7.3–7.6, n=3)
+    target frame shown (vo_wait_frame done)         138.6  (11.3–314.3, n=3)
+    playback restart complete                       138.6  (11.3–315.3, n=3)
+
+  trace-hwdec-no-clips-1 seeks in clip-gop2s-1080p30 (ms after the seek call; median (min–max) over its seeks)
+    seek command                                      0.2  (-0.1–0.6, n=6)
+    decoder reset ('Reinit context')                  0.4  (-0.0–4.9, n=6)
+    first decoded picture after seek                  7.3  (6.0–25.9, n=6)
+    target frame shown (vo_wait_frame done)          25.3  (10.6–104.9, n=6)
+    playback restart complete                        25.3  (10.6–104.9, n=6)
+
+  trace-hwdec-no-latency-1 seeks in seeks-A (ms after the seek call; median (min–max) over its seeks)
+    seek command                                      0.3  (0.1–0.9, n=14)
+    decoder reset ('Reinit context')                  1.0  (0.2–3.2, n=14)
+    first decoded picture after seek                  1.3  (0.5–13.2, n=14)
+    target frame shown (vo_wait_frame done)           2.9  (2.1–15.2, n=14)
+    playback restart complete                         2.9  (2.1–15.2, n=14)
+
+  trace-hwdec-no-latency-1 seeks in seeks-B (ms after the seek call; median (min–max) over its seeks)
+    seek command                                     -0.2  (-0.5–0.0, n=3)
+    decoder reset ('Reinit context')                 -0.2  (-0.5–0.0, n=3)
+    first decoded picture after seek                  0.0  (-0.2–0.5, n=3)
+    target frame shown (vo_wait_frame done)           2.0  (1.5–2.8, n=3)
+    playback restart complete                         2.0  (1.5–3.8, n=3)
+
+  trace-latency-1 seeks in seeks-A (ms after the seek call; median (min–max) over its seeks)
+    seek command                                      0.5  (-0.2–0.7, n=14)
+    decoder reset ('Reinit context')                  2.2  (0.6–4.5, n=14)
+    first decoded picture after seek                 12.9  (11.6–16.5, n=14)
+    target frame shown (vo_wait_frame done)          18.7  (12.7–35.7, n=14)
+    playback restart complete                        18.7  (13.7–35.7, n=14)
+
+  trace-latency-1 seeks in seeks-B (ms after the seek call; median (min–max) over its seeks)
+    seek command                                      0.7  (0.1–0.8, n=3)
+    decoder reset ('Reinit context')                  0.8  (0.7–1.1, n=3)
+    first decoded picture after seek                  7.1  (6.7–7.8, n=3)
+    target frame shown (vo_wait_frame done)           8.8  (8.7–9.1, n=3)
+    playback restart complete                         9.1  (8.7–9.8, n=3)
+
+====================================================================================================
+1080p30 SYNTHETIC CLIPS (ffmpeg testsrc2, libx264 veryfast, B-frames 2; GOP 2 s or 20 s)
+
+  variant baseline  clip-gop20s-1080p30
+    first picture (2nd open)                    96.4  (76.1–118.7, n=5)
+    seek#0                                      38.1  (36.0–69.6, n=5)
+    seek#300                                  1303.9  (1183.1–1515.7, n=5)
+    seek#599                                  3052.4  (2458.4–3292.7, n=5)
+    3 s play at 1x: process CPU seconds          0.6  (0.6–0.7, n=5)
+    3 s play at 1x: distinct pictures           93.0  (90.0–95.0, n=5)
+
+  variant baseline  clip-gop2s-1080p30
+    first picture (process's first open)       201.8  (184.2–238.0, n=5)
+    seek#0                                      48.6  (38.0–70.6, n=5)
+    seek#59                                    292.2  (268.0–470.1, n=5)
+    seek#61                                     43.1  (40.4–75.7, n=5)
+    seek#119                                   269.7  (258.8–483.7, n=5)
+    seek#300                                    37.9  (35.9–79.5, n=5)
+    seek#599                                   290.1  (258.2–422.0, n=5)
+    3 s play at 1x: process CPU seconds          0.5  (0.4–0.6, n=5)
+    3 s play at 1x: distinct pictures           92.0  (90.0–93.0, n=5)
+
+  variant hwdec-no  clip-gop20s-1080p30
+    first picture (2nd open)                    56.5  (47.8–76.2, n=5)
+    seek#0                                      14.3  (11.4–21.5, n=5)
+    seek#300                                   147.1  (141.2–175.2, n=5)
+    seek#599                                   286.4  (271.6–350.2, n=5)
+    3 s play at 1x: process CPU seconds          1.1  (0.7–1.3, n=5)
+    3 s play at 1x: distinct pictures           93.0  (91.0–94.0, n=5)
+
+  variant hwdec-no  clip-gop2s-1080p30
+    first picture (process's first open)        75.4  (69.5–79.2, n=5)
+    seek#0                                      11.5  (9.6–28.3, n=5)
+    seek#59                                     54.9  (43.5–59.9, n=5)
+    seek#61                                     13.2  (11.8–29.1, n=5)
+    seek#119                                    45.4  (38.6–67.1, n=5)
+    seek#300                                    11.1  (10.2–24.6, n=5)
+    seek#599                                    47.8  (38.7–54.8, n=5)
+    3 s play at 1x: process CPU seconds          1.1  (0.6–1.3, n=5)
+    3 s play at 1x: distinct pictures           95.0  (90.0–95.0, n=5)
+
+  variant trace  clip-gop20s-1080p30
+    first picture (2nd open)                    78.1  (78.1–78.1, n=1)
+    seek#0                                      37.9  (37.9–37.9, n=1)
+    seek#300                                  1168.3  (1168.3–1168.3, n=1)
+    seek#599                                  2272.2  (2272.2–2272.2, n=1)
+    3 s play at 1x: process CPU seconds          0.3  (0.3–0.3, n=1)
+    3 s play at 1x: distinct pictures           95.0  (95.0–95.0, n=1)
+
+  variant trace  clip-gop2s-1080p30
+    first picture (process's first open)       188.8  (188.8–188.8, n=1)
+    seek#0                                      38.4  (38.4–38.4, n=1)
+    seek#59                                    253.3  (253.3–253.3, n=1)
+    seek#61                                     40.7  (40.7–40.7, n=1)
+    seek#119                                   251.7  (251.7–251.7, n=1)
+    seek#300                                    36.4  (36.4–36.4, n=1)
+    seek#599                                   246.8  (246.8–246.8, n=1)
+    3 s play at 1x: process CPU seconds          0.3  (0.3–0.3, n=1)
+    3 s play at 1x: distinct pictures           94.0  (94.0–94.0, n=1)
+
+  variant trace-hwdec-no  clip-gop20s-1080p30
+    first picture (2nd open)                    50.3  (50.3–50.3, n=1)
+    seek#0                                      10.6  (10.6–10.6, n=1)
+    seek#300                                   138.0  (138.0–138.0, n=1)
+    seek#599                                   314.4  (314.4–314.4, n=1)
+    3 s play at 1x: process CPU seconds          0.6  (0.6–0.6, n=1)
+    3 s play at 1x: distinct pictures           94.0  (94.0–94.0, n=1)
+
+  variant trace-hwdec-no  clip-gop2s-1080p30
+    first picture (process's first open)        92.3  (92.3–92.3, n=1)
+    seek#0                                      11.0  (11.0–11.0, n=1)
+    seek#59                                    109.5  (109.5–109.5, n=1)
+    seek#61                                     12.7  (12.7–12.7, n=1)
+    seek#119                                    39.0  (39.0–39.0, n=1)
+    seek#300                                    11.3  (11.3–11.3, n=1)
+    seek#599                                    38.4  (38.4–38.4, n=1)
+    3 s play at 1x: process CPU seconds          0.6  (0.6–0.6, n=1)
+    3 s play at 1x: distinct pictures           95.0  (95.0–95.0, n=1)
+
+  app open path (MKVBackend.openClip = FFmpeg probe; MKVClip.frameIndex = full index scan), ms from start
+    app-A                        app.backend-openClip         0.8  (0.6–2.6, n=22)
+    app-A                        app.frameIndex-built         1.1  (0.9–3.1, n=22)
+    app-B                        app.backend-openClip         1.2  (1.0–3.0, n=22)
+    app-B                        app.frameIndex-built         2.3  (1.8–5.3, n=22)
+    clip-gop20s-1080p30          app.backend-openClip         5.4  (4.2–10.8, n=12)
+    clip-gop20s-1080p30          app.frameIndex-built        14.0  (10.5–24.9, n=12)
+    clip-gop2s-1080p30           app.backend-openClip         5.4  (5.1–6.6, n=12)
+    clip-gop2s-1080p30           app.frameIndex-built        12.6  (12.2–27.0, n=12)
+
+====================================================================================================
+PACING (each distinct picture while playing: actual ms since the previous one vs PTS distance / rate;
+the first transition is timed from the play call)
+
+  variant baseline  pace-B-0.5x
+    01 500->1000 (want 1000)                   506.0  (505.2–509.5, n=5)
+    02 1000->3000 (want 4000)                  731.8  (726.4–739.2, n=5)
+
+  variant baseline  pace-B-1.0x
+    01 500->1000 (want 500)                    502.6  (502.4–504.8, n=5)
+    02 1000->3000 (want 2000)                  456.8  (448.9–459.1, n=5)
+
+  variant baseline  pace-F28-0.5x
+    01 0->1000 (want 2000)                    1007.2  (1001.8–1013.3, n=5)
+    02 1000->2000 (want 2000)                 1995.7  (1991.5–2002.1, n=5)
+    03 2000->3000 (want 2000)                 2000.4  (1997.7–2002.7, n=5)
+
+  variant baseline  pace-F28-1.0x
+    01 0->1000 (want 1000)                    1004.3  (1001.9–1007.0, n=5)
+    02 1000->2000 (want 1000)                 1000.0  (999.8–1002.7, n=5)
+    03 2000->3000 (want 1000)                  999.7  (996.5–1000.9, n=5)
+    04 3000->4000 (want 1000)                  999.6  (996.5–1001.5, n=5)
+    05 4000->5000 (want 1000)                 1002.3  (997.7–1011.4, n=5)
+
+  variant initial-audio-sync-no  pace-B-0.5x
+    01 500->1000 (want 1000)                   779.8  (776.5–781.2, n=5)
+    02 1000->3000 (want 4000)                 3998.7  (3995.6–4003.4, n=5)
+
+  variant initial-audio-sync-no  pace-B-1.0x
+    01 500->1000 (want 500)                    503.1  (501.4–504.6, n=5)
+    02 1000->3000 (want 2000)                 1999.7  (1997.6–2000.2, n=5)
+
+  variant initial-audio-sync-no  pace-F28-0.5x
+    01 0->1000 (want 2000)                    1004.5  (1001.8–1005.6, n=5)
+    02 1000->2000 (want 2000)                 1997.9  (1996.8–2003.4, n=5)
+    03 2000->3000 (want 2000)                 2001.7  (2000.0–2003.6, n=5)
+
+  variant initial-audio-sync-no  pace-F28-1.0x
+    01 0->1000 (want 1000)                    1005.0  (1003.8–1005.2, n=5)
+    02 1000->2000 (want 1000)                 1000.5  (1000.0–1001.4, n=5)
+    03 2000->3000 (want 1000)                  999.9  (998.2–1000.0, n=5)
+    04 3000->4000 (want 1000)                  999.5  (997.6–1000.8, n=5)
+    05 4000->5000 (want 1000)                  998.7  (997.1–999.6, n=5)
+
+  variant initial-audio-sync-no+reseek  pace-B-0.5x
+    01 500->1000 (want 1000)                  1005.2  (1004.6–1005.4, n=5)
+    02 1000->3000 (want 4000)                 3993.9  (3992.6–3996.7, n=5)
+
+  variant initial-audio-sync-no+reseek  pace-B-1.0x
+    01 500->1000 (want 500)                    502.7  (500.9–504.7, n=5)
+    02 1000->3000 (want 2000)                 2001.3  (1996.7–2003.1, n=5)
+
+  variant initial-audio-sync-no+reseek  pace-F28-0.5x
+    01 0->1000 (want 2000)                    2001.9  (2000.3–2004.6, n=5)
+    02 1000->2000 (want 2000)                 2001.0  (1999.6–2004.9, n=5)
+
+  variant initial-audio-sync-no+reseek  pace-F28-1.0x
+    01 0->1000 (want 1000)                    1005.2  (1001.8–1005.2, n=5)
+    02 1000->2000 (want 1000)                  998.1  (995.6–1003.5, n=5)
+    03 2000->3000 (want 1000)                 1001.9  (1000.0–1004.4, n=5)
+    04 3000->4000 (want 1000)                 1000.0  (998.8–1000.5, n=5)
+    05 4000->5000 (want 1000)                  999.9  (998.8–1000.9, n=5)
+
+  variant reseek-after-rate  pace-B-0.5x
+    01 500->1000 (want 1000)                  1003.6  (1002.1–1005.4, n=5)
+    02 1000->3000 (want 4000)                  955.6  (949.6–956.5, n=5)
+
+  variant reseek-after-rate  pace-B-1.0x
+    01 500->1000 (want 500)                    505.1  (500.5–505.2, n=5)
+    02 1000->3000 (want 2000)                  454.9  (452.5–457.0, n=5)
+
+  variant reseek-after-rate  pace-F28-0.5x
+    01 0->1000 (want 2000)                    2003.9  (2000.8–2005.2, n=5)
+    02 1000->2000 (want 2000)                 2001.1  (1999.5–2003.4, n=5)
+
+  variant reseek-after-rate  pace-F28-1.0x
+    01 0->1000 (want 1000)                    1003.4  (1002.1–1005.2, n=5)
+    02 1000->2000 (want 1000)                 1000.8  (999.2–1003.1, n=5)
+    03 2000->3000 (want 1000)                  999.9  (997.8–1000.8, n=5)
+    04 3000->4000 (want 1000)                  999.7  (995.7–1001.5, n=5)
+    05 4000->5000 (want 1000)                 1000.4  (997.2–1001.3, n=5)
+
+  variant trace  pace-B-0.5x
+    01 500->1000 (want 1000)                   505.3  (505.3–505.3, n=1)
+    02 1000->3000 (want 4000)                  729.1  (729.1–729.1, n=1)
+
+  variant trace  pace-B-1.0x
+    01 500->1000 (want 500)                    501.8  (501.8–501.8, n=1)
+    02 1000->3000 (want 2000)                  455.0  (455.0–455.0, n=1)
+
+  variant trace  pace-F28-0.5x
+    01 0->1000 (want 2000)                    1005.2  (1005.2–1005.2, n=1)
+    02 1000->2000 (want 2000)                 1996.5  (1996.5–1996.5, n=1)
+    03 2000->3000 (want 2000)                 2002.4  (2002.4–2002.4, n=1)
+
+  variant trace  pace-F28-1.0x
+    01 0->1000 (want 1000)                    1005.3  (1005.3–1005.3, n=1)
+    02 1000->2000 (want 1000)                 1000.0  (1000.0–1000.0, n=1)
+    03 2000->3000 (want 1000)                 1000.0  (1000.0–1000.0, n=1)
+    04 3000->4000 (want 1000)                 1000.0  (1000.0–1000.0, n=1)
+    05 4000->5000 (want 1000)                 1000.0  (1000.0–1000.0, n=1)
+
+  variant trace-initial-audio-sync-no  pace-B-0.5x
+    01 500->1000 (want 1000)                   778.5  (778.5–778.5, n=1)
+    02 1000->3000 (want 4000)                 3999.9  (3999.9–3999.9, n=1)
+
+  variant trace-initial-audio-sync-no  pace-B-1.0x
+    01 500->1000 (want 500)                    505.3  (505.3–505.3, n=1)
+    02 1000->3000 (want 2000)                 1998.8  (1998.8–1998.8, n=1)
+
+  variant trace-initial-audio-sync-no  pace-F28-0.5x
+    01 0->1000 (want 2000)                    1001.5  (1001.5–1001.5, n=1)
+    02 1000->2000 (want 2000)                 2001.7  (2001.7–2001.7, n=1)
+    03 2000->3000 (want 2000)                 1998.4  (1998.4–1998.4, n=1)
+
+  variant trace-initial-audio-sync-no  pace-F28-1.0x
+    01 0->1000 (want 1000)                    1005.3  (1005.3–1005.3, n=1)
+    02 1000->2000 (want 1000)                 1000.1  (1000.1–1000.1, n=1)
+    03 2000->3000 (want 1000)                  996.3  (996.3–996.3, n=1)
+    04 3000->4000 (want 1000)                 1004.3  (1004.3–1004.3, n=1)
+    05 4000->5000 (want 1000)                  999.0  (999.0–999.0, n=1)
+
+  variant video-sync-desync  pace-B-0.5x
+    01 500->1000 (want 1000)                   505.2  (501.4–505.3, n=5)
+    02 1000->3000 (want 4000)                 4001.3  (3998.2–4014.7, n=5)
+
+  variant video-sync-desync  pace-B-1.0x
+    01 500->1000 (want 500)                    503.1  (500.5–505.1, n=5)
+    02 1000->3000 (want 2000)                 2002.0  (1995.8–2002.5, n=5)
+
+  variant video-sync-desync  pace-F28-0.5x
+    01 0->1000 (want 2000)                    1005.2  (1002.8–1009.2, n=5)
+    02 1000->2000 (want 2000)                 2000.0  (1996.1–2002.4, n=5)
+    03 2000->3000 (want 2000)                 2000.0  (1999.3–2014.6, n=5)
+
+  variant video-sync-desync  pace-F28-1.0x
+    01 0->1000 (want 1000)                    1005.2  (1004.7–1005.2, n=5)
+    02 1000->2000 (want 1000)                 1000.0  (999.6–1000.1, n=5)
+    03 2000->3000 (want 1000)                 1000.0  (996.7–1005.3, n=5)
+    04 3000->4000 (want 1000)                 1000.0  (998.4–1006.5, n=5)
+    05 4000->5000 (want 1000)                 1000.0  (996.4–1000.0, n=5)
+
+  worst |actual - want| per session over all runs (ms)
+    baseline                     A-1.0x=20  B-0.5x=3274  B-1.0x=1551  F28-0.5x=998  F28-1.0x=11  SILENT-1.0x=15
+    initial-audio-sync-no        A-1.0x=23  B-0.5x=224  B-1.0x=5  F28-0.5x=998  F28-1.0x=5  SILENT-1.0x=31
+    initial-audio-sync-no+reseek A-1.0x=13  B-0.5x=7  B-1.0x=5  F28-0.5x=5  F28-1.0x=5  SILENT-1.0x=10
+    reseek-after-rate            A-1.0x=9  B-0.5x=3050  B-1.0x=1548  F28-0.5x=5  F28-1.0x=5  SILENT-1.0x=14
+    trace                        A-1.0x=7  B-0.5x=3271  B-1.0x=1545  F28-0.5x=995  F28-1.0x=5  SILENT-1.0x=16
+    trace-initial-audio-sync-no  A-1.0x=5  B-0.5x=222  B-1.0x=5  F28-0.5x=999  F28-1.0x=5  SILENT-1.0x=5
+    video-sync-desync            A-1.0x=14  B-0.5x=499  B-1.0x=5  F28-0.5x=997  F28-1.0x=6  SILENT-1.0x=14
+
+  audio clock when each new picture appeared (poll runs, B at 1x): audio-pts sampled within 6 ms
+    trace-initial-audio-sync-no-pacing-1: audio first reported 0 ms after play at 0.5123 s
+      picture 1.0 s at 505 ms; audio-pts 1.0159
+      picture 3.0 s at 2504 ms; audio-pts 3.0181
+    trace-pacing-1: audio first reported 457 ms after play at 0.5173 s
+      picture 1.0 s at 502 ms; audio-pts 0.5613
+      picture 3.0 s at 957 ms; audio-pts 1.0174
+
+====================================================================================================
+EXPERIMENT ADAPTER REPRODUCTION (scripts/tests/mkv-spike/player/mkv_player.c unchanged, hx_cli loops)
+
+  as-recorded
+    first picture (ms)                         248.1  (239.9–433.8, n=20)
+    get_property calls >1 ms (ms each)         204.8  (1.1–213.5, n=83)
+    open call (ms)                             215.4  (130.0–280.0, n=20)
+    seek S-A (ms)                              207.6  (204.0–246.8, n=35)
+    seek S-B (ms)                              207.4  (202.9–224.5, n=15)
+    vo drops after seek                          1.0  (1.0–1.0, n=50)
+
+  video-latency-hacks
+    first picture (ms)                          39.2  (33.5–93.2, n=20)
+    get_property calls >1 ms (ms each)           1.1  (1.1–1.2, n=5)
+    open call (ms)                              12.9  (7.8–66.8, n=20)
+    seek S-A (ms)                                2.9  (2.1–9.8, n=35)
+    seek S-B (ms)                                2.6  (1.9–6.3, n=15)
+    vo drops after seek                          0.0  (0.0–0.0, n=50)
