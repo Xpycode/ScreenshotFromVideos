@@ -5,7 +5,7 @@
 > Task state/evidence is authoritative here; TASKS links here and holds backlog/inbox.
 > Follow the master's `reference/task-state.md` for legacy reconciliation and archival.
 
-**Progress:** 7/13 tasks (Waves 1 and 2 complete); external acceptance: U1 (MKV player controls), E1 (licence review), E2 (signed arm64 release), E3 (real recording).
+**Progress:** 7/13 tasks (Waves 1 and 2 complete); external acceptance: U1 done (transport bar), E1 (licence review), E2 (signed arm64 release), E3 (real recording).
 **Task states:** unchecked = pending / implemented-unverified / blocked (name gate);
 checked = complete with required evidence. Task identity includes this plan path plus ID.
 
@@ -42,7 +42,7 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
 
 ## Execution schedule and ownership
 
-- **Execution scope/limits:** on December 7, 2026 the user asked for Wave 1, then for Wave 2; both are complete. Wave 3 needs a new request, and U1 must be asked before 3.1. Desktop/app control follows the user's standing limits; visual checks run in the Atlas helper.
+- **Execution scope/limits:** on December 7, 2026 the user asked for Wave 1, then for Wave 2; both are complete. Wave 3 needs a new request; U1 is answered (transport bar). Desktop/app control follows the user's standing limits; visual checks run in the Atlas helper.
 - **Coordinator-owned files/resources:** `01_Project/project.yml` (after 1.1), regenerating the `.xcodeproj`, `build/`, `docs/validation/direct-mkv-prod/`, this plan, `TASKS.md`, `docs/PROJECT_STATE.md`, session logs and Git. Two agents never build the app into the same DerivedData folder at once, so each task uses its own `-derivedDataPath`.
 - **Interfaces to establish before dispatch (task 1.2 writes them, and Waves 2–4 consume them):**
   - `MediaFrame`: generation, stream index, presentation ordinal (optional while the index builds), integer PTS and rational time base, plus an exact `CMTime` bridge (`value = pts·num`, `timescale = den`). CMTime is used here only as a rational number. MKV keys never pass through the 600-tick clock, nominal FPS or millisecond dedupe.
@@ -158,12 +158,13 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
 
 ## External checks
 
-- [ ] **U1**: User confirms the MKV player controls (UI changes protocol)
+- [x] **U1**: User confirms the MKV player controls (UI changes protocol)
   - Depends on: none. Ask before 3.1 starts.
   - Requires: the user's decision.
   - Gates: the visible transport in 3.1 only.
   - Question: AVPlayerView supplies inline play/scrub/step chrome for MP4, and libmpv has none. Proposed: a thin transport bar under the MKV surface (play/pause, scrub, step ±1, time), built from existing house controls, so MKV and MP4 feel the same. The alternative is no bar, using the strip and keys only.
   - While unavailable: 2.2 and the non-visual parts of 3.1 continue.
+  - **Decided December 7, 2026:** the user chose the thin transport bar under the MKV surface (play/pause, scrub, step ±1, time), built from existing house controls. 3.1 builds it; follow the UI changes protocol for placement.
 
 - [ ] **E1**: Licence review of the distributed media stack
   - Depends on: 1.1
