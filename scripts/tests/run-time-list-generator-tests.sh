@@ -10,7 +10,7 @@ tests="$repo_root/scripts/tests"
 # uniquely named test executable, so the app's own preferences are never touched.
 { date -u; printf 'cwd=%s\ncommand=bash scripts/tests/run-time-list-generator-tests.sh\n' "$repo_root"; swiftc --version; } > "$run_dir/manifest.log"
 models=("$app/Models/"{RangeExportPlan,ExtractionRequest,ExportFormat}.swift)
-core=("$app/Core/"{SourceFrameIndex,SceneScan,SequentialFrameReader,ExtractionPipeline,GroupedExtractionPipeline,FrameExtractor,TimeListGenerator,TimestampFormatter,VideoMetadataLoader}.swift)
+core=("$app/Core/"{SourceFrameIndex,SceneScan,SequentialFrameReader,ExtractionPipeline,GroupedExtractionPipeline,FrameExtractor,TimeListGenerator,TimestampFormatter,VideoMetadataLoader,AVFrameSource}.swift "$app/Core/Media/"{MediaFrame,FrameSource}.swift)
 services=("$app/Services/"{SceneOutputFolder,FilenameTemplater,ImageExportService}.swift)
 final_status=0
 for suite in TimeListGenerator ManualCaptureBoundary; do

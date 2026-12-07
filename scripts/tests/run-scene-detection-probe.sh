@@ -10,6 +10,8 @@ mkdir -p "$evidence"
 swiftc -O -swift-version 6 -strict-concurrency=complete -module-cache-path "$test_dir/module-cache" \
     "$project_root/01_Project/ScreenshotFromVideos/Core/SourceFrameIndex.swift" \
     "$project_root/01_Project/ScreenshotFromVideos/Core/SceneScan.swift" \
+    "$project_root/01_Project/ScreenshotFromVideos/Core/Media/MediaFrame.swift" \
+    "$project_root/01_Project/ScreenshotFromVideos/Core/Media/FrameSource.swift" \
     "$project_root/scripts/tests/NumberedMovieFixture.swift" \
     "$project_root/scripts/tests/SceneDetectionFixture.swift" \
     "$project_root/scripts/tests/SceneDetectionProbe.swift" \

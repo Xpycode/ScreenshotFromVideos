@@ -25,12 +25,13 @@ struct SourceFrameIndex: Sendable {
     let duration: CMTime
     private let mediaRanges: [CMTimeRange]
 
-    static func build(for url: URL) async throws -> Self {
+    /// `progress` (0...1, from the compressed timestamps against the duration) is used by `AVFrameSource.index`.
+    static func build(for url: URL, progress: (@Sendable (Double) -> Void)? = nil) async throws -> Self {
         let asset = AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
-        return try await build(asset: asset, sourceURL: url)
+        return try await build(asset: asset, sourceURL: url, progress: progress)
     }
 
-    static func build(asset: AVAsset, sourceURL: URL) async throws -> Self {
+    static func build(asset: AVAsset, sourceURL: URL, progress: (@Sendable (Double) -> Void)? = nil) async throws -> Self {
         try Task.checkCancellation()
         guard let track = try await asset.loadTracks(withMediaType: .video).first else {
             throw ReadError.noVideoTrack
@@ -46,8 +47,24 @@ struct SourceFrameIndex: Sendable {
         guard reader.canAdd(output) else { throw ReadError.incomplete }
         reader.add(output)
         guard reader.startReading() else { throw reader.error ?? ReadError.incomplete }
-        return try read(sourceURL: sourceURL, duration: duration, mediaRanges: mediaRanges,
-                        reader: reader, nextBuffer: output.copyNextSampleBuffer)
+        guard let progress, duration.isNumeric, duration > .zero else {
+            return try read(sourceURL: sourceURL, duration: duration, mediaRanges: mediaRanges,
+                            reader: reader, nextBuffer: output.copyNextSampleBuffer)
+        }
+        // Decode order is close to presentation order, so the latest timestamp is a fair estimate.
+        var reported = 0.0
+        progress(0)
+        return try read(sourceURL: sourceURL, duration: duration, mediaRanges: mediaRanges, reader: reader) {
+            let buffer = output.copyNextSampleBuffer()
+            if let time = buffer?.outputPresentationTimeStamp, time.isNumeric {
+                let fraction = min(1, max(0, time.seconds / duration.seconds))
+                if fraction >= reported + 0.01 {
+                    reported = fraction
+                    progress(fraction)
+                }
+            }
+            return buffer
+        }
     }
 
     static func read(sourceURL: URL, duration: CMTime, mediaRanges: [CMTimeRange], reader: AVAssetReader,

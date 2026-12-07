@@ -8,7 +8,8 @@ app="$root/01_Project/ScreenshotFromVideos"
 tests="$root/scripts/tests"
 swiftc -swift-version 6 -strict-concurrency=complete -module-cache-path "$scratch/cache" \
     "$app/Models/"{RangeExportPlan,ExtractionRequest,ExportFormat}.swift \
-    "$app/Core/"{SourceFrameIndex,SequentialFrameReader,ExtractionPipeline,GroupedExtractionPipeline,FrameExtractor,TimeListGenerator,TimestampFormatter,VideoMetadataLoader}.swift \
+    "$app/Core/"{SourceFrameIndex,SceneScan,SequentialFrameReader,ExtractionPipeline,GroupedExtractionPipeline,FrameExtractor,TimeListGenerator,TimestampFormatter,VideoMetadataLoader,AVFrameSource}.swift \
+    "$app/Core/Media/"{MediaFrame,FrameSource}.swift \
     "$app/Services/"{SceneOutputFolder,FilenameTemplater,ImageExportService}.swift \
     "$tests/"{WebPEncoderStub,NumberedMovieFixture,RangeExportTestSupport,RangeExportTests}.swift \
     -o "$scratch/export-tests"
