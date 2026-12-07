@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated December 7, 2026 — MKV Wave 2 ran: the FFmpeg reader passed, libmpv frame identity did not; a route choice is needed.*
+*Last updated December 7, 2026 — User chose route (a) for the MKV experiment: patch libmpv to report the drawn frame. Tasks 2.3 and 2.4 are ready to dispatch.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -11,7 +11,7 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 
 ## Now
 - **Phase** — feasibility experiment for direct MKV support. <!-- Phase changed: 2026-12-06 -->
-- **Execution** — [direct MKV feasibility experiment](../IMPLEMENTATION_PLAN.md), 3/5 complete (1.1, 1.2, 2.2), about 2 hours used of the two engineer-day limit. **Blocked:** 2.1 showed that libmpv 0.42 cannot say which frame it presents, so 3.1 waits for the user's route choice: patch libmpv, present FFmpeg-decoded pictures, or stop. Open gates: x86_64 runtime load and a libmpv licence review. The [feature spec](../specs/direct-mkv-support.md) retains the full release criteria.
+- **Execution** — [direct MKV feasibility experiment](../IMPLEMENTATION_PLAN.md), 3/7 complete (1.1, 1.2, 2.2), about 2 hours used of the two engineer-day limit. 2.1 showed that unpatched libmpv 0.42 cannot say which frame it presents. The user chose route (a) ([decision §21](decisions.md)). **Next:** 2.3 patches libmpv to return the drawn frame's PTS and id, then 2.4 reruns 2.1 on the patched build. 3.1 follows. Open gates: x86_64 runtime load and a libmpv licence review. The [feature spec](../specs/direct-mkv-support.md) retains the full release criteria.
 - **Release verification** — the user passed Interval and Manual exports in the app copied from the notarized 1.1 (1100) disk image. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
 - **Current handoff** — [December 7, after MKV Wave 2](sessions/2026-12-07.md#resume).
 
