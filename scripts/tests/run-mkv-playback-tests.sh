@@ -12,8 +12,11 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
 fixtures="${1:?usage: run-mkv-playback-tests.sh FIXTURES_RUN [EVIDENCE_DIR]}"
 fixtures="$(cd "$fixtures" && pwd)"
-if [ $# -ge 2 ]; then run_dir="$2"; mkdir -p "$run_dir"; run_dir="$(cd "$run_dir" && pwd)"
+if [ $# -ge 2 ]; then run_dir="$2"; mkdir -p "$run_dir"
 else run_dir="$(mktemp -d "${TMPDIR:-/tmp}/mkv-playback-tests.XXXXXX")"; fi
+# Physical path: the fd sampler sees the kernel's spelling (/private/var/…, not /var/…), and the
+# isolation checks compare against it.
+run_dir="$(cd "$run_dir" && pwd -P)"
 stack="${MEDIASTACK_DIR:-$repo_root/build/mediastack-current}"
 [ -f "$stack/include/mpv/render.h" ] || { echo "FAIL: no media stack at $stack (run 01_Project/MediaStack/build.sh)"; exit 2; }
 [ -x "$fixtures/bin/marker-verifier" ] || { echo "FAIL: $fixtures/bin/marker-verifier missing"; exit 2; }
