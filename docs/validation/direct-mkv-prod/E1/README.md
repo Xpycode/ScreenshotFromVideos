@@ -3,8 +3,8 @@
 *Prepared December 7, 2026 by Claude for the user's decision. Not legal advice; this is an engineering
 check against the licence texts. Source material: [`NOTICES-draft.md`](../../../../01_Project/MediaStack/NOTICES-draft.md).*
 
-**Status:** review done; **4 decisions for the user** (end of this page), then the notices are put into
-the app and E1 closes. Inputs: media stack `build/mediastack-20261207-0920` (the one in the U2 candidate),
+**Status:** review done; the user took all four recommendations on December 7, 2026 ([§25](../../../decisions.md)).
+What remains is putting the notices into the app. Inputs: media stack `build/mediastack-20261207-0920` (the one in the U2 candidate),
 Release candidate `build/dd-wave5-u2` (executable SHA-256 `6335b332…94ffb5bc`).
 
 ## Findings

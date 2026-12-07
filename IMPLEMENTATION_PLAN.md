@@ -184,7 +184,7 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
   - Steps: (1) drag `28 frames – 1 fps.mkv` from that Finder folder onto the window: it opens and plays. (2) Play `Fixture B – offset tracks.mkv` with sound on and seek a few times: the beeps land on the picture changes. (3) Turn Wi-Fi off, open an MKV and export: it works with no network prompt.
 
 - [ ] **E1**: Licence review of the distributed media stack
-  - *December 7, 2026: review prepared ([evidence](docs/validation/direct-mkv-prod/E1/README.md)). libmpv has no GPL-only code (385 compiled files checked, 0 GPL); FFmpeg is LGPL; the change notice is in place; relinking tested with a one-command ad-hoc re-sign. Waiting on the user's four decisions (source location, where notices appear, relink method, security owner); then one task puts the notices into the app.*
+  - *December 7, 2026: review prepared ([evidence](docs/validation/direct-mkv-prod/E1/README.md)). libmpv has no GPL-only code (385 compiled files checked, 0 GPL); FFmpeg is LGPL; the change notice is in place; relinking tested with a one-command ad-hoc re-sign. Decided the same day ([§25](docs/decisions.md)): source archive as a GitHub Release asset, notices from the About window, the tested re-sign for relinking, the user owns security updates. Remaining: put the notices and licence texts into the app, add the source archive to `docs/RELEASE.md`, and complete `build.sh dist`'s licence copy.*
   - Depends on: 1.1
   - Requires: the user's decision, with Claude preparing the material.
   - Gates: shipping (E2) only, not development.

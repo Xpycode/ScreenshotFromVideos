@@ -537,3 +537,12 @@ Xcode currently signs ad-hoc builds without hardened runtime, so today the entit
 ## 24. A cut-short MKV opens with its readable pictures
 
 **December 7, 2026 · Task 2.1.** A recording that ends part-way through, such as one from a crashed OBS session, opens with the pictures that can actually be read. Its index is marked as truncated and gives a reason, for example "the file's data ends at 0.840 s, before its declared end at 2.000 s". The Matroska demuxer reports such a cut as a clean end of file, so the reader compares the declared duration with where packet data really ends on every track. A read error or a damaged packet also marks the index truncated. A damaged header still fails as `unreadable`. In the CORRUPT_MID fixture, 21 of 50 pictures open, and each matches the corresponding picture of the intact SILENT clip. Rejected: refusing the whole file, which would throw away exactly the recordings someone most wants to rescue. Task 3.1 decides how the truncation is shown in the UI. [Plan task 2.1](../IMPLEMENTATION_PLAN.md)
+
+## 25. How the media stack meets its licences
+
+**December 7, 2026 · User choice after the E1 review.** The review found libmpv free of GPL-only code (385 compiled files, 0 GPL), FFmpeg built LGPL, and the dated change notice in place ([E1 review](validation/direct-mkv-prod/E1/README.md)). The user chose:
+
+- **Source:** each GitHub Release carries `StillsFromVideo-<version>-media-source.tar` (the pinned archives from `sources.lock`, the mpv patch and `build.sh`, about 48 MB) next to the DMG. Offering it from the same place as the download meets LGPL §6 without a three-year written offer.
+- **Notices:** shown from the About window, with the full licence texts bundled in the app. They cover the media stack and the Swift packages that shipped without notices since 1.0. The exact UI placement follows the UI changes protocol.
+- **Relinking:** a user swaps in their own library and re-signs the app with `codesign --force --deep -s -`. This was tested on a copy of the release candidate, and the notice states the command. Rejected: a build without library validation.
+- **Security updates:** the user owns them. FFmpeg and mpv security releases are checked at each app release, and a fix is a new pin in `sources.lock` plus `build.sh`.
