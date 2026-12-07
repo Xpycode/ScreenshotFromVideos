@@ -5,7 +5,7 @@
 > Task state/evidence is authoritative here; TASKS links here and holds backlog/inbox.
 > Follow the master's `reference/task-state.md` for legacy reconciliation and archival.
 
-**Progress:** 12/14 tasks (Waves 1–4 and 5.2 complete; 5.1 awaits U2); external acceptance: U1 done (transport bar), U2 (three by-hand checks), E1 (licence review), E2 (signed arm64 release), E3 (real recording).
+**Progress:** 12/14 tasks (Waves 1–4 and 5.2 complete; 5.1 awaits U2); external acceptance: U1 done (transport bar), U2 (three by-hand checks), E1 done (licence review), E2 (signed arm64 release), E3 (real recording).
 **Task states:** unchecked = pending / implemented-unverified / blocked (name gate);
 checked = complete with required evidence. Task identity includes this plan path plus ID.
 
@@ -183,8 +183,8 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
   - Clips: `/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-fixtures/run-20261207-092436-1/Prüfung clips/` (the folder name already has a space and a non-ASCII letter).
   - Steps: (1) drag `28 frames – 1 fps.mkv` from that Finder folder onto the window: it opens and plays. (2) Play `Fixture B – offset tracks.mkv` with sound on and seek a few times: the beeps land on the picture changes. (3) Turn Wi-Fi off, open an MKV and export: it works with no network prompt.
 
-- [ ] **E1**: Licence review of the distributed media stack
-  - *December 7, 2026: review prepared ([evidence](docs/validation/direct-mkv-prod/E1/README.md)). libmpv has no GPL-only code (385 compiled files checked, 0 GPL); FFmpeg is LGPL; the change notice is in place; relinking tested with a one-command ad-hoc re-sign. Decided the same day ([§25](docs/decisions.md)): source archive as a GitHub Release asset, notices from the About window, the tested re-sign for relinking, the user owns security updates. Remaining: put the notices and licence texts into the app, add the source archive to `docs/RELEASE.md`, and complete `build.sh dist`'s licence copy.*
+- [x] **E1**: Licence review of the distributed media stack
+  - *December 7, 2026: review prepared ([evidence](docs/validation/direct-mkv-prod/E1/README.md)). libmpv has no GPL-only code (385 compiled files checked, 0 GPL); FFmpeg is LGPL; the change notice is in place; relinking tested with a one-command ad-hoc re-sign. Decided the same day ([§25](docs/decisions.md)): source archive as a GitHub Release asset, notices from the About window, the tested re-sign for relinking, the user owns security updates. Done the same day ([evidence](docs/validation/direct-mkv-prod/E1/README.md#implemented-december-7-2026)): Acknowledgements page linked from About (AppCitizenshipKit 0.1.3), complete licence texts in `build.sh`, `source-archive.sh`, release steps. Before E2: push the AppCitizenshipKit 0.1.3 tag and point `project.yml` back at the GitHub URL.*
   - Depends on: 1.1
   - Requires: the user's decision, with Claude preparing the material.
   - Gates: shipping (E2) only, not development.

@@ -20,11 +20,26 @@ Preparation needs Python 3, Xcode command-line tools, XcodeGen, the Developer ID
    An optional version argument asserts the configured version; it never overrides it. The script checks configured bundle and Sparkle identity, regenerates the project, archives and exports, then checks marketing version, build, bundle ID and Sparkle public key in both apps. It verifies the exported code signature, builds a DMG, requires notarization status `Accepted`, staples and validates the ticket, then signs the final DMG with Sparkle and validates signature shape/length.
 3. Record the printed unique staging path under `/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/release-staging/<version>-<build>-<unique>/`. It retains complete producer logs, archives, exported app, DMG and `appcast-item.xml` draft even on failure. An external command's failure stops downstream work and preserves its exit status. Existing build artifacts and previous staging remain intact.
 4. Only after all steps succeed, the DMG is promoted to `/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/releases/StillsFromVideo-<version>.dmg`. Promotion fails if that name already exists, including a dangling symlink. It does not overwrite accepted artifacts. Resolve an intentional replacement manually after comparing provenance; do not delete older artifacts to make a retry pass. Staging and promoted DMG share the same inode: treat both as immutable signed bytes.
-5. Complete the pending product and clean-account artifact gates against the exact candidate. Keep the live feed unchanged until public-download verification below passes.
+5. **Media stack licences (decision 25).** Before preparing, the owner (the user) checks FFmpeg and mpv for security releases since the pins in `01_Project/MediaStack/sources.lock`; a fix is a new pin plus `build.sh`. After any pin change, regenerate the Acknowledgements page and commit it. Before every release, confirm it is current for the exact build:
+
+   ```bash
+   python3 -I /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/scripts/acknowledgements.py \
+     /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mediastack-current \
+     '<DerivedData of the release build>/SourcePackages/checkouts' --check
+   ```
+
+   Then build the LGPL source archive for this version into the staging folder (it re-checks every SHA-256 and never overwrites):
+
+   ```bash
+   bash /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/01_Project/MediaStack/source-archive.sh \
+     "$(dirname "$(readlink /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mediastack-current)")" \
+     <version> '/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/release-staging/<version>-<build>-<unique>/'
+   ```
+6. Complete the pending product and clean-account artifact gates against the exact candidate. Keep the live feed unchanged until public-download verification below passes.
 
 ## Publish asset, verify bytes, then publish feed
 
-1. Tag the approved release commit and create the GitHub Release `v<version>` in `Xpycode/ScreenshotFromVideos`, using the corresponding changelog section. Upload the **exact** promoted signed DMG. Its name must match the draft enclosure. Publish the release so that the enclosure URL is publicly downloadable. This step exposes the download; it does not yet advertise an automatic update.
+1. Tag the approved release commit and create the GitHub Release `v<version>` in `Xpycode/ScreenshotFromVideos`, using the corresponding changelog section. Upload the **exact** promoted signed DMG. Its name must match the draft enclosure. Also upload `StillsFromVideo-<version>-media-source.tar` from staging: the app's Acknowledgements promise it on every release, so a release without it is incomplete. Publish the release so that the enclosure URL is publicly downloadable. This step exposes the download; it does not yet advertise an automatic update.
 2. Download and verify that public enclosure against the signed local DMG and draft length. Substitute the exact paths printed by preparation:
 
    ```bash

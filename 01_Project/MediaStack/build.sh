@@ -15,7 +15,8 @@
 #                build, install with DESTDIR=RUN/stage
 #     dist       copy libmpv's closure plus the directly used FFmpeg libraries into RUN/dist/lib with
 #                @rpath install names and no LC_RPATH; MediaStackC headers into RUN/dist/include;
-#                licence texts into RUN/dist/licenses; RUN/dist/MANIFEST.tsv
+#                licence texts into RUN/dist/licenses (via `licenses`); RUN/dist/MANIFEST.tsv
+#     licenses   (re)write only RUN/dist/licenses: every licence text the Acknowledgements need
 #     sign       sign every RUN/dist/lib dylib: Developer ID Application (FDMSRXXN73), hardened
 #                runtime, no entitlements (Xcode re-signs on embed and preserves the runtime flag)
 #     publish    point build/mediastack-current at RUN/dist (what project.yml links and embeds)
@@ -287,15 +288,7 @@ stage_dist() {
       [ -n "$rp" ] && install_name_tool -delete_rpath "$rp" "$f"
     done < <(otool -l "$f" | awk '/cmd LC_RPATH/{getline; getline; print $2}' | sort -u)
   done
-  # Licence texts for the notices (see NOTICES-draft.md); the release obligations are task E1.
-  local S="$RUN/src" x
-  for x in ffmpeg/COPYING.LGPLv2.1 ffmpeg/LICENSE.md mpv/LICENSE.LGPL mpv/Copyright libplacebo/LICENSE \
-           libass/COPYING freetype/LICENSE.TXT freetype/docs/FTL.TXT harfbuzz/COPYING fribidi/COPYING \
-           libplacebo/3rdparty/fast_float/LICENSE-MIT libplacebo/3rdparty/fast_float/LICENSE-APACHE \
-           libplacebo/3rdparty/fast_float/LICENSE-BOOST; do
-    if [ -f "$S/$x" ]; then mkdir -p "$D/licenses/$(dirname "$x")"; cp "$S/$x" "$D/licenses/$x"
-    else echo "warning: licence file not found: $x" >&2; fi
-  done
+  stage_licenses
   cp "$HERE/sources.lock" "$D/sources.lock"
   cp "$HERE"/patches/*.patch "$D/"
   {
@@ -305,6 +298,35 @@ stage_dist() {
     done
   } > "$D/MANIFEST.tsv"
   ls -la "$D/lib"
+}
+
+# Licence texts for the app's Acknowledgements (decision 25, E1 review in
+# docs/validation/direct-mkv-prod/E1). Rewrites only RUN/dist/licenses, so it can run on its own
+# after dist without touching the signed libraries. Missing files fail the build.
+stage_licenses() {
+  local S="$RUN/src" L="$RUN/dist/licenses" x f
+  rm -rf "$L"; mkdir -p "$L"
+  for x in ffmpeg/COPYING.LGPLv2.1 ffmpeg/LICENSE.md mpv/LICENSE.LGPL mpv/Copyright libplacebo/LICENSE \
+           libass/COPYING freetype/LICENSE.TXT freetype/docs/FTL.TXT harfbuzz/COPYING fribidi/COPYING \
+           libplacebo/3rdparty/fast_float/LICENSE-MIT libplacebo/3rdparty/fast_float/LICENSE-APACHE \
+           libplacebo/3rdparty/fast_float/LICENSE-BOOST libplacebo/3rdparty/glad/LICENSE; do
+    [ -f "$S/$x" ] || { echo "licence file not found: $S/$x" >&2; return 1; }
+    mkdir -p "$L/$(dirname "$x")"; cp "$S/$x" "$L/$x"
+  done
+  # Non-LGPL notices inside the compiled libmpv: the ISC client API headers and two MIT files.
+  {
+    for f in include/mpv/client.h osdep/timer-darwin.c; do
+      [ -f "$S/mpv/$f" ] || { echo "mpv file not found: $f" >&2; return 1; }
+      printf '== mpv %s ==\n' "$f"
+      awk 'NR==1 && !/^\/\*/ {exit} {print} /\*\// {exit}' "$S/mpv/$f"
+      printf '\n'
+    done
+    printf '== mpv misc/codepoint_width.c ==\n'
+    cat "$HERE/notices/microsoft-terminal-MIT.txt"
+  } > "$L/mpv/NOTICES-permissive.txt"
+  grep -q "Permission to use, copy, modify" "$L/mpv/NOTICES-permissive.txt" \
+    && grep -q "Dan Villiom Podlaski Christiansen" "$L/mpv/NOTICES-permissive.txt" \
+    || { echo "mpv permissive notices incomplete" >&2; return 1; }
 }
 
 stage_sign() {
