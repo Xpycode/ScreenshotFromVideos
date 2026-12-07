@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated December 7, 2026 — Waves 1–3 of the direct MKV production plan are complete; Wave 4 is ready.*
+*Last updated December 7, 2026 — Waves 1–3 of the direct MKV production plan are complete; Wave 4 (4.1, 4.2) is running.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -11,7 +11,7 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 
 ## Now
 - **Phase** — build: the direct MKV production plan is being built (Waves 1–3 done). <!-- Phase changed: 2026-12-07 -->
-- **Execution** — [Direct MKV production plan](../IMPLEMENTATION_PLAN.md), 9/13. Scope: H.264 only, and the app becomes arm64 only ([§22](decisions.md)). **Wave 3 complete**: MKV opens, plays, browses, copies and queues in the app with the transport bar (U1), and latency is explained. **Ready:** Wave 4 (4.1, MKV export), waiting for a new request because the user authorized Wave 3 only. **Decision waiting:** which measured 3.2 player fixes to take (TASKS Backlog; `hwdec=no` trades some CPU for ~10× faster seeks). A fresh checkout must run `01_Project/MediaStack/build.sh` before the app builds. **Gates:** E1 (licence review, can start now), E2 (signed arm64 release) and E3 (a real recording).
+- **Execution** — [Direct MKV production plan](../IMPLEMENTATION_PLAN.md), 9/14. Scope: H.264 only, and the app becomes arm64 only ([§22](decisions.md)). **Wave 4 running** (user request, December 7): 4.1 MKV export and 4.2 the four 3.2 player fixes (user took all four, including `hwdec=no`), in parallel. A fresh checkout must run `01_Project/MediaStack/build.sh` before the app builds. **Gates:** E1 (licence review, can start now), E2 (signed arm64 release) and E3 (a real recording).
 - **Release verification** — the user passed Interval and Manual exports in the app copied from the notarized 1.1 (1100) disk image. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
 - **Current handoff** — [December 7, Wave 3 complete](sessions/2026-12-07.md#resume).
 

@@ -5,7 +5,7 @@
 > Task state/evidence is authoritative here; TASKS links here and holds backlog/inbox.
 > Follow the master's `reference/task-state.md` for legacy reconciliation and archival.
 
-**Progress:** 9/13 tasks (Waves 1–3 complete); external acceptance: U1 done (transport bar), E1 (licence review), E2 (signed arm64 release), E3 (real recording).
+**Progress:** 9/14 tasks (Waves 1–3 complete; Wave 4 running); external acceptance: U1 done (transport bar), E1 (licence review), E2 (signed arm64 release), E3 (real recording).
 **Task states:** unchecked = pending / implemented-unverified / blocked (name gate);
 checked = complete with required evidence. Task identity includes this plan path plus ID.
 
@@ -130,7 +130,7 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
   - Success: the ~214 ms seek and ~265 ms first picture are explained with traces (for example, keyframe distance, libmpv seek mode, the index or render wake-up), and one or more concrete, measured candidate fixes are named. No performance threshold is invented.
   - Backpressure: a reproducible measurement script cited in the report.
 
-### Wave 4 (serial — export; touches the view model after 3.1)
+### Wave 4 (parallel — 4.1 export in the view model; 4.2 player fixes in the MKV player files; disjoint ownership)
 
 - [ ] **4.1**: Manual, Interval and Scenes & Ranges export for MKV
   - Depends on: 3.1, 2.4, 1.2
@@ -140,10 +140,18 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
   - Success: the export criteria hold on fixtures (28-frame, offset, cut, oriented, colours), checked by the 1.3 verifier from the files on disk. The native output of `run-range-output-check.sh` and `run-export-media-acceptance.sh` is unchanged.
   - Backpressure: a new `scripts/tests/run-mkv-export-acceptance.sh "$fixtures"` plus all existing runners.
 
+- [ ] **4.2**: Apply the measured 3.2 player fixes (added December 7, 2026: the user took all four)
+  - Depends on: 3.2, 2.2
+  - External gates: none
+  - Owns: `Core/MKV/MKVPlaybackOptions.swift`, `Core/MKV/MKVPlaybackController.swift`, `Core/MKV/MKVPlaybackRenderer.swift` (only if needed), `scripts/tests/MKVPlaybackTests.swift`, `scripts/tests/run-mkv-playback-tests.sh`, `scripts/tests/mkv-latency/` (the probe's options copy may need to follow). Must not edit `ExtractionViewModel.swift` or any 4.1 file.
+  - Work: `hwdec=no` (software decoding), `dither=ordered`, `initial-audio-sync=no`, and in `setRate` a re-seek to the presented picture before playing on at the new rate ([report](docs/validation/direct-mkv-prod/3.2-latency.md#candidate-fixes-measured)). Keys stay exact.
+  - Success: `run-mkv-playback-tests.sh` gives 0 wrong keys, with pacing checks that fail on the old options: fixture B with audio, 1× from 1.0 to 3.0 s about 2,000 ms (was ~455), and 0.5× intervals doubled (F28 and B). `run-mkv-latency.sh` (1–2 runs) shows seeks and first picture at or below the report's 1+2 figures. Atlas on the app: fixture B plays with sound aligned after a seek, a rate change to 0.5× paces correctly, and the picture on fixture oriented/colour shows no visible dither pattern.
+  - Backpressure: `run-mkv-playback-tests.sh`, `run-mkv-reader-tests.sh`, `run-indexed-clip-view-model-tests.sh`, a Debug build into its own DerivedData, then the Atlas check with evidence in `docs/validation/direct-mkv-prod/4.2/`.
+
 ### Wave 5 (verification — parallel)
 
 - [ ] **5.1**: Integrated acceptance run
-  - Depends on: 4.1 (and 3.2's fixes, if any were taken)
+  - Depends on: 4.1, 4.2
   - External gates: none
   - Owns: `docs/validation/direct-mkv-prod/5.1/` (evidence only; failures go back to the owning task).
   - Success: every Acceptance Criteria item above is checked with retained evidence. That means headless runners for the counts and pixels, and an Atlas run for open by picker and drop (spaces and non-ASCII path), playback with audio cue alignment, seek reversals, Copy, Q, Command-click, export, recovery inputs, cancellation, and alternating MKV and MP4. Direct-file and offline checks are rerun on the Release build.

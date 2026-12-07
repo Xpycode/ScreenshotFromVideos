@@ -2,7 +2,7 @@
 
 ## Active plan
 
-[Direct MKV support, production](IMPLEMENTATION_PLAN.md): 13 tasks in 5 waves, written December 7, 2026. Waves 1–3 are complete (9/13): MKV opens, plays, browses, copies and queues in the app. Next: decide on the 3.2 player fixes (Backlog), then Wave 4 (4.1, MKV export) on a new request. U1 is answered (transport bar). Open gates: E1 (licence review), E2 (signed arm64 release) and E3 (a real recording). It builds on the [experiment](docs/sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md), which passed 7/7.
+[Direct MKV support, production](IMPLEMENTATION_PLAN.md): 14 tasks in 5 waves, written December 7, 2026. Waves 1–3 are complete (9/14): MKV opens, plays, browses, copies and queues in the app. Wave 4 is running: 4.1 (MKV export) and 4.2 (the four 3.2 player fixes, taken December 7). U1 is answered (transport bar). Open gates: E1 (licence review), E2 (signed arm64 release) and E3 (a real recording). It builds on the [experiment](docs/sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md), which passed 7/7.
 
 ## Completed plans
 
@@ -41,7 +41,6 @@ Planning requested and completed November 14 using three agents, repository evid
 - **Harden release preparation.** → plan 1.3 / 4.1; E2–E4. Preserve accepted builds in dedicated staging; propagate archive/export failure; validate version 1.0.1/build 1010; publish/verify release asset before live appcast. Do not run current script's whole-build-directory deletion.
 
 ## Backlog
-- **MKV player latency and pacing fixes (from task 3.2, needs a decision):** measured candidates for the MKV player options/controller: `hwdec=no` (seeks ~2 ms instead of ~21 ms, 1080p long-GOP seeks ~10× faster, about +0.17 CPU core during 1080p30 playback), `dither=ordered` or `dither-depth=no` (first picture ~20 ms faster), `initial-audio-sync=no` plus a re-seek after a rate change (fixes the early picture after a long hold with audio, and 0.5× starting at 1×). Take before 5.1. [Report](docs/validation/direct-mkv-prod/3.2-latency.md).
 - Thumbnail drag scrubbing (2026-10-29): holding the mouse button and dragging across thumbnails leaves the original selected frame active. User clarification confirms the symptom; source currently supports click-to-seek only (`ThumbnailCellView.onTapGesture`), with no drag-selection handler. Add continuous selection/seek while dragging as a future interaction improvement; preserve plain-click and Command-click capture. Not implemented or runtime-reproduced by agent.
 
 - Video information status bar: show useful loaded-video metadata (duration, resolution, frame rate, codec); user suggested 2026-10-28. Address after thumbnail slowness; placement/content need design review.
