@@ -22,6 +22,8 @@ import Foundation
 struct MKVBackend: MediaBackend {
     /// File extensions handled without looking inside the file.
     static let fileExtensions: Set<String> = ["mkv", "webm"]
+    /// Extensions AVFoundation opens; never sniffed for the EBML magic.
+    static let nativeExtensions: Set<String> = ["mp4", "mov", "m4v"]
 
     /// Per-reader bound on decoded-picture memory; nil chooses one from the picture size.
     var cacheLimitBytes: Int?
@@ -38,7 +40,10 @@ struct MKVBackend: MediaBackend {
 
     func canOpen(_ url: URL) -> Bool {
         guard url.isFileURL else { return false }
-        if Self.fileExtensions.contains(url.pathExtension.lowercased()) { return true }
+        let fileExtension = url.pathExtension.lowercased()
+        if Self.fileExtensions.contains(fileExtension) { return true }
+        // AVFoundation owns these; no need to open the file on the main actor to look for the EBML magic.
+        if Self.nativeExtensions.contains(fileExtension) { return false }
         return Self.hasEBMLSignature(url)
     }
 

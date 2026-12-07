@@ -745,8 +745,16 @@ final class ExtractionViewModel {
             }
             let reader = rangePreviewReader ?? Task { try await clip.makeFrameSource() }
             rangePreviewReader = reader
-            let image = try await reader.value.image(for: media.frames[frame.ordinal],
-                                                     maxSize: CGSize(width: 384, height: 216))
+            let source: any FrameSource
+            do {
+                source = try await reader.value
+            } catch {
+                // A failed open is not kept: the next preview opens a fresh reader.
+                if rangePreviewReader == reader { rangePreviewReader = nil }
+                throw error
+            }
+            let image = try await source.image(for: media.frames[frame.ordinal],
+                                               maxSize: CGSize(width: 384, height: 216))
             try Task.checkCancellation()
             guard clipGeneration == generation else { throw CancellationError() }
             return image
@@ -860,7 +868,14 @@ final class ExtractionViewModel {
         clipboardJob = Task { [weak self] in
             await scan?.value
             do {
-                let source = try await reader.value
+                let source: any FrameSource
+                do {
+                    source = try await reader.value
+                } catch {
+                    // A failed open is not kept: the next Copy opens a fresh reader.
+                    if let self, self.clipboardReader == reader { self.clipboardReader = nil }
+                    throw error
+                }
                 let image = try await source.image(for: frame, maxSize: nil)
                 guard let self, !Task.isCancelled, self.clipGeneration == generation else { return }
                 pasteboard.clearContents()

@@ -295,6 +295,16 @@ private struct MKVSurfaceProbe {
               let timeBase = MediaTimeBase(numerator: stream.pointee.time_base.num, denominator: stream.pointee.time_base.den)
         else { throw ProbeError(description: "no moving-picture video stream") }
         var width = Int(parameters.pointee.width), height = Int(parameters.pointee.height)
+        let codedWidth = width, codedHeight = height
+        // Position among the moving-picture tracks, as the reader counts them.
+        var position = 0
+        for i in 0..<pick {
+            guard let other = context.pointee.streams[i], let otherParameters = other.pointee.codecpar,
+                  otherParameters.pointee.codec_type == AVMEDIA_TYPE_VIDEO,
+                  other.pointee.disposition & AV_DISPOSITION_ATTACHED_PIC == 0,
+                  otherParameters.pointee.width > 0, otherParameters.pointee.height > 0 else { continue }
+            position += 1
+        }
         if let side = av_packet_side_data_get(parameters.pointee.coded_side_data, parameters.pointee.nb_coded_side_data,
                                               AV_PKT_DATA_DISPLAYMATRIX), let data = side.pointee.data {
             let rotation = av_display_rotation_get(UnsafeRawPointer(data).assumingMemoryBound(to: Int32.self))
@@ -321,7 +331,8 @@ private struct MKVSurfaceProbe {
         self.index = index
         metadata = MediaMetadata(codecName: codec, streamIndex: pick, timeBase: timeBase, displayWidth: width,
                                  displayHeight: height, duration: index.displayEndTime, nominalFrameRate: nil,
-                                 hasAudio: false)
+                                 hasAudio: false, videoPosition: position, codedWidth: codedWidth,
+                                 codedHeight: codedHeight)
     }
 }
 #endif

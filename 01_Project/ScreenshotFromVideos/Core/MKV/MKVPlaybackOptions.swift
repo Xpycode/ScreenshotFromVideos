@@ -79,7 +79,14 @@ enum MKVPlaybackOptions {
             Option("demuxer-lavf-o", "protocol_whitelist=file"),
             Option("audio-display", "no", required: false),
             Option("sid", "no"),
-            // The video track is chosen in the on_preloaded hook by FFmpeg stream index; nothing is
+            // Matroska only (no probing of other demuxers) and only the supported codecs. mpv 0.42 appends
+            // every other decoder of the track's codec after the listed ones unless the list ends in "-"
+            // (deprecated, logs a warning but still honoured), so the list ends in "-". An unsupported
+            // audio codec then has no decoder and the video plays silent.
+            Option("demuxer", "mkv"),
+            Option("vd", "h264,-"),
+            Option("ad", "aac,-"),
+            // The video track is chosen in the on_preloaded hook by picture-track position; nothing is
             // decoded before that, so no picture of another track can reach the surface.
             Option("vid", "no"),
             Option("idle", "yes"),

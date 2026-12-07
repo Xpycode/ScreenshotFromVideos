@@ -54,6 +54,9 @@ struct Track {
     let width: Int
     let height: Int
     let codec: String
+    let position: Int
+    let codedWidth: Int
+    let codedHeight: Int
 }
 
 struct Fixture {
@@ -67,7 +70,8 @@ struct Fixture {
         MediaMetadata(codecName: track.codec, streamIndex: track.index, timeBase: track.timeBase,
                       displayWidth: track.width, displayHeight: track.height,
                       duration: duration.map { CMTime(value: Int64(($0 * 1000).rounded()), timescale: 1000) },
-                      nominalFrameRate: nil, hasAudio: hasAudio)
+                      nominalFrameRate: nil, hasAudio: hasAudio,
+                      videoPosition: track.position, codedWidth: track.codedWidth, codedHeight: track.codedHeight)
     }
 
     func index(_ generation: UUID) -> MediaFrameIndex {
@@ -84,12 +88,14 @@ func loadFixtures(_ run: URL) throws -> [String: Fixture] {
         guard let id = entry["id"] as? String, let containers = entry["containers"] as? [String: Any],
               let mkv = containers["mkv"] as? [String: Any], let path = mkv["absolute_path"] as? String,
               let selected = mkv["selected_video_index"] as? Int else { continue }
-        for raw in (mkv["video_tracks"] as? [[String: Any]]) ?? [] where raw["index"] as? Int == selected {
+        for (position, raw) in ((mkv["video_tracks"] as? [[String: Any]]) ?? []).enumerated() where raw["index"] as? Int == selected {
+            let coded = raw["coded_size"] as! [Int]
             let parts = (raw["time_base"] as! String).split(separator: "/").compactMap { Int32($0) }
             let size = raw["display_size"] as! [Int]
             let track = Track(index: selected, timeBase: MediaTimeBase(numerator: parts[0], denominator: parts[1])!,
                               pts: (raw["pts"] as! [Int]).map(Int64.init), displayEnd: Int64(raw["display_end_pts"] as! Int),
-                              width: size[0], height: size[1], codec: raw["codec"] as! String)
+                              width: size[0], height: size[1], codec: raw["codec"] as! String,
+                              position: position, codedWidth: coded[0], codedHeight: coded[1])
             let duration = (mkv["format_duration_s"] as? String).flatMap(Double.init) ?? (mkv["format_duration_s"] as? Double)
             result[id] = Fixture(id: id, path: path, track: track, hasAudio: mkv["audio"] is [String: Any], duration: duration)
         }

@@ -225,6 +225,9 @@ static MKVRStatus open_format(MKVRReader *r) {
     // format is forced, so a playlist or other container saved as .mkv is never interpreted.
     AVDictionary *opts = NULL;
     av_dict_set(&opts, "protocol_whitelist", "file", 0);
+    // Only the codecs the app supports may be opened, including by avformat_find_stream_info, which
+    // only warns for a codec outside the list: a file with other audio still opens, and plays silent.
+    av_dict_set(&opts, "codec_whitelist", "h264,aac", 0);
     int rc = avformat_open_input(&r->fmt, r->url, mkv, &opts);
     av_dict_free(&opts);
     if (rc < 0) { r->fmt = NULL; return MKVR_ERR_OPEN; }
@@ -322,6 +325,10 @@ MKVRStatus mkvr_open(const char *path, int32_t want_stream, uint64_t want_finger
     const AVCodecParameters *p = st->codecpar;
     if (st->time_base.num <= 0 || st->time_base.den <= 0) { mkvr_close(r); return MKVR_ERR_INDEX; }
     describe(info, st);
+    // Position among the moving-picture tracks in file order: libmpv numbers its tracks differently
+    // from FFmpeg's stream indexes, so the player matches on this position instead.
+    for (int i = 0; i < chosen; i++)
+        if (is_moving_picture(fmt->streams[i])) info->video_position++;
     info->track = (MKVRTrack){ chosen, fingerprint(st), (int32_t)p->codec_id, p->width, p->height };
     info->time_base_num = st->time_base.num;
     info->time_base_den = st->time_base.den;
@@ -440,8 +447,13 @@ MKVRStatus mkvr_build_index(MKVRReader *r, MKVRPollFn poll, void *ctx) {
         if (rc < 0) { truncated = 1; break; }  // read error: keep the readable prefix
         int64_t when = pkt->pts != AV_NOPTS_VALUE ? pkt->pts : pkt->dts;
         if (when != AV_NOPTS_VALUE && pkt->size > 0 && !(pkt->flags & AV_PKT_FLAG_CORRUPT)) {
-            int64_t ends = av_rescale_q(when + (pkt->duration > 0 ? pkt->duration : 0),
-                                        r->fmt->streams[pkt->stream_index]->time_base, AV_TIME_BASE_Q);
+            int64_t span;
+            if (__builtin_add_overflow(when, pkt->duration > 0 ? pkt->duration : 0, &span)) {
+                st = MKVR_ERR_INDEX;
+                av_packet_unref(pkt);
+                break;
+            }
+            int64_t ends = av_rescale_q(span, r->fmt->streams[pkt->stream_index]->time_base, AV_TIME_BASE_Q);
             if (ends > data_end) data_end = ends;
         }
         if (pkt->stream_index != r->sidx) { av_packet_unref(pkt); continue; }
@@ -490,10 +502,13 @@ MKVRStatus mkvr_build_index(MKVRReader *r, MKVRPollFn poll, void *ctx) {
     // Exclusive display end of the last picture: its pts + packet duration, else the container end
     // (start + duration) when that is later, else one tick. Earlier pictures end at the next distinct pts.
     const MKVREntry *last = &e[n - 1];
-    int64_t end = last->pts + 1;
+    int64_t end;
     int32_t source = 2;
-    if (last->duration > 0) { end = last->pts + last->duration; source = 0; }
-    else if (r->fmt->duration != AV_NOPTS_VALUE) {
+    if (__builtin_add_overflow(last->pts, 1, &end)) { free(e); return MKVR_ERR_INDEX; }
+    if (last->duration > 0) {
+        if (__builtin_add_overflow(last->pts, last->duration, &end)) { free(e); return MKVR_ERR_INDEX; }
+        source = 0;
+    } else if (r->fmt->duration != AV_NOPTS_VALUE) {
         AVRational tb = r->fmt->streams[r->sidx]->time_base;
         int64_t start = r->fmt->start_time == AV_NOPTS_VALUE ? 0 : r->fmt->start_time;
         int64_t container_end = av_rescale_q(start + r->fmt->duration, AV_TIME_BASE_Q, tb);

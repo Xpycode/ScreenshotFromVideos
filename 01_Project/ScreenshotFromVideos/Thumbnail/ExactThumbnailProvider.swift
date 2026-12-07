@@ -47,9 +47,17 @@ final class ExactThumbnailProvider: ThumbnailProvider, Sendable {
         let maxSize = CGSize(width: CGFloat(max(1, targetWidth) * 2), height: .infinity)
         let source = sourceTask()
         return AsyncStream { continuation in
-            let task = Task {
+            let task = Task { [weak self] in
                 defer { continuation.finish() }
-                guard !plan.isEmpty, let reader = try? await source.value else { return }
+                guard !plan.isEmpty else { return }
+                let reader: any FrameSource
+                do {
+                    reader = try await source.value
+                } catch {
+                    // A failed open is not kept: the next request opens a fresh reader.
+                    self?.discardFailedSource(source)
+                    return
+                }
                 do {
                     for try await decoded in reader.images(for: plan, maxSize: maxSize) {
                         for request in byOrdinal[decoded.frame.ordinal ?? -1] ?? [] {
@@ -61,6 +69,12 @@ final class ExactThumbnailProvider: ThumbnailProvider, Sendable {
                 }
             }
             continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    private func discardFailedSource(_ failed: Task<any FrameSource, any Error>) {
+        reader.withLock { task in
+            if task == failed { task = nil }
         }
     }
 

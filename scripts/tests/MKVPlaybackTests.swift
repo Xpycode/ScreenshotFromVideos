@@ -38,6 +38,10 @@ struct FixtureTrack {
     let displayWidth: Int
     let displayHeight: Int
     let codec: String
+    /// Position among the file's moving-picture tracks (manifest order) and the coded size.
+    let position: Int
+    let codedWidth: Int
+    let codedHeight: Int
 }
 
 struct Fixture {
@@ -56,7 +60,8 @@ struct Fixture {
         return MediaMetadata(codecName: t.codec, streamIndex: t.index, timeBase: t.timeBase, displayWidth: t.displayWidth,
                              displayHeight: t.displayHeight,
                              duration: durationSeconds.map { CMTime(value: Int64(($0 * 1000).rounded()), timescale: 1000) },
-                             nominalFrameRate: nil, hasAudio: hasAudio)
+                             nominalFrameRate: nil, hasAudio: hasAudio,
+                             videoPosition: t.position, codedWidth: t.codedWidth, codedHeight: t.codedHeight)
     }
 
     func index(generation: UUID) -> MediaFrameIndex {
@@ -81,8 +86,8 @@ struct Manifest {
             guard let id = entry["id"] as? String, let containers = entry["containers"] as? [String: Any],
                   let mkv = containers["mkv"] as? [String: Any], let path = mkv["absolute_path"] as? String else { continue }
             var tracks: [Int: FixtureTrack] = [:]
-            for raw in (mkv["video_tracks"] as? [[String: Any]]) ?? [] {
-                guard let index = raw["index"] as? Int, let tb = raw["time_base"] as? String,
+            for (position, raw) in ((mkv["video_tracks"] as? [[String: Any]]) ?? []).enumerated() {
+                guard let index = raw["index"] as? Int, let coded = raw["coded_size"] as? [Int], coded.count == 2, let tb = raw["time_base"] as? String,
                       let pts = raw["pts"] as? [Int], let end = raw["display_end_pts"] as? Int,
                       let marker = raw["marker_track"] as? Int, let size = raw["display_size"] as? [Int],
                       let codec = raw["codec"] as? String else { continue }
@@ -90,7 +95,8 @@ struct Manifest {
                 guard parts.count == 2, let timeBase = MediaTimeBase(numerator: parts[0], denominator: parts[1]) else { continue }
                 tracks[index] = FixtureTrack(index: index, timeBase: timeBase, pts: pts.map(Int64.init),
                                              displayEnd: Int64(end), marker: marker, displayWidth: size[0],
-                                             displayHeight: size[1], codec: codec)
+                                             displayHeight: size[1], codec: codec, position: position,
+                                             codedWidth: coded[0], codedHeight: coded[1])
                 owners[marker] = (id, index)
             }
             if let cover = mkv["cover_art"] as? [String: Any], let marker = (entry["intended"] as? [String: Any])
@@ -582,6 +588,40 @@ final class Harness {
         cut.seek(ordinal: 10); await cut.settle(); cut.shot("C02-cut", want: 10)
         cut.step(-1); await cut.settle(); cut.shot("C03-before-cut", want: 9)
         cut.close()
+    }
+
+    /// Track mapping between the reader and libmpv (pure function; authoring files with a leading
+    /// unknown-type TrackEntry is impractical, so synthetic libmpv track lists stand in).
+    func caseTrackMatch() async throws {
+        func track(_ id: Int, _ codec: String = "h264", _ w: Int? = 320, _ h: Int? = 240, picture: Bool = false) -> MKVPlayerVideoTrack {
+            MKVPlayerVideoTrack(id: id, codec: codec, width: w, height: h, isPicture: picture)
+        }
+        func id(_ r: Result<Int, MKVTrackMatch.Failure>) -> Int? { if case .success(let v) = r { return v } else { return nil } }
+        func select(_ tracks: [MKVPlayerVideoTrack], _ position: Int?, _ codec: String = "h264",
+                    _ w: Int? = 320, _ h: Int? = 240) -> Result<Int, MKVTrackMatch.Failure> {
+            MKVTrackMatch.select(from: tracks, position: position, codecName: codec, codedWidth: w, codedHeight: h)
+        }
+        // [buttons, V1 h264, V2 h264 default]: the reader numbers V1=0, V2=1 and picks V2 (position 1);
+        // libmpv lists only the video tracks, V1 then V2. The old ff-index match chose V1.
+        check(id(select([track(1), track(2)], 1)) == 2, "trackmatch: review case picks V2")
+        check(id(select([track(1), track(2)], 0)) == 1, "trackmatch: position 0 picks V1")
+        // Cover art is skipped on both sides, wherever it sits in libmpv's list.
+        check(id(select([track(1, "mjpeg", 600, 600, picture: true), track(2), track(3)], 1)) == 3, "trackmatch: cover art first")
+        check(id(select([track(1), track(2, "png", 64, 64, picture: true), track(3)], 1)) == 3, "trackmatch: cover art between")
+        check(id(select([track(7)], 0)) == 7, "trackmatch: single track, non-trivial id")
+        // Refusals: nothing is guessed.
+        check(id(select([track(1)], 1)) == nil, "trackmatch: position past the end refused")
+        check(id(select([track(1, "mjpeg", 600, 600, picture: true)], 0)) == nil, "trackmatch: only cover art refused")
+        check(id(select([track(1, "hevc")], 0)) == nil, "trackmatch: codec mismatch refused")
+        check(id(select([track(1, "h264", 640, 480)], 0)) == 1, "trackmatch: single track, size not used")
+        check(id(select([track(1, "h264", nil, nil)], 0)) == 1, "trackmatch: single track, unknown libmpv size accepted")
+        check(id(select([track(1), track(2, "h264", 640, 480)], 0)) == 1, "trackmatch: several tracks, size picks")
+        check(id(select([track(1), track(2, "h264", 640, 480)], 0, "h264", 640, 480)) == nil, "trackmatch: several tracks, size mismatch refused")
+        check(id(select([track(1), track(2, "h264", nil, nil)], 1)) == nil, "trackmatch: several tracks, unknown libmpv size refused")
+        check(id(select([track(1)], nil)) == nil, "trackmatch: no reader position refused")
+        check(id(select([track(1), track(2)], 1, "h264", nil, nil)) == nil, "trackmatch: no reader size refused")
+        check(id(select([track(1), track(2, "h264", 640, 480)], 1)) == nil, "trackmatch: the other track's size does not rescue")
+        findings.append("trackmatch: 16 synthetic track-list checks")
     }
 
     func caseFixtureB() async throws {
@@ -1147,7 +1187,7 @@ struct MKVPlaybackTests {
             let before = originals.map(sha256)
             let only = ProcessInfo.processInfo.environment["MKV_PLAYBACK_CASES"].map { Set($0.split(separator: ",").map(String.init)) }
             let cases: [(String, () async throws -> Void)] = [
-                ("a", harness.caseFixtureAPaused), ("b", harness.caseFixtureB), ("playback", harness.casePlayback),
+                ("trackmatch", harness.caseTrackMatch), ("a", harness.caseFixtureAPaused), ("b", harness.caseFixtureB), ("playback", harness.casePlayback),
                 ("orientation", harness.caseOrientationAndTies), ("latency", harness.caseLatency), ("timing", harness.caseTiming), ("pacing", harness.casePacing),
                 ("lifecycle", harness.caseLifecycle), ("isolation", harness.caseIsolation),
             ]

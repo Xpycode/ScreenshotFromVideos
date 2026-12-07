@@ -97,6 +97,12 @@ final class MKVPlaybackRenderer: @unchecked Sendable {
         log("render: drawn-frame self-check FILLED, no picture before load; surface \(self.width)x\(self.height)")
     }
 
+    // libmpv holds an unretained pointer to this object. No fallback close() here: the last release
+    // can happen on the render queue itself, where close()'s queue.sync would deadlock.
+    deinit {
+        assert(closed, "MKVPlaybackRenderer released without close()")
+    }
+
     /// libmpv's update callback (any libmpv thread): schedule one pump on the render queue.
     private func scheduleUpdate() {
         guard !pumpScheduled.exchange(true, ordering: .acquiringAndReleasing) else { return }

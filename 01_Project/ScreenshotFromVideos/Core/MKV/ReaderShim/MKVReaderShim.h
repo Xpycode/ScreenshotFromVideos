@@ -61,6 +61,8 @@ typedef struct {
     int64_t duration_us;         // container duration; INT64_MIN when unknown
     int32_t frame_rate_num, frame_rate_den;  // nominal (display only); 0/0 when unknown
     int32_t nb_streams, video_tracks, audio_tracks, attached_pictures;
+    /// Index of the chosen track among the moving-picture tracks (cover art excluded), in file order.
+    int32_t video_position;
     char codec_name[32];         // FFmpeg name of the chosen, or refused, video track ("h264", "hevc")
     char profile_name[48];
 } MKVRInfo;

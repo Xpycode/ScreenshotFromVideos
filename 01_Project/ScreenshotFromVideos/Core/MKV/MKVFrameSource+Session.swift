@@ -59,6 +59,8 @@ struct MKVStreamInfo: Equatable, Sendable {
     let durationMicroseconds: Int64?
     let nominalFrameRate: Double?
     let videoTrackCount: Int
+    /// Index among the moving-picture tracks (cover art excluded), in file order.
+    let videoPosition: Int
     let audioTrackCount: Int
     let attachedPictureCount: Int
 
@@ -85,6 +87,7 @@ struct MKVStreamInfo: Equatable, Sendable {
         nominalFrameRate = info.frame_rate_num > 0 && info.frame_rate_den > 0
             ? Double(info.frame_rate_num) / Double(info.frame_rate_den) : nil
         videoTrackCount = Int(info.video_tracks)
+        videoPosition = Int(info.video_position)
         audioTrackCount = Int(info.audio_tracks)
         attachedPictureCount = Int(info.attached_pictures)
     }
@@ -98,7 +101,9 @@ struct MKVStreamInfo: Equatable, Sendable {
         }
         return MediaMetadata(codecName: codecName, streamIndex: track.streamIndex, timeBase: timeBase,
                              displayWidth: displayWidth, displayHeight: displayHeight, duration: duration,
-                             nominalFrameRate: nominalFrameRate, hasAudio: hasAudio)
+                             nominalFrameRate: nominalFrameRate, hasAudio: hasAudio,
+                             videoPosition: videoPosition, codedWidth: track.codedWidth,
+                             codedHeight: track.codedHeight)
     }
 
     static func string<T>(_ tuple: T) -> String {

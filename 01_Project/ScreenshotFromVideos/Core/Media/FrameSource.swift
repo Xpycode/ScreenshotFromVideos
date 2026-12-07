@@ -28,6 +28,11 @@ struct MediaMetadata: Equatable, Sendable {
     let nominalFrameRate: Double?
     /// Whether the clip has a playable audio track (a silent clip is still valid).
     let hasAudio: Bool
+    /// Position of the track among the moving-picture tracks in file order, and its coded size.
+    /// The MKV player matches libmpv's track by these (libmpv's `ff-index` is not FFmpeg's stream index).
+    var videoPosition: Int?
+    var codedWidth: Int?
+    var codedHeight: Int?
 }
 
 /// Presentation-order index of the verified track. Ordinals are 0..<count, PTS never decreases,

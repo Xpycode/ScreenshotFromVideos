@@ -26,6 +26,57 @@ import MKVPlayerShim
 import os
 import Synchronization
 
+/// One libmpv video track as listed in `track-list`.
+struct MKVPlayerVideoTrack: Equatable, Sendable {
+    let id: Int
+    let codec: String
+    /// `demux-w` / `demux-h`: the container's pixel size (nil when libmpv reports none).
+    let width: Int?
+    let height: Int?
+    /// Cover art or a still image.
+    let isPicture: Bool
+}
+
+enum MKVTrackMatch {
+    struct Failure: Error, Equatable {
+        let reason: String
+    }
+
+    /// The libmpv track id for the reader's verified track. Both demuxers list TrackEntries in file
+    /// order, so the n-th non-picture video track is the same track in each; the codec and coded size
+    /// must also agree, otherwise the mapping is refused rather than guessed.
+    /// With a single moving-picture track there is nothing to confuse it with, so only the codec must
+    /// agree; the size check (container PixelWidth/Height against the reader's size) only arbitrates
+    /// between several tracks, so an unusual container size can't refuse an ordinary recording.
+    static func select(from tracks: [MKVPlayerVideoTrack], position: Int?, codecName: String,
+                       codedWidth: Int?, codedHeight: Int?) -> Result<Int, Failure> {
+        guard let position else {
+            return .failure(Failure(reason: "the reader reported no picture-track position"))
+        }
+        let pictures = tracks.filter { !$0.isPicture }
+        guard position >= 0, position < pictures.count else {
+            return .failure(Failure(reason: "libmpv lists \(pictures.count) moving-picture tracks, the reader's "
+                                            + "track is number \(position + 1)"))
+        }
+        let track = pictures[position]
+        guard track.codec.lowercased() == codecName.lowercased() else {
+            return .failure(Failure(reason: "picture track \(position + 1) is \(track.codec) in libmpv, "
+                                            + "\(codecName) in the reader"))
+        }
+        if pictures.count == 1 { return .success(track.id) }
+        guard let codedWidth, let codedHeight else {
+            return .failure(Failure(reason: "the reader reported no picture size to tell \(pictures.count) "
+                                            + "moving-picture tracks apart"))
+        }
+        guard track.width == codedWidth, track.height == codedHeight else {
+            let size = "\(track.width.map(String.init) ?? "?")x\(track.height.map(String.init) ?? "?")"
+            return .failure(Failure(reason: "picture track \(position + 1) is \(size) in libmpv, "
+                                            + "\(codedWidth)x\(codedHeight) in the reader"))
+        }
+        return .success(track.id)
+    }
+}
+
 /// What one presentation showed, for the Debug surface test mode and the headless tests.
 struct MKVPresentationInfo {
     let sequence: UInt64
@@ -123,7 +174,7 @@ final class MKVPlaybackController: PlaybackController {
     private var operationSerial = 0
 
     /// Opens `url` for one clip generation and starts libmpv paused on the verified stream
-    /// (`metadata.streamIndex`, matched to libmpv's track by FFmpeg stream index). Throws when
+    /// (matched to libmpv's track by picture-track position and size, see `MKVTrackMatch`). Throws when
     /// libmpv cannot be set up, an isolation option is refused, or the bundled libmpv is not the
     /// patched build. Loading continues asynchronously; failures then appear as `.failed`.
     init(url: URL, generation: UUID, metadata: MediaMetadata,
@@ -623,55 +674,59 @@ final class MKVPlaybackController: PlaybackController {
         return time
     }
 
-    /// on_preloaded: before libmpv selects tracks or creates decoders, pick the video track whose
-    /// FFmpeg stream index is the verified one. Cover art and attached pictures are refused.
+    /// on_preloaded: before libmpv selects tracks or creates decoders, pick the libmpv video track that
+    /// is the reader's verified one: the same position among the moving-picture tracks, with the same
+    /// codec and coded size. libmpv's `ff-index` is not FFmpeg's stream index (the two demuxers count
+    /// unknown track types differently), so it is logged but never used to choose.
     private func selectVideoTrack(_ mpv: OpaquePointer) {
         let count = Int(MKVPlaybackCore.int64(mpv, "track-list/count") ?? 0)
-        var chosen: Int?
+        var candidates: [MKVPlayerVideoTrack] = []
         var tracks: [String] = []
         var defaultFFIndex: Int?
-        var refusal: String?
         for i in 0..<count {
-            guard MKVPlaybackCore.string(mpv, "track-list/\(i)/type") == "video" else { continue }
-            let id = MKVPlaybackCore.int64(mpv, "track-list/\(i)/id").map(Int.init)
+            guard MKVPlaybackCore.string(mpv, "track-list/\(i)/type") == "video",
+                  let id = MKVPlaybackCore.int64(mpv, "track-list/\(i)/id").map(Int.init) else { continue }
             let ffIndex = MKVPlaybackCore.int64(mpv, "track-list/\(i)/ff-index").map(Int.init)
             let albumArt = MKVPlaybackCore.flag(mpv, "track-list/\(i)/albumart") ?? false
             let image = MKVPlaybackCore.flag(mpv, "track-list/\(i)/image") ?? false
             let isDefault = MKVPlaybackCore.flag(mpv, "track-list/\(i)/default") ?? false
             let codec = MKVPlaybackCore.string(mpv, "track-list/\(i)/codec") ?? "?"
-            tracks.append("id=\(id.map(String.init) ?? "?") ff-index=\(ffIndex.map(String.init) ?? "?") "
-                          + "codec=\(codec) albumart=\(albumArt) image=\(image) default=\(isDefault)")
+            let width = MKVPlaybackCore.int64(mpv, "track-list/\(i)/demux-w").map(Int.init)
+            let height = MKVPlaybackCore.int64(mpv, "track-list/\(i)/demux-h").map(Int.init)
+            tracks.append("id=\(id) ff-index=\(ffIndex.map(String.init) ?? "?") codec=\(codec) "
+                          + "size=\(width.map(String.init) ?? "?")x\(height.map(String.init) ?? "?") "
+                          + "albumart=\(albumArt) image=\(image) default=\(isDefault)")
             if isDefault, !albumArt, !image, defaultFFIndex == nil { defaultFFIndex = ffIndex }
-            guard ffIndex == metadata.streamIndex, let id else { continue }
-            if albumArt || image {
-                refusal = "stream \(metadata.streamIndex) is an attached picture or cover art"
-            } else if codec.lowercased() != metadata.codecName.lowercased() {
-                refusal = "stream \(metadata.streamIndex) is \(codec) in libmpv, \(metadata.codecName) in the reader"
-            } else {
-                chosen = id
-            }
+            candidates.append(MKVPlayerVideoTrack(id: id, codec: codec, width: width, height: height,
+                                                  isPicture: albumArt || image))
         }
         diagnostics.videoTracks = tracks
         diagnostics.mpvDefaultFFIndex = defaultFFIndex
         for line in tracks { log("mpv video track: \(line)") }
-        guard let chosen else {
-            let reason = refusal ?? "libmpv has no video track with FFmpeg stream index \(metadata.streamIndex)"
-            log("track selection failed: \(reason)")
-            setStatus(.failed("The video track could not be selected: \(reason)."))
+        let outcome = MKVTrackMatch.select(from: candidates, position: metadata.videoPosition,
+                                           codecName: metadata.codecName, codedWidth: metadata.codedWidth,
+                                           codedHeight: metadata.codedHeight)
+        let chosen: Int
+        switch outcome {
+        case .success(let id):
+            chosen = id
+        case .failure(let failure):
+            log("track selection failed: \(failure.reason)")
+            setStatus(.failed("The video track could not be selected: \(failure.reason)."))
             return
         }
         diagnostics.mpvTrackID = chosen
         let rc = mpv_set_property_string(mpv, "vid", String(chosen))
-        log("vid=\(chosen) for FFmpeg stream \(metadata.streamIndex) -> \(rc); libmpv's own default was "
-            + "ff-index \(defaultFFIndex.map(String.init) ?? "none")")
+        log("vid=\(chosen) for FFmpeg stream \(metadata.streamIndex) (picture track \(metadata.videoPosition ?? -1)) "
+            + "-> \(rc); libmpv's own default was ff-index \(defaultFFIndex.map(String.init) ?? "none")")
     }
 
     private func verifySelectedTrack(_ mpv: OpaquePointer) {
-        let ffIndex = MKVPlaybackCore.int64(mpv, "current-tracks/video/ff-index").map(Int.init)
+        let id = MKVPlaybackCore.int64(mpv, "current-tracks/video/id").map(Int.init)
         diagnostics.demuxerStartTime = MKVPlaybackCore.double(mpv, "demuxer-start-time")
-        log("file loaded: current video ff-index \(ffIndex.map(String.init) ?? "none"), demuxer-start-time "
+        log("file loaded: current video id \(id.map(String.init) ?? "none"), demuxer-start-time "
             + "\(diagnostics.demuxerStartTime.map { String($0) } ?? "?")")
-        if ffIndex != metadata.streamIndex, status == .loading {
+        if id != diagnostics.mpvTrackID, status == .loading {
             setStatus(.failed("The player did not select the verified video track."))
         }
     }
@@ -704,6 +759,12 @@ final class MKVPlaybackCore: @unchecked Sendable {
     init(mpv: OpaquePointer, generation: UUID) {
         self.mpv = mpv
         self.generation = generation
+    }
+
+    // libmpv holds an unretained pointer to this object. Owners call shutdown() before releasing it;
+    // no fallback here, since a release on a libmpv thread would block on libmpv's own wakeup lock.
+    deinit {
+        assert(shutdownOnce.withLock { $0 }, "MKVPlaybackCore released without shutdown()")
     }
 
     var isClosed: Bool { closed.load(ordering: .acquiring) }
