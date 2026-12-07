@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated December 6, 2026 — Wave 1 of the direct MKV experiment passed; Wave 2 is ready.*
+*Last updated December 7, 2026 — MKV Wave 2 ran: the FFmpeg reader passed, libmpv frame identity did not; a route choice is needed.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -11,16 +11,16 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 
 ## Now
 - **Phase** — feasibility experiment for direct MKV support. <!-- Phase changed: 2026-12-06 -->
-- **Execution** — [direct MKV feasibility experiment](../IMPLEMENTATION_PLAN.md), 2/5 complete under the accepted two engineer-day limit (about 30 minutes of agent time used). Wave 1 passed December 6: numbered MKVs (1.1) and a signed universal libmpv + FFmpeg probe (1.2). Wave 2 (2.1, 2.2) is ready and awaits an execution request. Open gates: x86_64 runtime load (no Rosetta here) and a libmpv licence review. The [feature spec](../specs/direct-mkv-support.md) retains the full release criteria.
+- **Execution** — [direct MKV feasibility experiment](../IMPLEMENTATION_PLAN.md), 3/5 complete (1.1, 1.2, 2.2), about 2 hours used of the two engineer-day limit. **Blocked:** 2.1 showed that libmpv 0.42 cannot say which frame it presents, so 3.1 waits for the user's route choice: patch libmpv, present FFmpeg-decoded pictures, or stop. Open gates: x86_64 runtime load and a libmpv licence review. The [feature spec](../specs/direct-mkv-support.md) retains the full release criteria.
 - **Release verification** — the user passed Interval and Manual exports in the app copied from the notarized 1.1 (1100) disk image. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
-- **Current handoff** — [December 6, after MKV Wave 1](sessions/2026-12-06.md#resume-after-mkv-wave-1).
+- **Current handoff** — [December 7, after MKV Wave 2](sessions/2026-12-07.md#resume).
 
 ## Recent
+- **2026-12-07** — MKV Wave 2: the exact FFmpeg frame reader works; libmpv can't prove which frame is on screen, so the experiment needs a route choice.
 - **2026-12-06** — Started the MKV experiment: numbered test MKVs and a signed libmpv + FFmpeg library set both pass on Apple silicon. Intel runtime and the licence review remain open.
 - **2026-12-06** — Merged the leftover 1.0.1 fixes into main and pushed; tidied old branches and test builds. A fresh test build is open for informal checks.
 - **2026-12-05** — The MKV plan defines how to check which picture gets copied and exported while a seek is pending.
 - **2026-12-05** — The user accepted the Appearance slider after reviewing dark and pale grey settings. Earlier helper tests verified dragging with the menu open and restoring the saved shade on launch.
-- **2026-12-03** — On the user's clip, Interval reported writing 41 and 86 PNGs as predicted. The user confirmed both Manual stills matched their selections.
 
 ## Backlog (none blocking)
 - **Perf tuning ideas:** raise default zoom 1.0 → ~3 for a friendlier first view; re-tune prefetch pads for the grid layout; tune the 256 in-flight decode cap per hardware.
