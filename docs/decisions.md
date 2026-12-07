@@ -527,3 +527,9 @@ Add a small patch so `mpv_render_context_render()` returns the drawn frame's PTS
 - **Architecture:** the whole app ships arm64 only from the next release, with no Intel testing. The bundled media libraries shrink from about 24.5 MB to 11.6 MB compressed, and the x86_64 runtime gate disappears. Intel Macs stay on 1.1; the appcast must stop offering them the update. Rejected: a universal app with MKV hidden on Intel, which would need run-time library loading and a second set of test paths.
 
 [Production plan](../IMPLEMENTATION_PLAN.md) · [Spec](../specs/direct-mkv-support.md)
+
+## 23. Debug builds load the media stack through a Debug-only entitlement
+
+**December 7, 2026 · Task 1.1.** This Mac has no Apple Development certificate, so local Debug builds are signed ad hoc, and neither the app nor the embedded media libraries carries a Team ID. With hardened runtime on, library validation would refuse the libraries. Debug alone gets `01_Project/MediaStack/Debug.entitlements` (`com.apple.security.cs.disable-library-validation`). Release has no entitlements file and sets `CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO`, so hardened runtime and library validation stay on. `MediaStack/check.sh --release` enforces this and proves the refusal with a library re-signed ad hoc.
+
+Xcode currently signs ad-hoc builds without hardened runtime, so today the entitlement has no effect; it matters as soon as a Debug build carries hardened runtime. On a Mac with Apple Development signing, the app and libraries share a team and load either way. Rejected: Developer ID signing for Debug. It needs the Developer ID key on every development Mac, makes Developer-ID-signed debug builds, and differs from how `release.sh` signs. [MediaStack README](../01_Project/MediaStack/README.md)

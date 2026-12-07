@@ -5,7 +5,7 @@
 > Task state/evidence is authoritative here; TASKS links here and holds backlog/inbox.
 > Follow the master's `reference/task-state.md` for legacy reconciliation and archival.
 
-**Progress:** 0/13 tasks; external acceptance: U1 (MKV player controls), E1 (licence review), E2 (signed arm64 release), E3 (real recording).
+**Progress:** 3/13 tasks (Wave 1 complete); external acceptance: U1 (MKV player controls), E1 (licence review), E2 (signed arm64 release), E3 (real recording).
 **Task states:** unchecked = pending / implemented-unverified / blocked (name gate);
 checked = complete with required evidence. Task identity includes this plan path plus ID.
 
@@ -42,7 +42,7 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
 
 ## Execution schedule and ownership
 
-- **Execution scope/limits:** planning only. No execution has been requested. `/execute` starts Wave 1. Desktop/app control follows the user's standing limits; visual checks run in the Atlas helper.
+- **Execution scope/limits:** on December 7, 2026 the user asked to execute Wave 1 only; it is complete. Wave 2 needs a new request. Desktop/app control follows the user's standing limits; visual checks run in the Atlas helper.
 - **Coordinator-owned files/resources:** `01_Project/project.yml` (after 1.1), regenerating the `.xcodeproj`, `build/`, `docs/validation/direct-mkv-prod/`, this plan, `TASKS.md`, `docs/PROJECT_STATE.md`, session logs and Git. Two agents never build the app into the same DerivedData folder at once, so each task uses its own `-derivedDataPath`.
 - **Interfaces to establish before dispatch (task 1.2 writes them, and Waves 2–4 consume them):**
   - `MediaFrame`: generation, stream index, presentation ordinal (optional while the index builds), integer PTS and rational time base, plus an exact `CMTime` bridge (`value = pts·num`, `timescale = den`). CMTime is used here only as a rational number. MKV keys never pass through the 600-tick clock, nominal FPS or millisecond dedupe.
@@ -55,22 +55,23 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
 
 ### Wave 1 (parallel — no mutual dependencies)
 
-- [ ] **1.1**: Production arm64 media stack, linked into the app → `01_Project/MediaStack/`, `project.yml`
+- [x] **1.1**: Production arm64 media stack, linked into the app → `01_Project/MediaStack/`, `project.yml`
   - Depends on / external gates: none
   - Owns: `01_Project/MediaStack/` (recipe, lock, patch, notices draft, module map, check script), `01_Project/project.yml`, entitlements files and the app target's build settings.
   - Interface: an importable C module (`MediaStackC`, with libmpv client/render headers including `MPV_RENDER_PARAM_DRAWN_FRAME_INFO` and libavformat/libavcodec/libavutil/libswscale) and `@rpath` dylibs embedded in `Contents/Frameworks`, for 2.1 and 2.2.
   - Work: port the spike's `build.sh`/`check.sh`/`sources.lock`/patch to arm64 only with a neutral build path and explicit `--sysconfdir`. Keep `-Dgpl=false`, no GPL or nonfree FFmpeg, and the same pins. Set `ARCHS = arm64`. Embed and sign nested code. Release keeps hardened runtime **and** library validation. Debug builds on this Mac are ad-hoc signed (memory note), so choose and document a Debug-only way to load the libraries, either Developer ID signing for Debug or a Debug-only entitlement, without weakening Release. Add the patch's dated change notice (LGPL-2.1 §2(b)) to the patched files.
   - Success: `check.sh` passes (arm64 only, minimum macOS 15.0, `@rpath` only, patch hash and header present, strict codesign, a loaded-image receipt from the **app**, not a probe). A Debug app and a Release archive both launch headless, log the libmpv and libavformat versions, and refuse an ad-hoc re-signed library in Release. Record the compressed size against 1.1.
   - Backpressure: `bash 01_Project/MediaStack/check.sh "$run"`, then `xcodebuild -scheme ScreenshotFromVideos -configuration Release -derivedDataPath build/dd-1.1 build`, then `lipo -archs` on the app binary returns `arm64`.
+  - On this Mac the Release build needs `CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" DEVELOPMENT_TEAM=FDMSRXXN73 PROVISIONING_PROFILE_SPECIFIER=""`. A fresh checkout must run `bash 01_Project/MediaStack/build.sh "$run"` (about 3 minutes, needs network) before the app builds, because `build/mediastack-current` is git-ignored. `check.sh` also takes `--debug APP --release APP --baseline APP`, and `CHECK_EVIDENCE=DIR` for a second run.
 
-- [ ] **1.2**: Backend-neutral types and MKV frame selection → `Core/Media/`
+- [x] **1.2**: Backend-neutral types and MKV frame selection → `Core/Media/`
   - Depends on / external gates: none
   - Owns: new `01_Project/ScreenshotFromVideos/Core/Media/` (`MediaFrame.swift`, `MediaBackend.swift`, `PlaybackController.swift`, `FrameSource.swift`, `OrdinalSelection.swift`), `scripts/tests/MediaSelectionTests.swift`, `scripts/tests/run-media-selection-tests.sh`. Edits no existing file.
   - Interface: the protocols above, and `OrdinalSelection`: every N frames → ordinals 0, N, 2N. Every N seconds samples the clip clock from zero and resolves each instant to the picture held then, skipping gaps and excluding the endpoint, so a repeated picture gives a repeated entry with a distinct position. Manual dedupes by key. Clip-clock mapping includes the leading gap (`rebase-start-time=no` semantics).
   - Success: pure Swift with no AVFoundation import except CoreMedia for the bridge. Tests cover the spec cases: 28 frames at 1 fps → 0, 10, 20 and 0, 27; offset clip → 1, 1, 2 and 0, 2; empty and endpoint cases; equal-PTS pictures stay distinct by ordinal; and exact CMTime round-trips for time bases 1/1000, 1/90000 and 1001/30000.
   - Backpressure: `bash scripts/tests/run-media-selection-tests.sh` (swiftc, Swift 6 strict concurrency, warnings as errors).
 
-- [ ] **1.3**: Production MKV fixture set → `scripts/tests/mkv-fixtures/`
+- [x] **1.3**: Production MKV fixture set → `scripts/tests/mkv-fixtures/`
   - Depends on / external gates: none
   - Owns: `scripts/tests/mkv-fixtures/` (generator, manifest, marker verifier, `check.sh`), reusing `scripts/tests/mkv-spike/fixtures/` code by copy or import. Must not edit the spike folder.
   - Interface: a run folder containing the fixtures below and a manifest (track, time base, integer PTS, ordinals, keyframes, display end, size, colour patches with tolerances, SHA-256), plus a verifier that reads frame markers from PNG/JPG/HEIC/WebP and pasteboard dumps.
@@ -185,6 +186,9 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
 ---
 
 ## Operational Learnings
+- From task 1.1: the self-check runs only with `SFV_MEDIASTACK_SELFCHECK=1`, exits before `main()`, and is compiled into Release too; 5.2 should review it. `Sparkle.framework` stays universal (prebuilt) and is reported as INFO.
+- From task 1.2: clip time is source PTS (`rebase-start-time=no`), while the spike's `reader.c` used the container start time as zero, so 2.1 must follow PTS. `MediaFrameIndex.frame(at:)` is half-open and returns nil at the endpoint, unlike `SourceFrameIndex`. Native CMTime keys compare structurally (1/2 is not 300/600). `MediaClip` was added so one open hands out several `FrameSource` instances and the player. 4.1 should pass the interval as `MediaRational(decimalSeconds:)`, not a Double.
+- From task 1.3: equal-PTS was reproduced (fixture EQPTS, ordinals 4 and 5 at 160 ms). The rotation is 90° counterclockwise in Matroska Projection, so 2.2 must confirm that libmpv's demuxer applies it as FFmpeg does. CORRUPT_MID decodes 21 of 50 pictures; 2.1 decides between an error and a partial result. Non-square pixel aspect is not covered by any fixture.
 - From the experiment: force a 1 ms encoder time base when authoring fixtures. Take leading gaps from packet PTS, not ffprobe's stream start. AAC priming is unsignalled, so the beeps were authored 32 ms early. Crop screenshots to the picture before verifying.
 - libmpv's `time-pos` and render deadlines are not the presented frame. Only the patched drawn-frame tag is. Judge identity by `frame_id`, since a promoted dropped frame arrives as a REDRAW with a new id.
 - mpv 0.42's cocoa view needs Metal/Vulkan, so the spike rendered through OpenGL with a VideoToolbox copy-back. Keep that unless 2.2 shows a measured reason to change.
@@ -199,6 +203,7 @@ None yet.
 
 | Wave / task IDs | Assignments or serial reason | Validation / evidence | Commits or exception | Remaining gates / next action or stop reason |
 |---|---|---|---|---|
+| Wave 1: 1.1, 1.2, 1.3 | Three fresh parallel agents with disjoint files. 1.1 regenerated the project. The coordinator re-ran each check. | 1.1: `check.sh` exit 0, 0 failures (308 PASS with Debug, Release and 1.0 baseline; 192 PASS on the archive). Release build exit 0, `lipo` gives `arm64`. Debug, Release and archive logged mpv 0.42.0 and FFmpeg 9.1 (libavformat 63.16.100) in the Atlas helper. The Release copy refused an ad-hoc re-signed `libass` (different Team IDs). Zipped app is 17.5 MiB, against 7.0 MiB for 1.0 (no 1.1 build exists locally). Evidence: `build/mediastack-20261207-0920/`. 1.2: `run-media-selection-tests.sh` 609 checks, 0 failures. 1.3: `check.sh` exit 0 in two runs (`build/mkv-fixtures/run-20261207-092436-1` and `-2`), 246/246 expected, 18/18 rejected, 16/16 colour patches, identical SHA-256. | 1.2 `3a2ab9d`, 1.3 `1513e12`, 1.1 and docs in the Wave 1 close-out commit | Wave 1 done, as the user scoped it. Wave 2 (2.1–2.4) is ready and needs a new request. U1 is due before 3.1. E1 can start now that 1.1 is done (`MediaStack/NOTICES-draft.md`). |
 
 ---
 *Keep active while required work or acceptance is incomplete. On completion, archive with execution

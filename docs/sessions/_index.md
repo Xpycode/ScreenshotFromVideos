@@ -2,7 +2,7 @@
 
 | Date | Focus |
 |------|-------|
-| [2026-12-07](2026-12-07.md) | MKV experiment complete, 7/7. Wave 2: exact FFmpeg reader passed; unpatched libmpv could not prove the frame on screen. The user chose a libmpv patch (2.3); keys now match the screen, including during playback (2.4, 16/16 Atlas). Copy/Save = screen = disk (3.1). Production plan written: H.264 only, arm64-only app (§22), 13 tasks in 5 waves; Wave 1 ready. |
+| [2026-12-07](2026-12-07.md) | MKV experiment complete, 7/7 (libmpv patch §21; keys match the screen; Copy/Save = screen = disk). Production plan: H.264 only, arm64-only app (§22), 13 tasks. Wave 1 done, 3/13: arm64 media stack linked into the app (Debug entitlement §23), neutral types, 11 deterministic fixtures. Next: Wave 2. |
 | [2026-12-06](2026-12-06.md) | Merged the 1.0.1 fixes into main and tidied branches and builds. Evening: MKV experiment Wave 1 passed (numbered MKVs; signed universal libmpv + FFmpeg probe loads on arm64), 2/5. Next: Wave 2 (2.1 libmpv frame identity, 2.2 FFmpeg reader). Open: x86_64 runtime, licence review, E1. |
 | [2026-12-05](2026-12-05.md) | The user accepted Custom Grey and both signed 1.1 exports. The direct MKV feasibility plan is ready. Wave 1 pairs numbered test movies with a signed library probe once the effort limit is agreed and execution is requested. |
 | [2026-12-03](2026-12-03.md) | The user accepted scene discovery, range navigation, the Manual frame selector and all five draggable numeric fields. Interval exports matched predictions of 41 and 86 PNGs. Both Manual stills passed. Repeat the fixture check on the next signed disk image. |
