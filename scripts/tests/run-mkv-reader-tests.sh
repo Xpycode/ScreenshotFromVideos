@@ -26,9 +26,12 @@ support=("$app/Core/SourceFrameIndex.swift")
 mkv=("$app/Core/MKV/"*.swift)
 target="arm64-apple-macos15.0"
 flags=(-target "$target" -swift-version 6 -strict-concurrency=complete -warnings-as-errors
-       -module-cache-path "$run_dir/module-cache" -I "$shim")
+       -module-cache-path "$run_dir/module-cache" -I "$shim"
+       -I "$repo_root/01_Project/MediaStack/module" -Xcc -isystem -Xcc "$mediastack/include")
 # The stack ships only versioned dylibs (install names @rpath/...), so link them by path.
-link=("$mediastack/lib/"{libavformat.63,libavcodec.63,libavutil.61,libswscale.10}.dylib -Xlinker -rpath -Xlinker "$mediastack/lib")
+# MKVClip makes the player (task 2.2), so Core/MKV also needs libmpv and the player shim.
+link=("$mediastack/lib/"{libmpv.2,libavformat.63,libavcodec.63,libavutil.61,libswscale.10}.dylib
+      -framework OpenGL -framework IOSurface -Xlinker -rpath -Xlinker "$mediastack/lib")
 { date -u; printf 'cwd=%s\ncommand=bash scripts/tests/run-mkv-reader-tests.sh %s\nfixtures=%s\nmediastack=%s\n' \
     "$repo_root" "$fixtures" "$fixtures" "$(cd "$mediastack" && pwd -P)"; swiftc --version; } > "$run_dir/manifest.log" 2>&1
 
@@ -39,6 +42,9 @@ shim_status=$?
 cat "$run_dir/shim.log"
 printf 'shim_exit=%s\n' "$shim_status" >> "$run_dir/manifest.log"
 if [ "$shim_status" -ne 0 ]; then echo "FAIL: C shim compile"; exit "$shim_status"; fi
+clang -c -std=c11 -O2 -Wall -Werror -target "$target" -isystem "$mediastack/include" \
+  "$app/Core/MKV/PlayerShim/MKVPlayerShim.c" -o "$run_dir/MKVPlayerShim.o" > "$run_dir/player-shim.log" 2>&1 \
+  || { cat "$run_dir/player-shim.log"; echo "FAIL: player shim compile"; exit 1; }
 
 swiftc -typecheck "${flags[@]}" "${media[@]}" "${support[@]}" "${mkv[@]}" > "$run_dir/typecheck.log" 2>&1
 typecheck_status=$?
@@ -48,7 +54,7 @@ if [ "$typecheck_status" -ne 0 ]; then echo "FAIL: Core/MKV typecheck"; exit "$t
 
 executable="$run_dir/MKVReaderTests-$(uuidgen)"
 swiftc "${flags[@]}" "${media[@]}" "${support[@]}" "${mkv[@]}" "$repo_root/scripts/tests/MKVReaderTests.swift" \
-  "$run_dir/MKVReaderShim.o" "${link[@]}" -o "$executable" > "$run_dir/compile.log" 2>&1
+  "$run_dir/MKVReaderShim.o" "$run_dir/MKVPlayerShim.o" "${link[@]}" -o "$executable" > "$run_dir/compile.log" 2>&1
 compile_status=$?
 cat "$run_dir/compile.log"
 printf 'compiler_exit=%s\n' "$compile_status" >> "$run_dir/manifest.log"

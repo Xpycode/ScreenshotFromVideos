@@ -725,20 +725,27 @@ final class Suite {
 
     func testPlaybackNotWired() async {
         guard let fixture = fixtures["A"], let clip = try? await backend.openClip(fixture.url, generation: UUID()) else {
-            expect(false, "A opens for the playback stub check")
+            expect(false, "A opens for the player wiring check")
             return
         }
-        let message = await MainActor.run { () -> String? in
-            do {
-                _ = try clip.makePlaybackController()
-                return nil
-            } catch {
-                return (error as? MediaOpenError)?.errorDescription
-            }
-        }
-        expect(message == MediaOpenError.unreadable("MKV playback is not wired yet").errorDescription,
-               "makePlaybackController throws until task 2.2 is wired (got \(String(describing: message)))")
+        // Wired to task 2.2's player: same generation and track, closed with the clip, refused after.
+        let (made, closed, afterClose) = await Self.checkPlayerWiring(clip)
+        expect(made, "makePlaybackController returns a player for the clip's generation")
+        expect(closed, "closing the clip closes its player")
+        expect(afterClose == .closed, "makePlaybackController is refused after close (got \(String(describing: afterClose)))")
+    }
+
+    @MainActor static func checkPlayerWiring(_ clip: MKVClip) async -> (Bool, Bool, MediaReadError?) {
+        let player = try? clip.makePlaybackController()
+        let made = player?.generation == clip.generation
         clip.close()
+        var closed = false
+        for _ in 0..<50 where !closed {
+            try? await Task.sleep(for: .milliseconds(20))
+            closed = player?.status == .closed
+        }
+        do { _ = try clip.makePlaybackController(); return (made, closed, nil) }
+        catch { return (made, closed, error as? MediaReadError) }
     }
 
     // MARK: Verifier

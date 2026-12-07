@@ -25,10 +25,15 @@ final class MKVClip: MediaClip {
     private struct State {
         var closed = false
         var sources: [WeakSource] = []
+        var players: [WeakPlayer] = []
     }
 
     private struct WeakSource {
         weak var source: MKVFrameSource?
+    }
+
+    private struct WeakPlayer {
+        weak var player: MKVPlaybackController?
     }
 
     init(url: URL, generation: UUID, stream: MKVStreamInfo, cacheLimitBytes: Int) {
@@ -50,15 +55,40 @@ final class MKVClip: MediaClip {
         try await makeMKVFrameSource()
     }
 
+    /// The player for this generation, keyed by the drawn-frame tag. It shows pending keys until
+    /// the clip's index is built (by any reader, or by a scan started here), then resolves ordinals.
     @MainActor func makePlaybackController() throws -> any PlaybackController {
-        // WIRE(2.2): return MKVPlaybackController(url: url, generation: generation, metadata: metadata,
-        // stream: stream, index: { try await self.frameIndex(progress: $0) }) once task 2.2 lands.
-        throw MediaOpenError.unreadable("MKV playback is not wired yet")
+        guard !isClosed else { throw MediaReadError.closed }
+        let controller = try MKVPlaybackController(url: url, generation: generation, metadata: metadata)
+        let registered = state.withLock { state -> Bool in
+            guard !state.closed else { return false }
+            state.players.removeAll { $0.player == nil }
+            state.players.append(WeakPlayer(player: controller))
+            return true
+        }
+        guard registered else {
+            controller.close()
+            throw MediaReadError.closed
+        }
+        if let index = completedIndex {
+            controller.setFrameIndex(index)
+        } else {
+            // A failed or cancelled scan leaves the player on pending keys; the reader reports the error.
+            Task { @MainActor [weak controller] in
+                guard let index = try? await self.frameIndex(progress: { _ in }) else { return }
+                controller?.setFrameIndex(index)
+            }
+        }
+        return controller
     }
 
-    /// Closes every reader made by this clip; later keys and reads are refused. Idempotent.
+    /// Closes every reader and player made by this clip; later keys and reads are refused. Idempotent.
     func close() {
-        for source in closeRegistry() { source.close() }
+        let (sources, players) = closeRegistry()
+        for source in sources { source.close() }
+        if !players.isEmpty {
+            Task { @MainActor in for player in players { player.player?.close() } }
+        }
     }
 
     // MARK: MKV additions
@@ -116,15 +146,19 @@ final class MKVClip: MediaClip {
 
     /// Closes every reader and waits until their decoders and file handles are released.
     func closeAndWait() async {
-        for source in closeRegistry() { await source.closeAndWait() }
+        let (sources, players) = closeRegistry()
+        for source in sources { await source.closeAndWait() }
+        await MainActor.run { for player in players { player.player?.close() } }
     }
 
-    private func closeRegistry() -> [MKVFrameSource] {
+    private func closeRegistry() -> ([MKVFrameSource], [WeakPlayer]) {
         state.withLock { state in
             state.closed = true
             let sources = state.sources.compactMap(\.source)
+            let players = state.players
             state.sources = []
-            return sources
+            state.players = []
+            return (sources, players)
         }
     }
 }
