@@ -92,6 +92,5 @@ That closes E1.
 | Source archive | `01_Project/MediaStack/source-archive.sh` | 50.8 MB tar, every SHA-256 re-checked; refuses to overwrite; `fetch extract` from the archive alone applies the patch with both change notices |
 | Release steps | `docs/RELEASE.md` Prepare step 5 and Publish step 1 | read-through |
 
-**Open before E2:** AppCitizenshipKit 0.1.3 is committed in `/Users/sim/ProgrammingProjects/zPackages/AppCitizenshipKit`
-but not yet tagged or pushed, so `project.yml` points at the local package with a TEMP comment. After the
-push, switch it back to the GitHub URL with `from: "0.1.3"`.
+AppCitizenshipKit 0.1.3 was tagged and pushed by the user the same day; `project.yml` uses the GitHub URL
+with `from: "0.1.3"`, and a Debug build resolved and built against it.
