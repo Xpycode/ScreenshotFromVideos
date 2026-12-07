@@ -194,6 +194,7 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
   - Depends on: 5.1, 5.2, E1
   - Requires: this Mac's Developer ID and notary profile (`DiskVerdict`), and Sparkle `eH6j…` key.
   - Gates: release.
+  - *December 7, 2026, Intel check answered: the published 1.0 DMG (7,662,843 bytes, as in the appcast) and the current build both carry Sparkle 2.9.3, which reads `<sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>` (added in 2.9.0). On a native Intel process the item is dropped from the candidates (`SUAppcastDriver.m:508`); a manual check says "Your Mac is too old" (`SPUBasicUpdateDriver.m:207`); Apple silicon and Rosetta pass. So the new item needs that one element, with `minimumSystemVersion` left at 15.0. Still to verify at E2: an Intel run if a machine is available, otherwise the Sparkle source citation stands.*
   - Success: [RELEASE.md](docs/RELEASE.md) is followed with the version bumped. The appcast item makes Intel Macs not offer the update (check that the installed Sparkle 2.8 supports a hardware requirement, otherwise pick another mechanism and record it as a decision). Notarized, stapled DMG; Gatekeeper accepts it; nested signatures and library validation verified from the installed copy; download size recorded; native and MKV smoke checks rerun from the installed DMG copy.
 
 - [ ] **E3**: Real screen recording
