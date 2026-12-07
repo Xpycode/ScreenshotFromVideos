@@ -79,6 +79,8 @@ final class ExtractionViewModel {
     @ObservationIgnored private var indexedScanJob: Task<Void, Never>?
     @ObservationIgnored private var playerEventsJob: Task<Void, Never>?
     @ObservationIgnored private var clipboardReader: Task<any FrameSource, Error>?
+    /// The range endpoint previews' own reader (closed with the clip).
+    @ObservationIgnored private var rangePreviewReader: Task<any FrameSource, Error>?
     @ObservationIgnored private let pasteboard: NSPasteboard
 
     @ObservationIgnored private var loadJob: Task<VideoMetadata, Error>?
@@ -227,9 +229,11 @@ final class ExtractionViewModel {
         guard !isRunning, sourceURL != nil, outputFolder != nil else { return false }
         switch tab {
         case .interval:
-            return intervalUnit == .seconds ? intervalSeconds > 0 : intervalFrames > 0
+            guard intervalUnit == .seconds ? intervalSeconds > 0 : intervalFrames > 0 else { return false }
+            // An indexed clip needs its index, and a selection that yields at least one picture.
+            return indexedClip == nil || previewFrameCount > 0
         case .manual:
-            return !manualTimes.isEmpty
+            return !manualTimes.isEmpty && (indexedClip == nil || previewFrameCount > 0)
         case .ranges:
             return rangeIntervalIsValid && sourceFrameIndex != nil && !selectedBounds.isEmpty
         }
@@ -270,6 +274,11 @@ final class ExtractionViewModel {
             return selectedBounds.reduce(0) { count, bounds in
                 count + (bounds.upperBound - bounds.lowerBound) / step + 1
             }
+        }
+        if indexedClip != nil {
+            // Exact ordinals: the count is the number of files export writes.
+            guard let index = indexedFrameIndex, let mode = currentMode else { return 0 }
+            return TimeListGenerator.count(for: mode, in: index, manual: manualCaptures.compactMap(\.frame))
         }
         guard let metadata, let mode = currentMode else { return 0 }
         return TimeListGenerator.count(for: mode, duration: metadata.duration, fps: metadata.nominalFrameRate)
@@ -410,6 +419,7 @@ final class ExtractionViewModel {
                           let resolved = index.resolve(frame) else { return capture }
                     return ManualCapture(time: resolved.presentationTime, frame: resolved)
                 }
+                self.prepareRangeIndex()
                 if let reason = clip.truncationReason {
                     self.clipNotice = "Cut short: \(reason). Showing the \(index.count) readable "
                         + "picture\(index.count == 1 ? "" : "s")."
@@ -418,6 +428,8 @@ final class ExtractionViewModel {
                 guard let self, !Task.isCancelled, self.clipGeneration == generation,
                       !(error is CancellationError) else { return }
                 self.indexedScanProgress = nil
+                self.isIndexing = false
+                self.indexError = error.localizedDescription
                 let message = "Couldn’t index “\(url.lastPathComponent)”: \(error.localizedDescription)"
                 self.lastError = message
                 self.statusMessage = message
@@ -474,6 +486,7 @@ final class ExtractionViewModel {
         indexedScanProgress = nil
         indexedThumbnailSource = nil
         clipboardReader = nil
+        rangePreviewReader = nil
         clipNotice = nil
         sourceFrameIndex = nil
         draftFirst = nil
@@ -496,12 +509,20 @@ final class ExtractionViewModel {
     // MARK: - Range selection
 
     private func prepareRangeIndex() {
-        guard tab == .ranges, let url = sourceURL, sourceFrameIndex == nil, !isIndexing else { return }
+        guard tab == .ranges, let url = sourceURL, sourceFrameIndex == nil else { return }
         guard indexedClip == nil else {
-            // The AVFoundation index cannot read MKV; MKV ranges arrive with the MKV export work.
-            indexError = "Scenes & Ranges doesn’t support MKV files yet."
+            // MKV ranges reuse the clip's own index (scanned once); wait for it if it is still building.
+            guard let media = indexedFrameIndex else {
+                if indexedScanProgress != nil { isIndexing = true }
+                return
+            }
+            isIndexing = false
+            indexError = nil
+            sourceFrameIndex = SourceFrameIndex(indexed: media, sourceURL: url)
+            if sourceFrameIndex == nil { indexError = "The video has no readable pictures." }
             return
         }
+        guard !isIndexing else { return }
         let generation = clipGeneration
         isIndexing = true
         indexError = nil
@@ -534,10 +555,20 @@ final class ExtractionViewModel {
         scannedFrameCount = 0
         isScanning = true
         scanMessage = "Detecting scenes…"
+        let report: SceneScan.ProgressHandler = { [weak self] count in
+            guard let self, self.scanJob?.id == id else { return }
+            self.scannedFrameCount = count
+        }
+        let indexed = indexedClip.flatMap { clip in indexedFrameIndex.map { (clip: clip, index: $0) } }
         let task = Task {
-            let result = await sceneScanner(index) { [weak self] count in
-                guard let self, self.scanJob?.id == id else { return }
-                self.scannedFrameCount = count
+            let result: SceneScan
+            if let indexed {
+                // MKV: every picture through the clip's own in-order reader, on this clip's index.
+                result = await SceneScan.scan(frames: indexed.index.frames,
+                                              makeSource: { try await indexed.clip.makeFrameSource() },
+                                              progress: report)
+            } else {
+                result = await sceneScanner(index, report)
             }
             guard clipGeneration == generation, scanJob?.id == id else { return }
             switch Task.isCancelled ? .cancelled : result {
@@ -593,8 +624,28 @@ final class ExtractionViewModel {
         guard tab == .ranges, let playback, let first = endpointFrame(.first),
               selectedRangeIDs.count == 1 else { return }
         playback.pause()
-        playback.seek(to: first.presentationTime)
+        seek(playback, to: first)
         rangeNavigation = RangeNavigation(time: first.presentationTime)
+    }
+
+    /// Seeks to a range frame: an indexed clip by exact key (equal-PTS pictures stay distinct),
+    /// a native clip by time as before.
+    private func seek(_ playback: any PlaybackController, to frame: SourceFrameIndex.Frame) {
+        if let media = indexedFrameIndex, media.frames.indices.contains(frame.ordinal) {
+            playback.seek(to: media.frames[frame.ordinal])
+        } else {
+            playback.seek(to: frame.presentationTime)
+        }
+    }
+
+    /// The picture a range mark refers to: the pending seek target if one is queued, otherwise the
+    /// picture on screen. Never the clock, so a mark cannot land on a neighbour.
+    private func indexedPlayheadFrame(_ playback: any PlaybackController,
+                                      in media: MediaFrameIndex) -> SourceFrameIndex.Frame? {
+        if let pending = playback.pendingSeekTime {
+            return MediaRational(pending).flatMap(media.frame(at:))?.sourceFrame
+        }
+        return playback.presentedFrame.flatMap(media.resolve)?.sourceFrame
     }
 
     var rangeHighlightTimes: [CMTimeRange] {
@@ -614,7 +665,13 @@ final class ExtractionViewModel {
     func markEndpoint(_ endpoint: RangeEndpoint) {
         guard tab == .ranges, let playback, let index = sourceFrameIndex else { return }
         let playhead = playback.pendingSeekTime ?? playback.currentTime
-        guard let frame = index.frame(at: playhead) else {
+        let marked: SourceFrameIndex.Frame?
+        if let media = indexedFrameIndex {
+            marked = indexedPlayheadFrame(playback, in: media)
+        } else {
+            marked = index.frame(at: playhead)
+        }
+        guard let frame = marked else {
             rangeMessage = "There is no source frame at the playhead."
             return
         }
@@ -675,12 +732,25 @@ final class ExtractionViewModel {
         }
         rangeMessage = nil
         playback.pause()
-        playback.seek(to: index.frames[target].presentationTime)
+        seek(playback, to: index.frames[target])
     }
 
     /// Check the timestamp returned by AVFoundation so a neighboring frame is never labeled as this endpoint.
     func previewImage(for frame: SourceFrameIndex.Frame, generation: UUID) async throws -> CGImage {
         guard clipGeneration == generation, let url = sourceURL else { throw CancellationError() }
+        if let clip = indexedClip, let media = indexedFrameIndex {
+            guard media.frames.indices.contains(frame.ordinal),
+                  media.frames[frame.ordinal].presentationTime == frame.presentationTime else {
+                throw SourceFrameIndex.ReadError.incomplete
+            }
+            let reader = rangePreviewReader ?? Task { try await clip.makeFrameSource() }
+            rangePreviewReader = reader
+            let image = try await reader.value.image(for: media.frames[frame.ordinal],
+                                                     maxSize: CGSize(width: 384, height: 216))
+            try Task.checkCancellation()
+            guard clipGeneration == generation else { throw CancellationError() }
+            return image
+        }
         let generator = FrameExtractor.makeGenerator(for: AVURLAsset(url: url))
         generator.maximumSize = CGSize(width: 384, height: 216)
         let result = try await generator.image(at: frame.presentationTime)
@@ -719,8 +789,10 @@ final class ExtractionViewModel {
     // row order must match what export writes to disk (which sorts ascending
     // in TimeListGenerator before ordered decoding).
     private func insertManualTime(_ time: CMTime, frame: MediaFrame? = nil) {
+        // An exact key was already validated against the index; only native times go through the
+        // 600-tick conversion.
         guard let metadata,
-              TimeListGenerator.convertedManualTime(time, duration: metadata.duration) != nil else {
+              frame != nil || TimeListGenerator.convertedManualTime(time, duration: metadata.duration) != nil else {
             statusMessage = "Cannot capture here — choose a time before the end of the video"
             return
         }
@@ -808,6 +880,9 @@ final class ExtractionViewModel {
     func startExtraction() {
         guard canExport, let outputFolder, let sourceURL else { return }
         let request: ExportJob
+        // Indexed (MKV) clips export exact keys read by their own reader, never the 600-tick clock.
+        let indexed = indexedClip.flatMap { clip in indexedFrameIndex.map { (clip: clip, index: $0) } }
+        if indexedClip != nil && indexed == nil { return }
         if tab == .ranges {
             guard let index = sourceFrameIndex else { return }
             do {
@@ -823,10 +898,29 @@ final class ExtractionViewModel {
             }
         } else {
             guard let mode = currentMode else { return }
-            request = .standard(ExtractionRequest(
+            let standard = ExtractionRequest(
                 sourceURL: sourceURL, outputFolder: outputFolder, mode: mode, overlay: overlay,
                 numbering: numbering, format: exportFormat, quality: encodingQuality, lossless: exportLossless
-            ))
+            )
+            if let indexed {
+                guard let selection = TimeListGenerator.selection(for: mode, in: indexed.index,
+                                                                  manual: manualCaptures.compactMap(\.frame)) else {
+                    let message = "The interval isn’t a positive number this video can sample."
+                    lastError = message
+                    statusMessage = message
+                    return
+                }
+                guard selection.unresolved.isEmpty else {
+                    let count = selection.unresolved.count
+                    let message = "\(count) queued picture\(count == 1 ? "" : "s") no longer match this video. Remove and queue again."
+                    lastError = message
+                    statusMessage = message
+                    return
+                }
+                request = .exact(standard, ExactExport(selection: selection, written: WrittenFiles()))
+            } else {
+                request = .standard(standard)
+            }
         }
 
         let generation = clipGeneration
@@ -859,7 +953,24 @@ final class ExtractionViewModel {
                 case .standard(let standard):
                     outcome = try await ExtractionPipeline.run(standard, onProgress: onProgress)
                 case .grouped(let grouped):
-                    outcome = try await ExtractionPipeline.run(grouped, onProgress: onProgress)
+                    if let indexed {
+                        let clip = indexed.clip
+                        outcome = try await ExtractionPipeline.run(grouped, frames: indexed.index.frames,
+                                                                   makeSource: { try await clip.makeFrameSource() },
+                                                                   onProgress: onProgress)
+                    } else {
+                        outcome = try await ExtractionPipeline.run(grouped, onProgress: onProgress)
+                    }
+                case .exact(let standard, let exact):
+                    let clip = indexed?.clip
+                    outcome = try await ExtractionPipeline.run(
+                        standard, frames: exact.selection.frames, labelTimes: exact.labelTimes,
+                        makeSource: {
+                            guard let clip else { throw MediaReadError.closed }
+                            return try await clip.makeFrameSource()
+                        },
+                        dependencies: exact.dependencies(),
+                        onProgress: onProgress)
                 }
                 guard clipGeneration == generation else { return }
                 lastExportedURLs = outcome.written
@@ -877,6 +988,17 @@ final class ExtractionViewModel {
                     reportGroupedOutcome(.init(written: [], total: grouped.plan.fileCount,
                         failedCount: cancelled ? 0 : grouped.plan.fileCount,
                         firstFailure: cancelled ? nil : error.localizedDescription, wasCancelled: cancelled))
+                } else if case .exact(_, let exact) = request {
+                    // The pipeline throws on cancellation; the write log keeps the files that did land.
+                    let files = exact.written.urls
+                    lastExportedURLs = files
+                    let counts = "\(files.count) of \(exact.selection.count) written"
+                    if error is CancellationError {
+                        statusMessage = "Cancelled — \(counts); completed files remain on disk"
+                    } else {
+                        lastError = error.localizedDescription
+                        statusMessage = "Failed: \(error.localizedDescription) (\(counts))"
+                    }
                 } else if error is CancellationError {
                     statusMessage = "Cancelled — partial frames remain on disk"
                 } else {
@@ -892,6 +1014,49 @@ final class ExtractionViewModel {
     private enum ExportJob {
         case standard(ExtractionRequest)
         case grouped(GroupedExtractionRequest)
+        /// Interval or Manual on an indexed clip: exact pictures in output order.
+        case exact(ExtractionRequest, ExactExport)
+    }
+
+    /// Thread-safe record of the files an export wrote, kept even when cancellation ends the run
+    /// by throwing (the pipeline's outcome is lost then).
+    private final class WrittenFiles: Sendable {
+        private let files = Mutex<[URL]>([])
+        func append(_ url: URL) { files.withLock { $0.append(url) } }
+        var urls: [URL] { files.withLock { $0 } }
+    }
+
+    private struct ExactExport: Sendable {
+        let selection: OrdinalSelection
+        let written: WrittenFiles
+
+        /// Per entry: the instant a Seconds sample asked for, else the picture's own time. Names and
+        /// overlays use it, so repeated samples of a held picture stay distinct.
+        var labelTimes: [CMTime] {
+            selection.entries.map { $0.sampleTime?.cmTime ?? $0.frame.presentationTime }
+        }
+
+        /// The standard naming, overlay and write steps with exact source ordinals (`{frame}`),
+        /// millisecond-exact labels, and a record of every file written.
+        func dependencies() -> ExtractionPipeline.Dependencies {
+            var dependencies = ExtractionPipeline.Dependencies()
+            let ordinals = selection.entries.map { $0.frame.ordinal }
+            dependencies.expandName = { request, position, time, fps in
+                guard request.numbering.enabled else {
+                    return TimestampFormatter.sourceString(from: time).replacingOccurrences(of: ":", with: "-")
+                }
+                return request.numbering.templater.filename(
+                    originalName: request.sourceURL.deletingPathExtension().lastPathComponent,
+                    index: position, time: time, fps: fps, sourceOrdinal: ordinals[position])
+            }
+            let baseWrite = dependencies.write
+            let written = self.written
+            dependencies.write = { image, url, request in
+                try baseWrite(image, url, request)
+                written.append(url)
+            }
+            return dependencies
+        }
     }
 
     private var encodingQuality: Double {

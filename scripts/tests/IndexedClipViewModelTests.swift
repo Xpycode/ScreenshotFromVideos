@@ -415,9 +415,12 @@ func pasteboardOrdinal(_ pasteboard: NSPasteboard) -> Int? {
         await settle("copy last") { pasteboardOrdinal(pasteboard) == 29 }
         expect(clip.sources.count == 1, "Copy reuses the clip's Copy reader")
 
-        // Ranges for MKV are not available yet and say so (no AVFoundation attempt).
+        // Ranges for MKV reuse the clip's index (no AVFoundation attempt): one source frame per picture.
         vm.tab = .ranges
-        expect(vm.indexError == "Scenes & Ranges doesn’t support MKV files yet.", "ranges message for MKV")
+        expect(vm.indexError == nil && !vm.isIndexing, "ranges for MKV report no error once the index exists")
+        expect(vm.sourceFrameIndex?.frames.map(\.ordinal) == Array(0..<index.count)
+               && vm.sourceFrameIndex?.frames.map(\.presentationTime) == index.frames.map(\.presentationTime),
+               "ranges for MKV list the clip's pictures by ordinal and exact time")
         vm.clear()
     }
 

@@ -10,7 +10,7 @@ tests="$root/scripts/tests"
 executable="$scratch/RangeViewModelTests-$(uuidgen)"
 swiftc -swift-version 6 -strict-concurrency=complete -module-cache-path "$scratch/cache" \
     "$app/Models/"{RangeExportPlan,ExtractionRequest,ExportFormat}.swift \
-    "$app/Core/"{SourceFrameIndex,SceneScan,SequentialFrameReader,ExtractionPipeline,GroupedExtractionPipeline,FrameExtractor,TimeListGenerator,TimestampFormatter,VideoMetadataLoader,AVFrameSource}.swift \
+    "$app/Core/"{SourceFrameIndex,SceneScan,SequentialFrameReader,ExtractionPipeline,GroupedExtractionPipeline,FrameExtractor,TimeListGenerator,TimeListGenerator+Indexed,TimestampFormatter,VideoMetadataLoader,AVFrameSource}.swift \
     "$app/Services/"{SceneOutputFolder,FilenameTemplater,ImageExportService}.swift \
     "$app/App/"{ExtractionViewModel,Preferences}.swift "$app/Thumbnail/SeekCoalescer.swift" \
     "$app/Core/Media/"{MediaFrame,MediaBackend,PlaybackController,FrameSource,OrdinalSelection,AVPlaybackController}.swift \

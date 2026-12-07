@@ -25,6 +25,15 @@ struct SourceFrameIndex: Sendable {
     let duration: CMTime
     private let mediaRanges: [CMTimeRange]
 
+    /// Builds an index from frames another backend already resolved (MKV); the memberwise
+    /// initializer is private because of `mediaRanges`.
+    init(sourceURL: URL, frames: [Frame], duration: CMTime, mediaRanges: [CMTimeRange]) {
+        self.sourceURL = sourceURL
+        self.frames = frames
+        self.duration = duration
+        self.mediaRanges = mediaRanges
+    }
+
     /// `progress` (0...1, from the compressed timestamps against the duration) is used by `AVFrameSource.index`.
     static func build(for url: URL, progress: (@Sendable (Double) -> Void)? = nil) async throws -> Self {
         let asset = AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
