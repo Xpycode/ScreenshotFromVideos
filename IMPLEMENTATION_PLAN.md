@@ -1,0 +1,205 @@
+# Implementation Plan — Direct MKV support (production)
+
+> **Persists across sessions.** Execute using the shared `commands/execute.md` procedure.
+> Repair scheduling errors while preserving task IDs, completed evidence and approved scope.
+> Task state/evidence is authoritative here; TASKS links here and holds backlog/inbox.
+> Follow the master's `reference/task-state.md` for legacy reconciliation and archival.
+
+**Progress:** 0/13 tasks; external acceptance: U1 (MKV player controls), E1 (licence review), E2 (signed arm64 release), E3 (real recording).
+**Task states:** unchecked = pending / implemented-unverified / blocked (name gate);
+checked = complete with required evidence. Task identity includes this plan path plus ID.
+
+## Goal
+
+Open an original H.264 MKV in Stills From Video on Apple silicon, then play, browse, copy and export exactly the pictures the user sees. MOV and MP4 keep their current AVFoundation behavior.
+
+**Journey.** Drop or pick `recording.mkv` → it plays with sound in the player area, and the strip fills with its thumbnails → pause, step, press Q or Command-click a thumbnail, or Copy → export Manual, Interval or Scenes & Ranges to a folder → the predicted count, the filenames and the pixels on disk match the chosen source frames.
+
+**Scope decided December 7, 2026 ([decision §22](docs/decisions.md)).**
+- First release: H.264 8-bit video only, with AAC audio or silent. HEVC and other codecs get a clear "not supported yet" message and a later follow-up.
+- From the next release the whole app is arm64 only. Sparkle must stop offering it to Intel Macs, which stay on 1.1. There is no x86_64 build, test or gate.
+- Route (a) is kept: patched libmpv 0.42.0 for playback, keyed by the drawn-frame tag ([decision §21](docs/decisions.md)), plus pinned FFmpeg 9.1 for indexing and exact reads.
+
+**Evidence this builds on.** The [archived experiment](docs/sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md) passed 7/7. Reuse its recipe (`scripts/tests/mkv-spike/dependencies/`), its reader (`reader/reader.c`), its player adapter (`player/mkv_player.c`), its harness and its fixture tools rather than starting again.
+
+## Acceptance Criteria
+
+Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HEVC and Intel:
+- [ ] Picker, Open Video and Finder drop open an original MKV, including from a path with spaces and non-ASCII characters, offline. It plays and seeks before the full index finishes. The source checksum is unchanged, there is no movie-sized staging copy, and only the selected file and its embedded tracks are read.
+- [ ] 28-frame 1 fps MKV: Interval every 10 s writes 0, 10, 20. Manual with the first and last frames writes 0 and 27. Frame 28 is never produced.
+- [ ] VFR clip with a long hold and B-frames: after rapid seeks both ways, pause, step, Command-click, capture during a pending seek and Copy while paused, the visible frame, outline, frame counter, clipboard pixels and queued export all agree.
+- [ ] Offset clip (pictures at 0.5, 1 and 3 s, ending at 4 s): every second gives ordinals 1, 1, 2 with distinct names, and every second frame gives 0, 2. Nothing is written for the gap or the endpoint, and predictions match disk counts.
+- [ ] Cover art, two video tracks and audio: the same moving-picture track is used everywhere. Audio stays aligned after seeking, and a silent MKV works.
+- [ ] Oriented H.264 sample with known display size and colour patches: thumbnail, Copy and all four export formats have the expected dimensions, orientation and aspect, with colours inside the fixture manifest's declared tolerance.
+- [ ] 20-frame MKV cut at 10: scenes export 0, 4, 8 and 10, 14, 18. A marked range of 12–18 with step 3 gives 12, 15, 18. PNG, JPG, HEIC and WebP keep naming, overlay and output options.
+- [ ] Corrupt, audio-only, HEVC, or an active seek, scan or export: the failure names the input or operation, the next clip opens, and a stale callback can't touch the new clip, clipboard or export. Completed files survive cancellation, and partial failures report actual counts.
+- [ ] Native MOV/MP4 regression: every existing `scripts/tests/run-*.sh` passes, and the release fixtures export the same counts as 1.1.
+
+## Specs
+- [`specs/direct-mkv-support.md`](specs/direct-mkv-support.md): product requirements and release criteria (HEVC and Intel deferred by §22).
+
+---
+
+## Execution schedule and ownership
+
+- **Execution scope/limits:** planning only. No execution has been requested. `/execute` starts Wave 1. Desktop/app control follows the user's standing limits; visual checks run in the Atlas helper.
+- **Coordinator-owned files/resources:** `01_Project/project.yml` (after 1.1), regenerating the `.xcodeproj`, `build/`, `docs/validation/direct-mkv-prod/`, this plan, `TASKS.md`, `docs/PROJECT_STATE.md`, session logs and Git. Two agents never build the app into the same DerivedData folder at once, so each task uses its own `-derivedDataPath`.
+- **Interfaces to establish before dispatch (task 1.2 writes them, and Waves 2–4 consume them):**
+  - `MediaFrame`: generation, stream index, presentation ordinal (optional while the index builds), integer PTS and rational time base, plus an exact `CMTime` bridge (`value = pts·num`, `timescale = den`). CMTime is used here only as a rational number. MKV keys never pass through the 600-tick clock, nominal FPS or millisecond dedupe.
+  - `PlaybackController` (`@MainActor`): NSView surface, play/pause/rate, exact seek with coalescing, step ±1, current presented `MediaFrame` (MKV: from the drawn-frame tag; native: from the player clock as today), time/status observation and close.
+  - `FrameSource` (Sendable, one instance per consumer, so each has its own read position): `metadata`, a cancellable `index(progress:)` giving `[SourceFrameIndex.Frame]`-compatible frames, `image(for:maxSize:)` with an exact key, an in-order sequence for export and scene scan, and `close()`.
+  - `MediaBackend`: `canOpen(url)` plus `open(url, generation)`, which throws typed errors (unsupported codec, no video track, unreadable or corrupt, audio-only).
+- **Native behavior is preserved by keeping the existing AVFoundation code paths.** The Wave 2 seam tasks (2.3, 2.4) wrap them behind the protocols without changing their outputs.
+
+## Tasks
+
+### Wave 1 (parallel — no mutual dependencies)
+
+- [ ] **1.1**: Production arm64 media stack, linked into the app → `01_Project/MediaStack/`, `project.yml`
+  - Depends on / external gates: none
+  - Owns: `01_Project/MediaStack/` (recipe, lock, patch, notices draft, module map, check script), `01_Project/project.yml`, entitlements files and the app target's build settings.
+  - Interface: an importable C module (`MediaStackC`, with libmpv client/render headers including `MPV_RENDER_PARAM_DRAWN_FRAME_INFO` and libavformat/libavcodec/libavutil/libswscale) and `@rpath` dylibs embedded in `Contents/Frameworks`, for 2.1 and 2.2.
+  - Work: port the spike's `build.sh`/`check.sh`/`sources.lock`/patch to arm64 only with a neutral build path and explicit `--sysconfdir`. Keep `-Dgpl=false`, no GPL or nonfree FFmpeg, and the same pins. Set `ARCHS = arm64`. Embed and sign nested code. Release keeps hardened runtime **and** library validation. Debug builds on this Mac are ad-hoc signed (memory note), so choose and document a Debug-only way to load the libraries, either Developer ID signing for Debug or a Debug-only entitlement, without weakening Release. Add the patch's dated change notice (LGPL-2.1 §2(b)) to the patched files.
+  - Success: `check.sh` passes (arm64 only, minimum macOS 15.0, `@rpath` only, patch hash and header present, strict codesign, a loaded-image receipt from the **app**, not a probe). A Debug app and a Release archive both launch headless, log the libmpv and libavformat versions, and refuse an ad-hoc re-signed library in Release. Record the compressed size against 1.1.
+  - Backpressure: `bash 01_Project/MediaStack/check.sh "$run"`, then `xcodebuild -scheme ScreenshotFromVideos -configuration Release -derivedDataPath build/dd-1.1 build`, then `lipo -archs` on the app binary returns `arm64`.
+
+- [ ] **1.2**: Backend-neutral types and MKV frame selection → `Core/Media/`
+  - Depends on / external gates: none
+  - Owns: new `01_Project/ScreenshotFromVideos/Core/Media/` (`MediaFrame.swift`, `MediaBackend.swift`, `PlaybackController.swift`, `FrameSource.swift`, `OrdinalSelection.swift`), `scripts/tests/MediaSelectionTests.swift`, `scripts/tests/run-media-selection-tests.sh`. Edits no existing file.
+  - Interface: the protocols above, and `OrdinalSelection`: every N frames → ordinals 0, N, 2N. Every N seconds samples the clip clock from zero and resolves each instant to the picture held then, skipping gaps and excluding the endpoint, so a repeated picture gives a repeated entry with a distinct position. Manual dedupes by key. Clip-clock mapping includes the leading gap (`rebase-start-time=no` semantics).
+  - Success: pure Swift with no AVFoundation import except CoreMedia for the bridge. Tests cover the spec cases: 28 frames at 1 fps → 0, 10, 20 and 0, 27; offset clip → 1, 1, 2 and 0, 2; empty and endpoint cases; equal-PTS pictures stay distinct by ordinal; and exact CMTime round-trips for time bases 1/1000, 1/90000 and 1001/30000.
+  - Backpressure: `bash scripts/tests/run-media-selection-tests.sh` (swiftc, Swift 6 strict concurrency, warnings as errors).
+
+- [ ] **1.3**: Production MKV fixture set → `scripts/tests/mkv-fixtures/`
+  - Depends on / external gates: none
+  - Owns: `scripts/tests/mkv-fixtures/` (generator, manifest, marker verifier, `check.sh`), reusing `scripts/tests/mkv-spike/fixtures/` code by copy or import. Must not edit the spike folder.
+  - Interface: a run folder containing the fixtures below and a manifest (track, time base, integer PTS, ordinals, keyframes, display end, size, colour patches with tolerances, SHA-256), plus a verifier that reads frame markers from PNG/JPG/HEIC/WebP and pasteboard dumps.
+  - Fixtures: A (VFR hold, B-frames, known last); B (offset 0.5/1/3→4 s, cover art, two tracks, default marked, AAC); 28-frame 1 fps; 20-frame cut at 10; oriented H.264 with colour patches; silent; corrupt (truncated); audio-only; HEVC (must be refused); **equal-PTS**, meaning two distinct pictures with the same timestamp. If Matroska or the muxer can't author it, retain the attempt and record why. That closes the open gate as "not reproducible", not as passed.
+  - Success: `check.sh` passes, including negative controls (wrong track, adjacent frame, cover art, blank), and two runs produce identical SHA-256 values.
+  - Backpressure: `bash scripts/tests/mkv-fixtures/check.sh "$run"`.
+
+### Wave 2 (parallel — each consumes Wave 1; disjoint ownership)
+
+- [ ] **2.1**: MKV frame reader in the app → `Core/MKV/MKVFrameSource*`
+  - Depends on: 1.1 (module), 1.2 (`FrameSource`, `MediaFrame`), 1.3 (fixtures)
+  - External gates: none
+  - Owns: new `Core/MKV/` reader files (Swift plus a small C shim ported from `reader.c`), `scripts/tests/MKVReaderTests.swift` and its runner.
+  - Interface: `MKVBackend.open` → `FrameSource` instances for 3.1/4.1. Track rule: the default supported moving-picture track, otherwise the first in file order, ignoring attachments and cover art, verified by stream index plus header fingerprint (FFmpeg reports `AVStream.id` 0). A picture lasts until the next distinct PTS, since packet durations are unreliable. Index on demand with progress and cancellation. Full-resolution read with orientation and pixel aspect applied, plus a bounded-size thumbnail read and an in-order sequence. Non-H.264, or H.264 that isn't 8-bit, throws `unsupportedCodec` naming the codec.
+  - Success: on fixtures A, B, 28-frame, cut and oriented, nonsequential reads match the manifest's track and ordinal and are rejected for ordinal+1. Gap and endpoint give specific errors. Stale generation is refused. Cancel releases all frames and packets. Peak cache is bounded and recorded. Corrupt, audio-only and HEVC give their typed errors. The source hash is unchanged.
+  - Backpressure: `bash scripts/tests/run-mkv-reader-tests.sh "$fixtures"`.
+
+- [ ] **2.2**: MKV player surface in the app → `Core/MKV/MKVPlayback*`, `UI/MKVPlayerSurface.swift`
+  - Depends on: 1.1, 1.2 (`PlaybackController`), 1.3
+  - External gates: U1 applies only to visible controls. The surface, keying and transport API can be built before U1.
+  - Owns: new `Core/MKV/MKVPlayback*.swift` (port of `mkv_player.c`), `UI/MKVPlayerSurface.swift`, a headless `scripts/tests/MKVPlaybackTests` runner, and the 2.2 Atlas evidence.
+  - Interface: `PlaybackController` for MKV. The presented key comes **only** from the drawn-frame tag's PTS through the reader's index (judged by `frame_id`, not REDRAW). Exact seek uses coalescing, and a pending seek never replaces the presented key. Play/pause/rate (J/K/L where libmpv supports it), step ±1 and audio. libmpv options lock access to the selected file only: no scripts, no user config, no sidecars, no external references or playlists, `rebase-start-time=no`, interpolation off.
+  - Success: the spike's audit is repeated in-app with 0 wrong keys, including during playback. Atlas screenshots of the app surface agree with the reported key on both sides of a held seek and on the final picture. The direct-file sampler shows only the selected clip, and the sidecar controls are caught. First-picture and seek latency are recorded.
+  - Backpressure: `bash scripts/tests/run-mkv-playback-tests.sh "$fixtures"` plus Atlas evidence under `docs/validation/direct-mkv-prod/2.2/`.
+
+- [ ] **2.3**: Native playback and strip behind `PlaybackController` (no MKV yet) → strip, player, view-model player parts
+  - Depends on: 1.2
+  - External gates: none
+  - Owns: `Thumbnail/*` (StripModel, ThumbnailStripView, ThumbnailRenderer, ThumbnailCache, ThumbnailCellView, SeekCoalescer, RangeCellHighlight), `UI/PlayerView.swift`, `UI/LeftPaneView.swift`, and the player/seek/strip-feeding members of `App/ExtractionViewModel.swift` (load creates the controller; Copy and Q read `presentedFrame`).
+  - Interface: an `AVPlaybackController` adapter, a strip driven by `PlaybackController` and a thumbnail provider protocol, and a thumbnail cache key that can carry an ordinal (an exact key for MKV, milliseconds kept for native).
+  - Success: native behavior is unchanged. `run-seek-coalescer-tests.sh`, `StripSelectionTests`, `ThumbnailViewportTests`, `ThumbnailRendererRetryTests` and `RangeViewModelTests` pass, plus an Atlas check that play, scrub, J/K/L, arrows, Q, Command-click, Copy and range marking behave as in 1.1 on a release fixture.
+  - Backpressure: the listed `scripts/tests/run-*.sh` scripts, then a Debug build into `build/dd-2.3`, then the Atlas run.
+
+- [ ] **2.4**: Native export and scene scan behind `FrameSource` (no MKV yet) → pipelines
+  - Depends on: 1.2
+  - External gates: none
+  - Owns: `Core/ExtractionPipeline.swift`, `GroupedExtractionPipeline.swift`, `SequentialFrameReader.swift`, `SceneScan.swift`, `SourceFrameIndex.swift` (AV build moves behind `FrameSource`; the `Frame` shape is kept), `FrameExtractor.swift`, `VideoMetadataLoader.swift`, `Models/ExtractionRequest.swift`, and their tests. It must not edit `ExtractionViewModel.swift`. If a call-site signature changes, keep a compatible overload for 4.1 to migrate.
+  - Interface: pipelines take a `FrameSource` factory and either `[MediaFrame]` (exact) or the existing `[CMTime]` (native Interval/Manual, unchanged).
+  - Success: `run-extraction-pipeline-tests.sh`, `run-range-export-tests.sh`, `run-range-index-tests.sh`, scene tests, `run-filename-containment-tests.sh` and `run-range-output-check.sh` all pass with outputs byte-identical to before on the release fixtures.
+  - Backpressure: those scripts, then a Debug build into `build/dd-2.4`.
+
+### Wave 3 (serial — first end-to-end MKV slice; touches the view model)
+
+- [ ] **3.1**: Open, play, browse, Copy and Q for MKV in the app
+  - Depends on: 2.1, 2.2, 2.3
+  - External gates: U1 for the visible transport controls. Without U1, ship the surface with strip and keyboard transport only, and record that as provisional.
+  - Owns: `UI/FilePickers.swift`, `UI/DropHandling.swift`, `ContentView.swift`, `ScreenshotFromVideosApp.swift`, `Info.plist` (an MKV document/UTType declaration if needed), the load and error parts of `ExtractionViewModel.swift`, `LeftPaneView.swift` (surface switch), and `RightPaneView.swift` metadata display.
+  - Work: accept `.mkv` by UTType and extension in the picker, the drop and Open Video. `load()` chooses the backend. MKV shows its first picture before the index finishes, then the strip fills. Thumbnails at max zoom are keyed by ordinal. Command-click queues the thumbnail's own key. Q and Copy use the presented key. The outline and frame counter follow it. Show clear messages for unsupported codec, corrupt and audio-only files, and for files dropped while unsupported (today these are silently ignored). Generation guards cover every MKV callback.
+  - Success: the first three acceptance criteria hold in-app for open, play, browse, Copy and Q (export comes in 4.1). Atlas evidence shows visible frame, outline, counter and clipboard pixels agreeing on fixture A, including Copy during a pending seek. Alternating MKV and MP4 with work pending leaves no stale effects. Native release-fixture behavior is unchanged.
+  - Backpressure: all `scripts/tests/run-*.sh`, the reader and playback runners, a Debug build into `build/dd-3.1`, and an Atlas script whose evidence goes to `docs/validation/direct-mkv-prod/3.1/`.
+
+- [ ] **3.2**: Profile the MKV seek and first-picture latency (investigation only)
+  - Depends on: 2.2
+  - External gates: none
+  - Owns: a report at `docs/validation/direct-mkv-prod/3.2-latency.md`. Edits no source file; fixes go to the owner of the affected file, or into 4.1 when it touches the view model.
+  - Success: the ~214 ms seek and ~265 ms first picture are explained with traces (for example, keyframe distance, libmpv seek mode, the index or render wake-up), and one or more concrete, measured candidate fixes are named. No performance threshold is invented.
+  - Backpressure: a reproducible measurement script cited in the report.
+
+### Wave 4 (serial — export; touches the view model after 3.1)
+
+- [ ] **4.1**: Manual, Interval and Scenes & Ranges export for MKV
+  - Depends on: 3.1, 2.4, 1.2
+  - External gates: none
+  - Owns: the export, preview-count, scene and range parts of `ExtractionViewModel.swift`, `Core/TimeListGenerator.swift` (MKV routes to `OrdinalSelection`; native unchanged), `Models/RangeExportPlan.swift`, `UI/RangeInspector.swift`, `UI/RightPaneView.swift` (after 3.1), `Services/FilenameTemplater.swift` and `Core/TimestampFormatter.swift` (source-relative MKV labels only if needed).
+  - Work: Manual dedupes by key. Interval Frames and Seconds use ordinal selection. Scene scan and range export use MKV `FrameSource` sequences. Preview counts equal the disk counts. Repeated samples get distinct names. Overlays are source-relative. All four formats are supported, and cancellation keeps completed files with actual counts.
+  - Success: the export criteria hold on fixtures (28-frame, offset, cut, oriented, colours), checked by the 1.3 verifier from the files on disk. The native output of `run-range-output-check.sh` and `run-export-media-acceptance.sh` is unchanged.
+  - Backpressure: a new `scripts/tests/run-mkv-export-acceptance.sh "$fixtures"` plus all existing runners.
+
+### Wave 5 (verification — parallel)
+
+- [ ] **5.1**: Integrated acceptance run
+  - Depends on: 4.1 (and 3.2's fixes, if any were taken)
+  - External gates: none
+  - Owns: `docs/validation/direct-mkv-prod/5.1/` (evidence only; failures go back to the owning task).
+  - Success: every Acceptance Criteria item above is checked with retained evidence. That means headless runners for the counts and pixels, and an Atlas run for open by picker and drop (spaces and non-ASCII path), playback with audio cue alignment, seek reversals, Copy, Q, Command-click, export, recovery inputs, cancellation, and alternating MKV and MP4. Direct-file and offline checks are rerun on the Release build.
+  - Backpressure: `run-mkv-export-acceptance.sh`, all `run-*.sh`, the Atlas script and the evidence README.
+
+- [ ] **5.2**: Independent review (code and security)
+  - Depends on: 4.1
+  - External gates: none
+  - Owns: a review report. Findings return to the implementation owner.
+  - Success: the review covers generation and stale-callback safety, Swift 6 concurrency at the libmpv and FFmpeg callback boundary, memory release on unload, libmpv access lockdown and malformed-file handling. Applicable findings are fixed and the affected checks rerun.
+  - Backpressure: `/check code` and `/check security` scoped to the MKV diff; the affected runners rerun green.
+
+## External checks
+
+- [ ] **U1**: User confirms the MKV player controls (UI changes protocol)
+  - Depends on: none. Ask before 3.1 starts.
+  - Requires: the user's decision.
+  - Gates: the visible transport in 3.1 only.
+  - Question: AVPlayerView supplies inline play/scrub/step chrome for MP4, and libmpv has none. Proposed: a thin transport bar under the MKV surface (play/pause, scrub, step ±1, time), built from existing house controls, so MKV and MP4 feel the same. The alternative is no bar, using the strip and keys only.
+  - While unavailable: 2.2 and the non-visual parts of 3.1 continue.
+
+- [ ] **E1**: Licence review of the distributed media stack
+  - Depends on: 1.1
+  - Requires: the user's decision, with Claude preparing the material.
+  - Gates: shipping (E2) only, not development.
+  - Success: a file-level review of the compiled libmpv sources under `-Dgpl=false`; the dated change notice in the modified libmpv; corresponding source and the patch shipped or offered as decided; FFmpeg/libplacebo/FriBidi LGPL notices, FreeType FTL credit and the permissive notices in the app (About or Acknowledgements); and relinking practical (separate replaceable dylibs). Owner named for security updates to the stack.
+
+- [ ] **E2**: Signed arm64 release candidate
+  - Depends on: 5.1, 5.2, E1
+  - Requires: this Mac's Developer ID and notary profile (`DiskVerdict`), and Sparkle `eH6j…` key.
+  - Gates: release.
+  - Success: [RELEASE.md](docs/RELEASE.md) is followed with the version bumped. The appcast item makes Intel Macs not offer the update (check that the installed Sparkle 2.8 supports a hardware requirement, otherwise pick another mechanism and record it as a decision). Notarized, stapled DMG; Gatekeeper accepts it; nested signatures and library validation verified from the installed copy; download size recorded; native and MKV smoke checks rerun from the installed DMG copy.
+
+- [ ] **E3**: Real screen recording
+  - Depends on: 3.1 (usable), 4.1 (export)
+  - Requires: a representative MKV recording from the user (for example from OBS).
+  - Gates: user acceptance only. It can't replace the numbered-fixture evidence.
+  - Success: the user opens, browses, copies and exports from it and confirms that the stills match what they saw.
+
+---
+
+## Operational Learnings
+- From the experiment: force a 1 ms encoder time base when authoring fixtures. Take leading gaps from packet PTS, not ffprobe's stream start. AAC priming is unsignalled, so the beeps were authored 32 ms early. Crop screenshots to the picture before verifying.
+- libmpv's `time-pos` and render deadlines are not the presented frame. Only the patched drawn-frame tag is. Judge identity by `frame_id`, since a promoted dropped frame arrives as a REDRAW with a new id.
+- mpv 0.42's cocoa view needs Metal/Vulkan, so the spike rendered through OpenGL with a VideoToolbox copy-back. Keep that unless 2.2 shows a measured reason to change.
+- Build paths appear in the libraries' config strings, so release builds need a neutral prefix (1.1).
+
+## Blocked Tasks
+None yet.
+
+---
+
+## Execution Log
+
+| Wave / task IDs | Assignments or serial reason | Validation / evidence | Commits or exception | Remaining gates / next action or stop reason |
+|---|---|---|---|---|
+
+---
+*Keep active while required work or acceptance is incomplete. On completion, archive with execution
+evidence and update incoming links before retiring the active copy.*

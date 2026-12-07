@@ -60,5 +60,6 @@ Record the download-size increase. Verify minimum OS, slices and load paths for 
 
 The first release targets local short recordings. Streaming URLs, linked-segment playback, subtitles, track-selection UI, HDR mastering, full VLC/IINA feature parity and multi-hour performance tuning are outside this draft. Direct reading and source-frame accuracy are required. The preferred library pairing is provisional until the feasibility check passes.
 
-- Confirm the first-release codec/profile matrix and which representative recordings matter most. The matrix above is a proposed baseline.
+- **Decided December 7, 2026 ([decision §22](../docs/decisions.md)):** the first release is H.264 8-bit only (AAC or silent), and the app becomes arm64 only, with no Intel build or test. HEVC acceptance rows and the Intel parts of the release row are deferred. Representative recordings remain open (plan gate E3).
+- ~~Confirm the first-release codec/profile matrix.~~ The matrix above was the proposed baseline.
 - Agree on an effort limit for the feasibility check. Use measured playback latency, package size and fidelity to decide whether to proceed.

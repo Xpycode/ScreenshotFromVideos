@@ -518,3 +518,12 @@ Main's design was kept because it also covers scene scans, range indexing, clipb
 Add a small patch so `mpv_render_context_render()` returns the drawn frame's PTS and frame id through a new render parameter, then rerun 2.1. This keeps mpv's playback timing and audio sync. The cost is a maintained patch on the pinned set, and the distributed libmpv becomes modified LGPL code, which the open licence review must cover. Rejected: presenting FFmpeg-decoded pictures (changes playback timing and audio sync, needs its own design), and stopping with the current evidence. [Plan tasks 2.3 and 2.4](sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md) · [2.1 verdict](../scripts/tests/mkv-spike/player/README.md)
 
 **December 7, 2026 · Outcome.** The patch (about 25 code lines) worked. The player's key now comes from the frame each render call draws: 0 wrong keys over 504 audited presentations, including 265 during playback, and 16/16 Atlas screenshots. In task 3.1, screen, pasteboard and saved PNG agreed on every Copy and Save, including while a seek was pending. Whether to start production planning is still the user's decision. [Archived plan](sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md)
+
+## 22. First MKV release: H.264 only, and the app becomes arm64 only
+
+**December 7, 2026 · User choice when starting production planning.** The direct MKV experiment passed, so the user asked for a production plan with two scope limits.
+
+- **Codecs:** the first release supports H.264 8-bit video, with AAC audio or silent. H.264 is the usual codec for screen recordings. HEVC SDR (the spec's proposed baseline) is deferred: its decoder is already bundled, but 10-bit Main 10 needs conversion to 8-bit, its own colour checks and its own fixtures. Other codecs show a clear "not supported yet" message.
+- **Architecture:** the whole app ships arm64 only from the next release, with no Intel testing. The bundled media libraries shrink from about 24.5 MB to 11.6 MB compressed, and the x86_64 runtime gate disappears. Intel Macs stay on 1.1; the appcast must stop offering them the update. Rejected: a universal app with MKV hidden on Intel, which would need run-time library loading and a second set of test paths.
+
+[Production plan](../IMPLEMENTATION_PLAN.md) · [Spec](../specs/direct-mkv-support.md)

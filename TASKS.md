@@ -2,7 +2,7 @@
 
 ## Active plan
 
-No active plan. The [direct MKV feasibility experiment](docs/sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md) finished on December 7, 2026, with all 7 tasks passed. Production planning awaits the user's decision.
+[Direct MKV support, production](IMPLEMENTATION_PLAN.md): 13 tasks in 5 waves, written December 7, 2026. Wave 1 (1.1 media stack, 1.2 neutral types and frame selection, 1.3 fixtures) is ready and has no prerequisites. Execution has not been requested. Open gates: U1 (MKV player controls), E1 (licence review), E2 (signed arm64 release) and E3 (a real recording). It builds on the [experiment](docs/sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md), which passed 7/7.
 
 ## Completed plans
 
