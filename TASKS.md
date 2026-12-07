@@ -2,7 +2,7 @@
 
 ## Active plan
 
-[Direct MKV feasibility plan](IMPLEMENTATION_PLAN.md) — Wave 1 starts with the numbered MKV fixtures (1.1) and the signed library probe (1.2). Both await the effort limit and an execution request.
+No active plan. The [direct MKV feasibility experiment](docs/sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md) finished on December 7, 2026, with all 7 tasks passed. Production planning awaits the user's decision.
 
 ## Completed plans
 

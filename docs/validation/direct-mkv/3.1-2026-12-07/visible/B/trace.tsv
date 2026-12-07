@@ -1,0 +1,18 @@
+# in-process fd sampler (proc_pidinfo PROC_PIDLISTFDS + PROC_PIDFDVNODEPATHINFO/SOCKETINFO), period 1000 us, 17149 passes, 34922 ms
+kind	path	mode	first_ms	last_ms	samples
+vnode	/dev/null	r	0.1	34921.2	17149
+vnode	/dev/null	rw	0.1	34921.2	34298
+vnode	/Users/atlas/mkv-spike-3.1/B/harness.log	w	0.1	34921.2	17149
+vnode	/Users/atlas/mkv-spike-3.1/B/actions.tsv	w	0.1	34921.2	17149
+vnode	/Users/atlas/mkv-spike-3.1/B/background.tsv	w	0.1	34921.2	17149
+vnode	/Users/atlas/mkv-spike-3.1-media/Prüfung clips/Fixture B – offset tracks.mkv	r	834.6	34921.2	49576
+socket	family=1 type=2		846.6	34921.2	16615
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/default.metallib	r	846.6	34921.2	16615
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/PixelConverter.metallib	r	848.1	34921.2	16614
+vnode	/private/var/folders/lk/2ps2_lp115j_h1w6r71bzwdc0000gp/C/com.lucesumbrarum.ScreenshotFromVideos.mkvspike.harness/com.apple.metal/16777235_530/functions.data	rw	855.8	34921.2	16609
+vnode	/private/var/folders/lk/2ps2_lp115j_h1w6r71bzwdc0000gp/C/com.lucesumbrarum.ScreenshotFromVideos.mkvspike.harness/com.apple.metal/16777235_530/functions.list	rw	855.8	34921.2	16609
+vnode	/System/Library/Frameworks/QuartzCore.framework/Versions/A/Resources/default.metallib	r	1083.4	34921.2	16475
+vnode	/Users/atlas/mkv-spike-3.1/B		12141.3	24111.3	5
+vnode	/Users/atlas/mkv-spike-3.1/B/step	rw	12141.3	12141.3	1
+vnode	/Users/atlas/mkv-spike-3.1/B/step.sb-509a0682-sJ5yfh	rw	21269.0	21269.0	1
+vnode	/Users/atlas/mkv-spike-3.1/B/step.sb-509a0682-q3PH85	rw	24111.3	24111.3	1

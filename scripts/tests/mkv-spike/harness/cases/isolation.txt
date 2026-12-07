@@ -1,0 +1,25 @@
+# Direct-file evidence. FIFO sidecars ($FIFO_DIR) and real sidecars ($REG_DIR) next to copies of Fixture A.
+trace-start 500
+fifo-watch $FIFOS
+open $FIFO_DIR/$BASE.mkv
+settle
+copy I01-fifo-dir-first want=0
+seek 2900
+settle
+copy I02-fifo-dir-final want=29
+play
+pump 300
+pause
+close
+open $REG_DIR/$BASE.mkv defer
+settle
+copy I03-sidecar-dir-first want=0
+play
+pump 500
+pause
+settle
+copy I04-sidecar-dir-after-play
+close
+fifo-stop $OUT/fifo.tsv
+trace-stop $OUT/trace.tsv
+images $OUT/images.txt

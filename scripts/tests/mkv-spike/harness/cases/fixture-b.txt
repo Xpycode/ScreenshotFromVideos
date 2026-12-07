@@ -1,0 +1,64 @@
+# Task 3.1, Fixture B (default track = stream 1 / marker track 3, pictures at 500, 1000, 3000 ms, display end 4000).
+trace-start 1000
+open $CLIP_B
+copy B00-no-picture-yet expect=ERR_UNRESOLVED_IDENTITY
+settle
+copy B01-first-in-gap want=0
+seek 1000
+settle
+copy B02-second want=1
+hold
+seek 3000
+sleep 600
+copy B03-pair1-held want=1
+release
+settle
+copy B04-pair1-released-final want=2
+hold
+seek 0
+sleep 600
+copy B05-pair2-reverse-held want=2
+release
+settle
+copy B06-pair2-reverse-released want=0
+seek 3999
+settle
+copy B07-last-picture want=2
+# Overlapping requests under a long hold, then release.
+hold
+seek 1000
+sleep 200
+seek 3000
+sleep 200
+seek 500
+sleep 1500
+copy B08-pair3-long-overlap-held want=2
+release
+settle
+copy B09-pair3-long-overlap-released want=0
+# Play to the end and copy the final picture.
+speed 2
+play
+pump 500
+copy B10-playing
+pump 2500
+pause
+settle
+copy B11-final-after-play want=2
+# Replace with a pending request that is cancelled: nothing may be published (pasteboard keeps B12).
+seek 1000
+settle
+copy B12-before-replace want=1
+seek 3000
+settle
+request-begin B13-pending-cancelled gate=closed
+request-cancel
+replace $CLIP_A
+request-open-gate
+request-finish B13-pending-cancelled expect=ERR_READ
+stale-key-to-new B14-old-key-to-new-reader
+settle
+copy B15-new-clip want=0
+close
+trace-stop $OUT/trace.tsv
+images $OUT/images.txt

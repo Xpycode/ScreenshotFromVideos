@@ -1,0 +1,23 @@
+# in-process fd sampler (proc_pidinfo PROC_PIDLISTFDS + PROC_PIDFDVNODEPATHINFO/SOCKETINFO), period 1000 us, 10224 passes, 16526 ms
+kind	path	mode	first_ms	last_ms	samples
+vnode	/dev/null	r	0.0	16525.9	10224
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/driver.out	w	0.0	16525.9	20448
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/harness.log	w	0.0	16525.9	10224
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/actions.tsv	w	0.0	16525.9	10224
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/measurements.tsv	w	0.0	16525.9	10224
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/background.tsv	w	0.0	16525.9	10224
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/scripts/fixture-a.txt	r	0.0	16525.9	10224
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture A – VFR hold.mkv	r	1.6	16196.4	29492
+socket	family=1 type=2		30.8	16525.9	10204
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/default.metallib	r	36.9	16525.9	10200
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/PixelConverter.metallib	r	38.4	16525.9	10199
+vnode	/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data	rw	50.7	16525.9	10191
+vnode	/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list	rw	50.7	16525.9	10191
+other	fdtype=6		271.1	16519.6	511
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/A03-playing-index-suspended-2.png.partial-23997	w	1210.7	1210.7	1
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/A11-pair3-reversals-released.screen.png.partial-23997	w	5610.5	5610.5	1
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/A12-reversals-running.png.partial-23997	w	6750.9	6750.9	1
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/A20-final-step-past-end.screen.png.partial-23997	w	12601.1	12601.1	1
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/A24-playing-4-in-hold.screen.png.partial-23997	w	14348.1	14348.1	1
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/A27-pending-request.screen.png.partial-23997	w	15927.2	15927.2	1
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture B – offset tracks.mkv	r	15931.8	16524.3	844

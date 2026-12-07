@@ -1,0 +1,17 @@
+.
+./Prüfung fifo
+./Prüfung fifo/Fixture A – VFR hold.m3u
+./Prüfung fifo/Fixture A – VFR hold.mka
+./Prüfung fifo/Fixture A – VFR hold.mkv
+./Prüfung fifo/Fixture A – VFR hold.srt
+./Prüfung sidecars
+./Prüfung sidecars/Fixture A – VFR hold.m3u
+./Prüfung sidecars/Fixture A – VFR hold.mka
+./Prüfung sidecars/Fixture A – VFR hold.mkv
+./Prüfung sidecars/Fixture A – VFR hold.srt
+./pc-mka
+./pc-mka/Fixture A – VFR hold.mka
+./pc-mka/Fixture A – VFR hold.mkv
+./pc-srt
+./pc-srt/Fixture A – VFR hold.mkv
+./pc-srt/Fixture A – VFR hold.srt

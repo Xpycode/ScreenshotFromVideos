@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated December 7, 2026 — User chose route (a) for the MKV experiment: patch libmpv to report the drawn frame. Tasks 2.3 and 2.4 are ready to dispatch.*
+*Last updated December 7, 2026 — The MKV experiment is complete: all 7 tasks passed with the libmpv patch. Production planning awaits the user.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -10,8 +10,8 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Packages:** adopt MediaKit + FolderAccessKit · source for MediaKit + ImageIOKit — see `docs/PACKAGE-NOTES.md`.
 
 ## Now
-- **Phase** — feasibility experiment for direct MKV support. <!-- Phase changed: 2026-12-06 -->
-- **Execution** — [direct MKV feasibility experiment](../IMPLEMENTATION_PLAN.md), route (a) ([decision §21](decisions.md)). 6/7 complete; the patched libmpv now proves which frame is on screen (2.4: 0 wrong keys, 16/16 Atlas screenshots incl. playback). About 3.5 hours of the two engineer-day limit used. **Ready:** 3.1, the screen/clipboard/PNG comparison with direct-file evidence. Open gates: x86_64 runtime load and a licence review that now covers modified libmpv. The [feature spec](../specs/direct-mkv-support.md) retains the full release criteria.
+- **Phase** — direct MKV feasibility experiment complete; awaiting the user's decision on production planning. <!-- Phase changed: 2026-12-07 -->
+- **Execution** — no active plan. The [direct MKV experiment](sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md) passed all 7 tasks on December 7 with route (a), a small libmpv patch. Copy and Save provably use the picture on screen, even with a seek pending. **Awaiting:** the user's decision on production planning. Open gates: x86_64 runtime load, the licence review of the modified libmpv, and a real equal-PTS fixture. The [feature spec](../specs/direct-mkv-support.md) holds the release criteria.
 - **Release verification** — the user passed Interval and Manual exports in the app copied from the notarized 1.1 (1100) disk image. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
 - **Current handoff** — [December 7, after MKV Wave 2](sessions/2026-12-07.md#resume).
 

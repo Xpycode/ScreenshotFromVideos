@@ -1,0 +1,17 @@
+# in-process fd sampler (proc_pidinfo PROC_PIDLISTFDS + PROC_PIDFDVNODEPATHINFO/SOCKETINFO), period 1000 us, 3540 passes, 5773 ms
+kind	path	mode	first_ms	last_ms	samples
+vnode	/dev/null	r	0.0	5772.6	3540
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-b-audio/driver.out	w	0.0	5772.6	7080
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-b-audio/harness.log	w	0.0	5772.6	3540
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-b-audio/actions.tsv	w	0.0	5772.6	3540
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-b-audio/measurements.tsv	w	0.0	5772.6	3540
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-b-audio/background.tsv	w	0.0	5772.6	3540
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/scripts/fixture-b-audio.txt	r	0.0	5772.6	3540
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture B – offset tracks.mkv	r	1.6	5771.0	10259
+socket	family=1 type=2		32.2	5772.6	3519
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/default.metallib	r	38.4	5772.6	3515
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/PixelConverter.metallib	r	38.4	5772.6	3515
+vnode	/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data	rw	46.1	5772.6	3510
+vnode	/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list	rw	46.1	5772.6	3510
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-b-audio/C01-final-with-audio.screen.png.partial-24610	w	1032.0	1032.0	1
+other	fdtype=6		1046.3	5766.4	31

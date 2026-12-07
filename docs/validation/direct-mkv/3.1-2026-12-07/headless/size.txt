@@ -1,0 +1,7 @@
+with.zip	24594159 bytes
+without.zip	98741 bytes
+arm64.zip	11623685 bytes
+arm64-without.zip	51305 bytes
+frameworks (universal) compressed increase	24495418 bytes
+frameworks (arm64 thinned, unsigned copy, size only) compressed increase	11572380 bytes
+uncompressed Frameworks folder	54520 KiB

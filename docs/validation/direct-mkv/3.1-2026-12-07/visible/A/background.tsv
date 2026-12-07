@@ -1,0 +1,8 @@
+bg-start	present_seq=46	key_ordinal=13
+bg	ordinal=29	pts=2900	status=OK	320x240	peak=537600	ms=3.16	/Users/atlas/mkv-spike-3.1/A/V37-background-reads-029.png
+bg	ordinal=0	pts=0	status=OK	320x240	peak=537600	ms=0.82	/Users/atlas/mkv-spike-3.1/A/V37-background-reads-000.png
+bg	ordinal=13	pts=2400	status=OK	320x240	peak=537600	ms=0.82	/Users/atlas/mkv-spike-3.1/A/V37-background-reads-013.png
+bg	ordinal=12	pts=400	status=OK	320x240	peak=537600	ms=0.74	/Users/atlas/mkv-spike-3.1/A/V37-background-reads-012.png
+bg	ordinal=1	pts=33	status=OK	320x240	peak=537600	ms=0.81	/Users/atlas/mkv-spike-3.1/A/V37-background-reads-001.png
+bg	ordinal=28	pts=2867	status=OK	320x240	peak=537600	ms=0.94	/Users/atlas/mkv-spike-3.1/A/V37-background-reads-028.png
+bg-end	present_seq=46	key_ordinal=13	failed=0

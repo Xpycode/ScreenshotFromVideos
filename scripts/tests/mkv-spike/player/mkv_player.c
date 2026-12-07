@@ -51,7 +51,8 @@ typedef struct {
     int render_rc;
     mpv_render_drawn_frame_info tag;  // filled by mpv_render_context_render() for the frame it drew
     bool resolved;
-    int64_t ordinal;        // when resolved
+    int64_t ordinal;        // when resolved; MKVP_ORDINAL_PENDING while the index is suspended
+    int64_t pts_int;        // when resolved: integer PTS of the drawn picture in the stream time base
     int64_t restarts_at;    // PLAYBACK_RESTART count at the time
     int64_t seeks_issued_at;
 } Present;
@@ -69,6 +70,7 @@ struct MKVPlayer {
     int64_t *pts_sorted;   // presentation-ordered integer PTS of the verified stream
     int npics;
     int tie_count;
+    bool index_ready;      // false while the packet index is suspended (MKVP_OPEN_DEFER_INDEX)
     double clip_origin_s;  // clip zero on the container timeline (rebase-start-time=no)
     int mpv_track_id;
     int auto_matched;
@@ -114,9 +116,14 @@ static int cmp_i64(const void *a, const void *b) {
 }
 
 // ---- libavformat: verified track + packet PTS index -----------------------------------------------
-static int index_with_ffmpeg(MKVPlayer *p, char *err, size_t errlen) {
+static int scan_packets(MKVPlayer *p, AVFormatContext *fc);
+// Select and verify the track from the stream headers; with scan, also build the packet PTS index.
+static int index_with_ffmpeg(MKVPlayer *p, bool scan, char *err, size_t errlen) {
     AVFormatContext *fc = NULL;
-    int rc = avformat_open_input(&fc, p->path, NULL, NULL);
+    AVDictionary *o = NULL;
+    av_dict_set(&o, "protocol_whitelist", "file", 0);   // local file only (task 3.1 direct-file evidence)
+    int rc = avformat_open_input(&fc, p->path, NULL, &o);
+    av_dict_free(&o);
     if (rc < 0) { seterr(err, errlen, "libavformat cannot open the file (%d)", rc); return -1; }
     if ((rc = avformat_find_stream_info(fc, NULL)) < 0) {
         avformat_close_input(&fc);
@@ -146,7 +153,13 @@ static int index_with_ffmpeg(MKVPlayer *p, char *err, size_t errlen) {
     p->width = vs->codecpar->width;
     p->height = vs->codecpar->height;
     p->clip_origin_s = 0.0;
+    if (scan) scan_packets(p, fc);
+    avformat_close_input(&fc);
+    return 0;
+}
 
+static int scan_packets(MKVPlayer *p, AVFormatContext *fc) {
+    int pick = p->stream_index;
     size_t cap = 256, n = 0;
     int64_t *v = malloc(cap * sizeof *v);
     AVPacket *pkt = av_packet_alloc();
@@ -158,14 +171,31 @@ static int index_with_ffmpeg(MKVPlayer *p, char *err, size_t errlen) {
         av_packet_unref(pkt);
     }
     av_packet_free(&pkt);
-    avformat_close_input(&fc);
     qsort(v, n, sizeof *v, cmp_i64);
     p->tie_count = 0;
     for (size_t i = 1; i < n; i++) if (v[i] == v[i - 1]) p->tie_count++;
+    free(p->pts_sorted);
     p->pts_sorted = v;
     p->npics = (int)n;
+    p->index_ready = true;
     return 0;
 }
+
+// Task 3.1: build the suspended index on its own libavformat handle (the player's mpv instance is untouched).
+int mkvp_build_index(MKVPlayer *p) {
+    if (p->index_ready) return 0;
+    AVFormatContext *fc = NULL;
+    AVDictionary *o = NULL;
+    av_dict_set(&o, "protocol_whitelist", "file", 0);
+    int rc = avformat_open_input(&fc, p->path, NULL, &o);
+    av_dict_free(&o);
+    if (rc < 0) { logf_(p, "index: libavformat cannot open the file (%d)", rc); return -1; }
+    scan_packets(p, fc);
+    avformat_close_input(&fc);
+    logf_(p, "index built after open: pictures=%d ties=%d", p->npics, p->tie_count);
+    return 0;
+}
+bool mkvp_index_ready(const MKVPlayer *p) { return p->index_ready; }
 
 // Map a container-timeline time (seconds) to a presentation ordinal. -1 if no packet PTS lies within
 // a quarter of a time-base tick (or 20 us, whichever is larger) or the match is a tied PTS.
@@ -289,6 +319,11 @@ static int gl_setup(MKVPlayer *p, char *err, size_t errlen) {
 
 // ---- open / close -----------------------------------------------------------------------------------
 MKVPlayer *mkvp_open(const char *path, int64_t generation, MKVLogFn log, void *log_ctx, char *err, size_t errlen) {
+    return mkvp_open_ex(path, generation, 0, log, log_ctx, err, errlen);
+}
+
+MKVPlayer *mkvp_open_ex(const char *path, int64_t generation, unsigned flags, MKVLogFn log, void *log_ctx, char *err,
+                        size_t errlen) {
     (void)kPlayerThreadNote;
     if (!path || path[0] != '/') { seterr(err, errlen, "clip path must be absolute"); return NULL; }
     MKVPlayer *p = calloc(1, sizeof *p);
@@ -297,9 +332,14 @@ MKVPlayer *mkvp_open(const char *path, int64_t generation, MKVLogFn log, void *l
     snprintf(p->path, sizeof p->path, "%s", path);
     p->stream_index = -1; p->mpv_track_id = -1;
 
-    if (index_with_ffmpeg(p, err, errlen) < 0) { free(p); return NULL; }
-    logf_(p, "verified track: ffmpeg stream %d tb %d/%d %dx%d pictures=%d ties=%d", p->stream_index, p->tb_num,
-          p->tb_den, p->width, p->height, p->npics, p->tie_count);
+    bool defer = (flags & MKVP_OPEN_DEFER_INDEX) != 0;
+    if (index_with_ffmpeg(p, !defer, err, errlen) < 0) { free(p); return NULL; }
+    if (defer)
+        logf_(p, "verified track: ffmpeg stream %d tb %d/%d %dx%d; packet index SUSPENDED (keys carry pts, ordinal pending)",
+              p->stream_index, p->tb_num, p->tb_den, p->width, p->height);
+    else
+        logf_(p, "verified track: ffmpeg stream %d tb %d/%d %dx%d pictures=%d ties=%d", p->stream_index, p->tb_num,
+              p->tb_den, p->width, p->height, p->npics, p->tie_count);
 
     if (gl_setup(p, err, errlen) < 0) { mkvp_close(p); return NULL; }
 
@@ -322,10 +362,21 @@ MKVPlayer *mkvp_open(const char *path, int64_t generation, MKVLogFn log, void *l
     set_opt(p, "use-filedir-conf", "no", false, &bad);
     set_opt(p, "resume-playback", "no", false, &bad);
     set_opt(p, "save-position-on-quit", "no", false, &bad);
-    set_opt(p, "sub-auto", "no", true, &bad);
-    set_opt(p, "audio-file-auto", "no", true, &bad);
+    // MKV_SPIKE_SIDECAR_POSITIVE_CONTROL=1 (task 3.1 test hook, never set in a product) turns automatic sidecar
+    // loading ON, so the harness can show its open detector fires when mpv does open sibling files.
+    {
+        const char *pc = getenv("MKV_SPIKE_SIDECAR_POSITIVE_CONTROL");
+        bool on = pc && !strcmp(pc, "1");
+        if (on) logf_(p, "POSITIVE CONTROL: sub-auto=fuzzy audio-file-auto=fuzzy autoload-files=yes (isolation deliberately off)");
+        set_opt(p, "sub-auto", on ? "fuzzy" : "no", true, &bad);
+        set_opt(p, "audio-file-auto", on ? "fuzzy" : "no", true, &bad);
+    }
+    set_opt(p, "autocreate-playlist", "no", true, &bad);
     set_opt(p, "cover-art-auto", "no", false, &bad);
-    set_opt(p, "autoload-files", "no", false, &bad);
+    {   // the task 3.1 positive control needs file discovery on as well (autoload-files gates sub-auto/audio-file-auto)
+        const char *pc = getenv("MKV_SPIKE_SIDECAR_POSITIVE_CONTROL");
+        set_opt(p, "autoload-files", pc && !strcmp(pc, "1") ? "yes" : "no", false, &bad);
+    }
     set_opt(p, "access-references", "no", true, &bad);
     set_opt(p, "ordered-chapters", "no", false, &bad);
     set_opt(p, "load-unsafe-playlists", "no", false, &bad);
@@ -501,12 +552,22 @@ static void decide(MKVPlayer *p, Present *r) {
     const mpv_render_drawn_frame_info *t = &r->tag;
     if (!(t->flags & MPV_RENDER_DRAWN_FRAME_PICTURE)) { snprintf(r->why, sizeof r->why, "no picture: the render call drew only the background"); return; }
     if (!(t->flags & MPV_RENDER_DRAWN_FRAME_PTS)) { snprintf(r->why, sizeof r->why, "drawn picture has no timestamp (frame_id %llu)", (unsigned long long)t->frame_id); return; }
+    if (!p->index_ready) {
+        // Index suspended: the key is the integer PTS on the stream's tick grid; the ordinal is pending.
+        double ticks = t->pts * (double)p->tb_den / (double)p->tb_num;
+        double tol = fmax(0.25, 20e-6 * (double)p->tb_den / (double)p->tb_num);
+        int64_t pi = (int64_t)llround(ticks);
+        if (fabs(ticks - (double)pi) > tol) { snprintf(r->why, sizeof r->why, "drawn pts %.6f is not on the stream's tick grid", t->pts); return; }
+        r->resolved = true; r->ordinal = MKVP_ORDINAL_PENDING; r->pts_int = pi;
+        snprintf(r->why, sizeof r->why, "drawn-frame tag (index suspended: ordinal pending)");
+        return;
+    }
     int tie = 0;
     // Tag pts is on the player timeline; with rebase-start-time=no that is the container timeline.
     int64_t ord = ordinal_for_time(p, t->pts, &tie);
     if (ord < 0) { snprintf(r->why, sizeof r->why, "drawn pts %.6f is not a packet PTS of the verified stream", t->pts); return; }
     if (tie) { snprintf(r->why, sizeof r->why, "equal-PTS tie: pictures with pts %lld cannot be told apart", (long long)p->pts_sorted[ord]); return; }
-    r->resolved = true; r->ordinal = ord;
+    r->resolved = true; r->ordinal = ord; r->pts_int = p->pts_sorted[ord];
     snprintf(r->why, sizeof r->why, "drawn-frame tag");
 }
 
@@ -616,11 +677,11 @@ const uint8_t *mkvp_surface(const MKVPlayer *p, int *w, int *h) {
 }
 uint64_t mkvp_present_seq(const MKVPlayer *p) { return p->present_seq; }
 
-static void fill_key(const MKVPlayer *p, int64_t ordinal, MKVKey *k) {
+static void fill_key(const MKVPlayer *p, int64_t ordinal, int64_t pts, MKVKey *k) {
     k->generation = p->generation;
     k->stream_index = p->stream_index;
     k->ordinal = ordinal;
-    k->pts = p->pts_sorted[ordinal];
+    k->pts = pts;
     k->tb_num = p->tb_num; k->tb_den = p->tb_den;
     double sec = (double)k->pts * p->tb_num / p->tb_den - p->clip_origin_s;
     k->clip_us = (int64_t)llround(sec * 1e6);
@@ -646,8 +707,17 @@ void mkvp_identify(MKVPlayer *p, MKVIdentity *out) {
     out->vo_drops = r->after.drops;
     out->presented_new_frame = (r->tag.flags & MPV_RENDER_DRAWN_FRAME_PICTURE) && !(r->tag.flags & MPV_RENDER_DRAWN_FRAME_SAME_PICTURE);
     if (!r->resolved) { snprintf(out->reason, sizeof out->reason, "%s", r->why); return; }
+    int64_t ord = r->ordinal;
+    if (ord == MKVP_ORDINAL_PENDING && p->index_ready) {
+        // Drawn while the index was suspended; the index exists now: exact integer PTS lookup, ties refused.
+        int64_t hit = -1, hits = 0;
+        for (int i = 0; i < p->npics; i++) if (p->pts_sorted[i] == r->pts_int) { if (hit < 0) hit = i; hits++; }
+        if (hits == 0) { snprintf(out->reason, sizeof out->reason, "pts %lld drawn before the index is not a packet PTS of the verified stream", (long long)r->pts_int); return; }
+        if (hits > 1) { snprintf(out->reason, sizeof out->reason, "equal-PTS tie: pictures with pts %lld cannot be told apart", (long long)r->pts_int); return; }
+        ord = hit;
+    }
     out->resolved = true;
-    fill_key(p, r->ordinal, &out->key);
+    fill_key(p, ord, r->pts_int, &out->key);
     snprintf(out->reason, sizeof out->reason, "%s", r->why);
 }
 
@@ -660,6 +730,6 @@ void mkvp_naive_core_key(MKVPlayer *p, MKVIdentity *out) {
     snap_str(&s, out->detail, sizeof out->detail);
     if (ord < 0) { snprintf(out->reason, sizeof out->reason, "no key from core time-pos"); return; }
     out->resolved = true;
-    fill_key(p, ord, &out->key);
+    fill_key(p, ord, p->pts_sorted[ord], &out->key);
     snprintf(out->reason, sizeof out->reason, "core time-pos only");
 }

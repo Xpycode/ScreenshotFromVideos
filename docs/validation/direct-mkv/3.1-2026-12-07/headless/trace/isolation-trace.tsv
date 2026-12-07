@@ -1,0 +1,17 @@
+# in-process fd sampler (proc_pidinfo PROC_PIDLISTFDS + PROC_PIDFDVNODEPATHINFO/SOCKETINFO), period 500 us, 3377 passes, 2651 ms
+kind	path	mode	first_ms	last_ms	samples
+vnode	/dev/null	r	0.0	2650.8	3377
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/isolation/driver.out	w	0.0	2650.8	6754
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/isolation/harness.log	w	0.0	2650.8	3377
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/isolation/actions.tsv	w	0.0	2650.8	3377
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/isolation/measurements.tsv	w	0.0	2650.8	3377
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/isolation/background.tsv	w	0.0	2650.8	3377
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/scripts/isolation.txt	r	0.0	2650.8	3377
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/media/Prüfung fifo/Fixture A – VFR hold.mkv	r	0.8	1350.6	4430
+socket	family=1 type=2		38.3	2650.8	3326
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/default.metallib	r	44.0	2650.8	3318
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/PixelConverter.metallib	r	44.8	2650.8	3317
+vnode	/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data	rw	51.5	2650.8	3308
+vnode	/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list	rw	51.5	2650.8	3308
+other	fdtype=6		546.9	2645.3	88
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/media/Prüfung sidecars/Fixture A – VFR hold.mkv	r	1351.4	2650.0	4396

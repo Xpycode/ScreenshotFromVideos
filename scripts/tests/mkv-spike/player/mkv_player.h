@@ -19,11 +19,15 @@ typedef struct MKVPlayer MKVPlayer;
 typedef struct {
     int64_t generation;
     int stream_index;
-    int64_t ordinal;     // index in presentation (PTS-sorted) order of the verified stream's packets
+    int64_t ordinal;     // index in presentation (PTS-sorted) order of the verified stream's packets;
+                         // MKVP_ORDINAL_PENDING (-1) while the packet index is suspended (task 3.1): the key is
+                         // then generation + stream + integer PTS/time base, and the ordinal is resolved later
     int64_t pts;         // integer PTS in time_base units (container timeline, not rebased)
     int tb_num, tb_den;  // stream time base
     int64_t clip_us;     // clip-zero time of the picture: pts * tb - clip origin, microseconds
 } MKVKey;
+
+#define MKVP_ORDINAL_PENDING (-1)
 
 typedef struct {
     bool resolved;       // false: identity not established; reason says why
@@ -50,6 +54,16 @@ typedef void (*MKVLogFn)(void *ctx, const char *line);
 // Returns NULL and fills err on failure, including when the loaded libmpv does not fill the drawn-frame tag
 // (an unpatched library ignores the parameter; checked with one render call before the file is loaded).
 MKVPlayer *mkvp_open(const char *path, int64_t generation, MKVLogFn log, void *log_ctx, char *err, size_t errlen);
+// Task 3.1: open with the full packet index suspended (MKVP_OPEN_DEFER_INDEX). Only the stream headers are read
+// (avformat_find_stream_info) to select and verify the track; the first picture is shown without the index. Keys
+// carry the integer PTS (tag pts on the stream's tick grid, within a quarter tick) and MKVP_ORDINAL_PENDING until
+// mkvp_build_index() runs; after that, identify() resolves the ordinal by exact PTS (equal-PTS tie: UNRESOLVED).
+#define MKVP_OPEN_DEFER_INDEX 1u
+MKVPlayer *mkvp_open_ex(const char *path, int64_t generation, unsigned flags, MKVLogFn log, void *log_ctx, char *err,
+                        size_t errlen);
+// Build the suspended packet index now (own AVFormatContext, pump thread). 0 on success. No-op when already built.
+int mkvp_build_index(MKVPlayer *p);
+bool mkvp_index_ready(const MKVPlayer *p);
 void mkvp_close(MKVPlayer *p);
 
 // Verified track facts (from libavformat), for logs and cross-checks.

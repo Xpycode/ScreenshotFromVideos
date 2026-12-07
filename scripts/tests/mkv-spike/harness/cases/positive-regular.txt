@@ -1,0 +1,7 @@
+# Positive control (MKV_SPIKE_SIDECAR_POSITIVE_CONTROL=1: sidecar loading ON). The trace must see the .mka.
+trace-start 500
+open $REG_DIR/$BASE.mkv
+settle
+copy P01-positive-control want=0
+close
+trace-stop $OUT/trace.tsv

@@ -1,0 +1,18 @@
+first-picture	rep=0	native-avplayer	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture A – VFR hold.mov	first_picture_ms=228.14	display_pts_ms=0.0	paused-preroll
+first-picture	rep=1	native-avplayer	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture A – VFR hold.mov	first_picture_ms=13.34	display_pts_ms=0.0	paused-preroll
+first-picture	rep=2	native-avplayer	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture A – VFR hold.mov	first_picture_ms=16.41	display_pts_ms=0.0	paused-preroll
+first-picture	rep=3	native-avplayer	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture A – VFR hold.mov	first_picture_ms=12.68	display_pts_ms=0.0	paused-preroll
+seek	native-avplayer	target_ms=400	seek_to_new_picture_ms=2.56	seek_completion_ms=2.47	display_pts_ms=400.0
+seek	native-avplayer	target_ms=2400	seek_to_new_picture_ms=3.24	seek_completion_ms=2.99	display_pts_ms=2400.0
+seek	native-avplayer	target_ms=2900	seek_to_new_picture_ms=3.29	seek_completion_ms=3.02	display_pts_ms=2900.0
+seek	native-avplayer	target_ms=0	seek_to_new_picture_ms=1.88	seek_completion_ms=1.98	display_pts_ms=0.0
+seek	native-avplayer	target_ms=2433	seek_to_new_picture_ms=3.23	seek_completion_ms=3.26	display_pts_ms=2433.0
+seek	native-avplayer	target_ms=400	seek_to_new_picture_ms=2.01	seek_completion_ms=2.08	display_pts_ms=400.0
+seek	native-avplayer	target_ms=2900	seek_to_new_picture_ms=2.56	seek_completion_ms=2.64	display_pts_ms=2900.0
+read	native-imagegenerator	target_ms=400	ms=6.76	size=320x240	actual_ms=400.0
+read	native-imagegenerator	target_ms=2400	ms=7.00	size=320x240	actual_ms=2400.0
+read	native-imagegenerator	target_ms=2900	ms=11.21	size=320x240	actual_ms=2900.0
+read	native-imagegenerator	target_ms=0	ms=6.53	size=320x240	actual_ms=0.0
+read	native-imagegenerator	target_ms=2433	ms=8.17	size=320x240	actual_ms=2433.0
+read	native-imagegenerator	target_ms=400	ms=6.36	size=320x240	actual_ms=400.0
+read	native-imagegenerator	target_ms=2900	ms=12.24	size=320x240	actual_ms=2900.0

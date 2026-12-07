@@ -1,0 +1,4 @@
+# Positive control for the FIFO detector: with sidecar loading ON, mpv opens the sidecar FIFO (and then waits on
+# the empty pipe, so the open is expected to time out). The detector must record the hit.
+fifo-watch $FIFOS
+open $FIFO_DIR/$BASE.mkv

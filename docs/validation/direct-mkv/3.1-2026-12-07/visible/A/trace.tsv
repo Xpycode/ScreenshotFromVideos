@@ -1,0 +1,24 @@
+# in-process fd sampler (proc_pidinfo PROC_PIDLISTFDS + PROC_PIDFDVNODEPATHINFO/SOCKETINFO), period 1000 us, 38458 passes, 78872 ms
+kind	path	mode	first_ms	last_ms	samples
+vnode	/dev/null	r	0.1	78871.9	38458
+vnode	/dev/null	rw	0.1	78871.9	76916
+vnode	/Users/atlas/mkv-spike-3.1/A/harness.log	w	0.1	78871.9	38458
+vnode	/Users/atlas/mkv-spike-3.1/A/actions.tsv	w	0.1	78871.9	38458
+vnode	/Users/atlas/mkv-spike-3.1/A/background.tsv	w	0.1	78871.9	38458
+vnode	/Users/atlas/mkv-spike-3.1-media/Prüfung clips/Fixture A – VFR hold.mkv	r	5585.6	76559.0	100894
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/MacOS/AppleMetalOpenGLRenderer	r	5592.7	5592.7	1
+socket	family=1 type=2		5594.3	78871.9	35493
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/default.metallib	r	5595.8	78871.9	35492
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/PixelConverter.metallib	r	5597.3	78871.9	35491
+vnode	/private/var/folders/lk/2ps2_lp115j_h1w6r71bzwdc0000gp/C/com.lucesumbrarum.ScreenshotFromVideos.mkvspike.harness/com.apple.metal/16777235_530/functions.list	rw	5605.0	78871.9	35486
+vnode	/private/var/folders/lk/2ps2_lp115j_h1w6r71bzwdc0000gp/C/com.lucesumbrarum.ScreenshotFromVideos.mkvspike.harness/com.apple.metal/16777235_530/functions.data	rw	5605.0	78871.9	35486
+vnode	/System/Library/Frameworks/QuartzCore.framework/Versions/A/Resources/default.metallib	r	8149.3	78871.9	34090
+vnode	/Users/atlas/mkv-spike-3.1/A		18020.6	73202.0	11
+vnode	/Users/atlas/mkv-spike-3.1/A/step	rw	18020.6	61634.8	4
+vnode	/Users/atlas/mkv-spike-3.1/A/step.sb-509a0682-88PuLP	rw	26045.9	26045.9	1
+vnode	/Users/atlas/mkv-spike-3.1/A/step.sb-509a0682-wlI6yD	rw	30291.1	30291.1	1
+vnode	/Users/atlas/mkv-spike-3.1/A/step.sb-509a0682-n6XHTn	rw	52770.7	52770.7	1
+vnode	/Users/atlas/mkv-spike-3.1/A/step.sb-509a0682-Eg1R2e	rw	59405.0	59405.0	1
+vnode	/Users/atlas/mkv-spike-3.1/A/step.sb-509a0682-1jMeLd	rw	69956.2	69956.2	1
+vnode	/Users/atlas/mkv-spike-3.1-media/Prüfung clips/Fixture B – offset tracks.mkv	r	72972.8	78871.9	8595
+vnode	/Users/atlas/mkv-spike-3.1/A/step.sb-509a0682-6n3R8v	rw	73202.0	73202.0	1

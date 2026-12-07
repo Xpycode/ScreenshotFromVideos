@@ -1,0 +1,15 @@
+# Fixture B with its audio track on (MKV_SPIKE_AUDIO=yes): the final picture at end of file is copied.
+trace-start 1000
+open $CLIP_B
+settle
+seek 2999
+settle
+copy C01-final-with-audio want=2
+seek 500
+settle
+play
+pump 4200
+copy C02-after-play-to-end-with-audio want=2
+pause
+close
+trace-stop $OUT/trace.tsv

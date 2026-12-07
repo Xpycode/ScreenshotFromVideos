@@ -1,0 +1,27 @@
+# Latency (recorded, no thresholds). Player only for first picture; seeks on a paused session, update-driven host.
+measure-open M-A-built-1 $CLIP_A
+measure-open M-A-built-2 $CLIP_A
+measure-open M-A-built-3 $CLIP_A
+measure-open M-A-suspended-1 $CLIP_A defer
+measure-open M-A-suspended-2 $CLIP_A defer
+measure-open M-A-suspended-3 $CLIP_A defer
+measure-open M-B-built-1 $CLIP_B
+measure-open M-B-suspended-1 $CLIP_B defer
+open $CLIP_A
+settle
+measure-seek S-A-400 400
+measure-seek S-A-2400 2400
+measure-seek S-A-2900 2900
+measure-seek S-A-0 0
+measure-seek S-A-2433 2433
+measure-seek S-A-400b 400
+measure-seek S-A-2900b 2900
+copy MA1-copy-read-timing want=29
+close
+open $CLIP_B
+settle
+measure-seek S-B-1000 1000
+measure-seek S-B-3000 3000
+measure-seek S-B-500 500
+copy MB1-copy-read-timing want=0
+close

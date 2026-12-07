@@ -1,0 +1,18 @@
+# in-process fd sampler (proc_pidinfo PROC_PIDLISTFDS + PROC_PIDFDVNODEPATHINFO/SOCKETINFO), period 500 us, 1426 passes, 1177 ms
+kind	path	mode	first_ms	last_ms	samples
+vnode	/dev/null	r	0.0	1177.0	1426
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/positive-sidecars/driver.out	w	0.0	1177.0	2852
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/positive-sidecars/harness.log	w	0.0	1177.0	1426
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/positive-sidecars/actions.tsv	w	0.0	1177.0	1426
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/positive-sidecars/measurements.tsv	w	0.0	1177.0	1426
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/positive-sidecars/background.tsv	w	0.0	1177.0	1426
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/scripts/positive-sidecars.txt	r	0.0	1177.0	1426
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/media/Prüfung sidecars/Fixture A – VFR hold.mkv	r	0.8	1176.2	2995
+socket	family=1 type=2		34.7	1177.0	1381
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/default.metallib	r	41.7	1177.0	1372
+vnode	/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/PixelConverter.metallib	r	42.5	1177.0	1371
+vnode	/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data	rw	49.5	1177.0	1362
+vnode	/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list	rw	49.5	1177.0	1362
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/media/Prüfung sidecars/Fixture A – VFR hold.mka	r	53.4	1173.8	1353
+vnode	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/media/Prüfung sidecars/Fixture A – VFR hold.srt	r	53.4	53.4	1
+other	fdtype=6		1157.1	1173.0	21

@@ -1,0 +1,16 @@
+Executable=/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/bundle/MKVSpikeHarness.app/Contents/MacOS/MKVSpikeHarness
+Identifier=com.lucesumbrarum.ScreenshotFromVideos.mkvspike.harness
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=515 flags=0x10000(runtime) hashes=8+3 location=embedded
+Signature size=4670
+Authority=Developer ID Application: GREGOR MÜLLER (FDMSRXXN73)
+Authority=Developer ID Certification Authority
+Authority=Apple Root CA
+Signed Time=7. Dec 2026 at 03:20:00
+Info.plist entries=10
+TeamIdentifier=FDMSRXXN73
+Runtime Version=27.2.0
+Sealed Resources version=2 rules=13 files=12
+Internal requirements count=1 size=216
+Total signatures=1
+Chosen signature=1

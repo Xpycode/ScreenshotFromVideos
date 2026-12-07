@@ -1,0 +1,125 @@
+# Task 3.1, Fixture A (VFR, 2 s hold at ordinal 12, B-frames, final picture 29). $CLIP_A / $CLIP_B / $OUT substituted
+# by check.sh. want= is the ordinal the script's own logic implies; the judge checks it against the independent
+# marker verifier, never against anything the harness reports. Every Copy also checks screen = pasteboard = disk.
+trace-start 1000
+# First playback with the full packet index SUSPENDED: keys carry the integer PTS, ordinal pending.
+open $CLIP_A defer
+copy A00-no-picture-yet expect=ERR_UNRESOLVED_IDENTITY
+settle
+copy A01-first-picture-index-suspended want=0
+speed 0.5
+play
+pump 250
+copy A02-playing-index-suspended
+pump 150
+copy A03-playing-index-suspended-2
+pause
+settle
+index
+copy A04-index-built
+# Critical pair: A on screen, request B and hold it; copy while A is visible; release; copy again.
+seek 400
+settle
+copy A05-A-before-hold want=12
+hold
+seek 2400
+sleep 600
+copy A06-pair1-held want=12
+release
+settle
+copy A07-pair1-released want=13
+# Reverse order: B on screen, request A.
+hold
+seek 400
+sleep 600
+copy A08-pair2-reverse-held want=13
+release
+settle
+copy A09-pair2-reverse-released want=12
+# Rapid seek reversals while held; the last request wins after release.
+hold
+seek 2400
+sleep 30
+seek 0
+sleep 30
+seek 2900
+sleep 30
+seek 33
+sleep 300
+copy A10-pair3-reversals-held want=12
+release
+settle
+copy A11-pair3-reversals-released want=1
+# Rapid reversals with the surface running.
+seek 2400
+pump 30
+seek 0
+pump 30
+seek 2900
+pump 30
+seek 33
+settle
+copy A12-reversals-running want=1
+# Long hold (3 s, far beyond mpv's 200 ms promotion wait).
+hold
+seek 2433
+sleep 3000
+copy A13-pair4-long-hold-held want=1
+release
+settle
+copy A14-pair4-long-hold-released want=14
+# Adjacent pictures.
+step -1
+settle
+copy A15-adjacent-13 want=13
+step +1
+settle
+copy A16-adjacent-14 want=14
+seek 2867
+settle
+copy A17-adjacent-28 want=28
+# Final delayed picture across the barrier.
+hold
+seek 2900
+sleep 600
+copy A18-pair5-final-held want=28
+release
+settle
+copy A19-pair5-final-released want=29
+step +1
+settle
+copy A20-final-step-past-end want=29
+# Ordinary playback: Copy while playing; the key is the drawn frame's at the action, latched with the surface.
+seek 0
+settle
+speed 1
+play
+pump 120
+copy A21-playing-1
+pump 90
+copy A22-playing-2
+pump 150
+copy A23-playing-3
+pump 700
+copy A24-playing-4-in-hold
+pause
+settle
+# Background reads on the second reader while the player stays on its picture.
+seek 2400
+settle
+bg-read A25-bg 29,0,13,12,1,28
+copy A26-after-background want=13
+# Replace the clip while a request is pending: the old generation must not publish (pasteboard keeps A26).
+seek 2900
+settle
+request-begin A27-pending-request gate=closed
+replace $CLIP_B
+request-open-gate
+request-finish A27-pending-request expect=ERR_STALE_GENERATION
+stale-key-to-new A28-old-key-to-new-reader
+settle
+copy A29-new-clip-first want=0
+close
+tie-selftest
+trace-stop $OUT/trace.tsv
+images $OUT/images.txt

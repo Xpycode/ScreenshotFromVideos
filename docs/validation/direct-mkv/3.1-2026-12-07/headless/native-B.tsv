@@ -1,0 +1,8 @@
+first-picture	rep=0	native-avplayer	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture B – offset tracks.mp4	first_picture_ms=-1.00	display_pts_ms=-1.0	after-explicit-seek-0
+first-picture	rep=1	native-avplayer	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture B – offset tracks.mp4	first_picture_ms=-1.00	display_pts_ms=-1.0	after-explicit-seek-0
+seek	native-avplayer	target_ms=1000	seek_to_new_picture_ms=48.90	seek_completion_ms=49.20	display_pts_ms=1000.0
+seek	native-avplayer	target_ms=3000	seek_to_new_picture_ms=4.15	seek_completion_ms=4.38	display_pts_ms=3000.0
+seek	native-avplayer	target_ms=500	seek_to_new_picture_ms=3.47	seek_completion_ms=3.50	display_pts_ms=500.0
+read	native-imagegenerator	target_ms=1000	ms=12.35	size=320x240	actual_ms=1000.0
+read	native-imagegenerator	target_ms=3000	ms=15.95	size=320x240	actual_ms=3000.0
+read	native-imagegenerator	target_ms=500	ms=13.17	size=320x240	actual_ms=500.0

@@ -1,0 +1,4 @@
+2b8cb4968cae06a3fb850930867100cb923fb38dcf3a569c7ef35de02413a5e0  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture A – VFR hold.mkv
+98722b0fbe70c800feaf42bed155810ac8e20ffb0af5215d98bf01986bc37fc2  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture B – offset tracks.mkv
+350e0212efc205368d0c9ad1b82e4cb1bb2d162babffc4e087343726f04c9985  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture A – VFR hold.mov
+198f643b0f3e83aba68977ab4e43dca1a22f536ef4fd3464beb3a116cf80479a  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313/Prüfung clips/Fixture B – offset tracks.mp4

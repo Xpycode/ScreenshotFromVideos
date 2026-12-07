@@ -1,0 +1,7 @@
+bg	ordinal=29	pts=2900	status=OK	320x240	peak=537600	ms=2.39	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/A25-bg-029.png
+bg	ordinal=0	pts=0	status=OK	320x240	peak=537600	ms=1.38	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/A25-bg-000.png
+bg	ordinal=13	pts=2400	status=OK	320x240	peak=537600	ms=1.30	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/A25-bg-013.png
+bg	ordinal=12	pts=400	status=OK	320x240	peak=537600	ms=1.08	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/A25-bg-012.png
+bg	ordinal=1	pts=33	status=OK	320x240	peak=537600	ms=1.14	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/A25-bg-001.png
+bg	ordinal=28	pts=2867	status=OK	320x240	peak=537600	ms=1.27	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/evidence/cases/fixture-a/A25-bg-028.png
+bg-summary	A25-bg	reads=6	failed=0	ms=285.9	pumps_during=22	renders_during=0	surface_seq=52->52	key_ordinal=13->13	key_pts=2400->2400

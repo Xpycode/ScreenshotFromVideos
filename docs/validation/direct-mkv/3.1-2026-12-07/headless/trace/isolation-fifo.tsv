@@ -1,0 +1,5 @@
+# FIFO sidecar open detector: write-end open(O_NONBLOCK) every 200 us; a hit means a reader had the FIFO open
+WATCHED	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/media/Prüfung fifo/Fixture A – VFR hold.srt
+WATCHED	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/media/Prüfung fifo/Fixture A – VFR hold.mka
+WATCHED	/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/media/Prüfung fifo/Fixture A – VFR hold.m3u
+HITS	0

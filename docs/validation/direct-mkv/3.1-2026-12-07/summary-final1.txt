@@ -1,0 +1,55 @@
+task 3.1 check started 2026-12-07 03:18:04 CET host=arm64 macOS=27.2
+fixtures: /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-1.1-20261206-2313
+libraries: /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-2.3-20261207-0203
+PASS  no ffmpeg/ffprobe/mpv on the runtime PATH /usr/bin:/bin:/usr/sbin:/sbin (cases run with that PATH; developer PATH: 2 of 3 present, not used)
+PASS  build and sign (evidence/build.log)
+PASS  28 Mach-O files: arm64 + x86_64, minimum macOS 15.0, only @rpath or system load paths (evidence/architecture.txt)
+PASS  codesign --verify --strict --deep: /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0318-final1/bundle/MKVSpikeHarness.app
+PASS  harness app: Developer ID FDMSRXXN73, hardened runtime, no entitlements (library validation on)
+OPEN  x86_64 slices built, signed and inspected statically only: Rosetta is absent on this Mac, runtime load not executed
+PASS  source SHA-256 before the run equals the 1.1 manifest
+== headless cases (offscreen surface, private named pasteboard, runtime PATH /usr/bin:/bin:/usr/sbin:/sbin)
+PASS  fixture-a: driver exit 0 (expected 0)
+PASS  fixture-a: lsof -i polled every 0.25 s: no network sockets
+PASS  fixture-b: driver exit 0 (expected 0)
+PASS  fixture-b: lsof -i polled every 0.25 s: no network sockets
+PASS  fixture-b-audio: driver exit 0 (expected 0)
+PASS  fixture-b-audio: lsof -i polled every 0.25 s: no network sockets
+PASS  isolation: driver exit 0 (expected 0)
+PASS  isolation: lsof -i polled every 0.25 s: no network sockets
+PASS  positive-sidecars: driver exit 0 (expected 0)
+PASS  positive-sidecars: lsof -i polled every 0.25 s: no network sockets
+PASS  positive-fifo-srt: driver exit 1 (expected 1)
+PASS  positive-fifo-srt: lsof -i polled every 0.25 s: no network sockets
+PASS  positive-fifo-mka: driver exit 1 (expected 1)
+PASS  positive-fifo-mka: lsof -i polled every 0.25 s: no network sockets
+PASS  measure: driver exit 0 (expected 0)
+PASS  measure: lsof -i polled every 0.25 s: no network sockets
+PASS  native AVFoundation timing, Fixture A .mov
+PASS  native AVFoundation timing, Fixture B .mp4
+PASS  source SHA-256 unchanged after the run
+PASS  clip copies and sibling controls unchanged after the run
+PASS  no file created or removed next to the clips
+== judge (verifier side: marker-verifier + manifest)
+visible evidence: /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/docs/validation/direct-mkv/3.1-2026-12-07/visible
+INFO  fixture-a: write-mode files: 16 inside the case output folder (logs, PNGs, atomic .partial files); outside it: ['/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data', '/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list']
+INFO  fixture-b: write-mode files: 13 inside the case output folder (logs, PNGs, atomic .partial files); outside it: ['/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data', '/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list']
+INFO  fixture-b-audio: write-mode files: 7 inside the case output folder (logs, PNGs, atomic .partial files); outside it: ['/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data', '/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list']
+INFO  isolation: write-mode files: 5 inside the case output folder (logs, PNGs, atomic .partial files); outside it: ['/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data', '/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list']
+INFO  positive-sidecars: write-mode files: 5 inside the case output folder (logs, PNGs, atomic .partial files); outside it: ['/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data', '/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list']
+PASS  judgement: 106 PASS, 0 FAIL (evidence/judgement.txt, evidence/action-table.tsv)
+== negative controls (mutated copies of the evidence must be rejected)
+PASS  negative control missing-screenshot rejected: FAIL  missing-screenshot A06-pair1-held: missing screen image A06-pair1-held.screen.png
+PASS  negative control incorrect-marker-disk rejected: FAIL  incorrect-marker-disk A06-pair1-held: screen/pasteboard/disk disagree: {'screen': (1, 12), 'pasteboard': (1, 12), 'disk': (1, 13)}; disk marker 
+PASS  negative control incorrect-marker-pasteboard rejected: FAIL  incorrect-marker-pasteboard A15-adjacent-13: screen/pasteboard/disk disagree: {'screen': (1, 13), 'pasteboard': (1, 14), 'disk': (1, 13)}; paste
+PASS  negative control ambiguous-duplicate-rows rejected: FAIL  ambiguous-duplicate-rows A06-pair1-held: ambiguous selection: 2 rows for one action (2 distinct keys)
+PASS  negative control ambiguous-unresolved-ok rejected: FAIL  ambiguous-unresolved-ok A15-adjacent-13: ambiguous selection: OK without an established key and ordinal source
+PASS  negative control refused-but-written rejected: FAIL  refused-but-written A00-no-picture-yet: a file was written although the action had to fail
+PASS  negative control visible-missing-screenshot (V02-copy-first-index-suspended.png) rejected
+== measurements (recorded, no thresholds)
+PASS  measurements: evidence/measurements.md
+PASS  compressed size, matched harness build with and without the embedded frameworks: 24495460 bytes (evidence/size.txt)
+== open gates
+  - x86_64 slices built, signed and inspected statically only: Rosetta is absent on this Mac, runtime load not executed
+SUMMARY failing steps=0; run folder /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0318-final1
+RESULT PASS

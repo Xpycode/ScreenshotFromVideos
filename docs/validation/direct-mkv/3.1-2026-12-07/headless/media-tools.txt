@@ -1,0 +1,3 @@
+ffmpeg runtime-PATH=absent developer-PATH=/opt/homebrew/bin/ffmpeg
+ffprobe runtime-PATH=absent developer-PATH=/opt/homebrew/bin/ffprobe
+mpv runtime-PATH=absent developer-PATH=absent

@@ -1,0 +1,111 @@
+PASS  fixture-a A00-no-picture-yet: refused before writing: ERR_UNRESOLVED_IDENTITY (presented surface has no established key: no picture: the render call drew only the backgr); pasteboard still absent
+PASS  fixture-a A01-first-picture-index-suspended: screen=pasteboard=disk=(1, 0)
+PASS  fixture-a A02-playing-index-suspended: screen=pasteboard=disk=(1, 5)
+PASS  fixture-a A03-playing-index-suspended-2: screen=pasteboard=disk=(1, 7)
+PASS  fixture-a A04-index-built: screen=pasteboard=disk=(1, 8)
+PASS  fixture-a A05-A-before-hold: screen=pasteboard=disk=(1, 12)
+PASS  fixture-a A06-pair1-held: screen=pasteboard=disk=(1, 12)
+PASS  fixture-a A07-pair1-released: screen=pasteboard=disk=(1, 13)
+PASS  fixture-a A08-pair2-reverse-held: screen=pasteboard=disk=(1, 13)
+PASS  fixture-a A09-pair2-reverse-released: screen=pasteboard=disk=(1, 12)
+PASS  fixture-a A10-pair3-reversals-held: screen=pasteboard=disk=(1, 12)
+PASS  fixture-a A11-pair3-reversals-released: screen=pasteboard=disk=(1, 1)
+PASS  fixture-a A12-reversals-running: screen=pasteboard=disk=(1, 1)
+PASS  fixture-a A13-pair4-long-hold-held: screen=pasteboard=disk=(1, 1)
+PASS  fixture-a A14-pair4-long-hold-released: screen=pasteboard=disk=(1, 14)
+PASS  fixture-a A15-adjacent-13: screen=pasteboard=disk=(1, 13)
+PASS  fixture-a A16-adjacent-14: screen=pasteboard=disk=(1, 14)
+PASS  fixture-a A17-adjacent-28: screen=pasteboard=disk=(1, 28)
+PASS  fixture-a A18-pair5-final-held: screen=pasteboard=disk=(1, 28)
+PASS  fixture-a A19-pair5-final-released: screen=pasteboard=disk=(1, 29)
+PASS  fixture-a A20-final-step-past-end: screen=pasteboard=disk=(1, 29)
+PASS  fixture-a A21-playing-1: screen=pasteboard=disk=(1, 3)
+PASS  fixture-a A22-playing-2: screen=pasteboard=disk=(1, 8)
+PASS  fixture-a A23-playing-3: screen=pasteboard=disk=(1, 12)
+PASS  fixture-a A24-playing-4-in-hold: screen=pasteboard=disk=(1, 12)
+PASS  fixture-a A26-after-background: screen=pasteboard=disk=(1, 13)
+PASS  fixture-a A27-pending-request: refused before writing: ERR_STALE_GENERATION (clip replaced: request generation 1, current generation 2; nothing published); pasteboard still (1, 13)
+PASS  fixture-a A28-old-key-to-new-reader: new reader refused the old generation's key with ERR_STALE_GENERATION
+PASS  fixture-a A29-new-clip-first: screen=pasteboard=disk=(3, 0)
+PASS  fixture-b B00-no-picture-yet: refused before writing: ERR_UNRESOLVED_IDENTITY (presented surface has no established key: no picture: the render call drew only the backgr); pasteboard still absent
+PASS  fixture-b B01-first-in-gap: screen=pasteboard=disk=(3, 0)
+PASS  fixture-b B02-second: screen=pasteboard=disk=(3, 1)
+PASS  fixture-b B03-pair1-held: screen=pasteboard=disk=(3, 1)
+PASS  fixture-b B04-pair1-released-final: screen=pasteboard=disk=(3, 2)
+PASS  fixture-b B05-pair2-reverse-held: screen=pasteboard=disk=(3, 2)
+PASS  fixture-b B06-pair2-reverse-released: screen=pasteboard=disk=(3, 0)
+PASS  fixture-b B07-last-picture: screen=pasteboard=disk=(3, 2)
+PASS  fixture-b B08-pair3-long-overlap-held: screen=pasteboard=disk=(3, 2)
+PASS  fixture-b B09-pair3-long-overlap-released: screen=pasteboard=disk=(3, 0)
+PASS  fixture-b B10-playing: screen=pasteboard=disk=(3, 1)
+PASS  fixture-b B11-final-after-play: screen=pasteboard=disk=(3, 2)
+PASS  fixture-b B12-before-replace: screen=pasteboard=disk=(3, 1)
+PASS  fixture-b B13-pending-cancelled: refused before writing: ERR_READ (reader: ERR_CANCELLED; clip replaced (generation 1 -> 2), nothing published); pasteboard still (3, 1)
+PASS  fixture-b B14-old-key-to-new-reader: new reader refused the old generation's key with ERR_STALE_GENERATION
+PASS  fixture-b B15-new-clip: screen=pasteboard=disk=(1, 0)
+PASS  fixture-b-audio C01-final-with-audio: screen=pasteboard=disk=(3, 2)
+PASS  fixture-b-audio C02-after-play-to-end-with-audio: screen=pasteboard=disk=(3, 2)
+PASS  isolation I01-fifo-dir-first: screen=pasteboard=disk=(1, 0)
+PASS  isolation I02-fifo-dir-final: screen=pasteboard=disk=(1, 29)
+PASS  isolation I03-sidecar-dir-first: screen=pasteboard=disk=(1, 0)
+PASS  isolation I04-sidecar-dir-after-play: screen=pasteboard=disk=(1, 12)
+PASS  positive-sidecars P01-positive-control: screen=pasteboard=disk=(1, 0)
+PASS  measure MA1-copy-read-timing: screen=pasteboard=disk=(1, 29)
+PASS  measure MB1-copy-read-timing: screen=pasteboard=disk=(3, 0)
+PASS  visible-A V02-copy-first-index-suspended: screen=pasteboard=disk=(1, 0)
+PASS  visible-A V04-copy-playing-index-suspended: screen=pasteboard=disk=(1, 7)
+PASS  visible-A V07-copy-12: screen=pasteboard=disk=(1, 12)
+PASS  visible-A V09-copy-pair1-held: screen=pasteboard=disk=(1, 12)
+PASS  visible-A V11-copy-pair1-released: screen=pasteboard=disk=(1, 13)
+PASS  visible-A V13-copy-pair2-reverse-held: screen=pasteboard=disk=(1, 13)
+PASS  visible-A V15-copy-pair2-reverse-released: screen=pasteboard=disk=(1, 12)
+PASS  visible-A V17-copy-pair3-reversals-held: screen=pasteboard=disk=(1, 12)
+PASS  visible-A V19-copy-pair3-reversals-released: screen=pasteboard=disk=(1, 1)
+PASS  visible-A V21-copy-pair4-long-hold-held: screen=pasteboard=disk=(1, 1)
+PASS  visible-A V23-copy-pair4-long-hold-released: screen=pasteboard=disk=(1, 14)
+PASS  visible-A V25-copy-adjacent-13: screen=pasteboard=disk=(1, 13)
+PASS  visible-A V28-copy-pair5-final-held: screen=pasteboard=disk=(1, 28)
+PASS  visible-A V30-copy-pair5-final-released: screen=pasteboard=disk=(1, 29)
+PASS  visible-A V32-copy-playing-1: screen=pasteboard=disk=(1, 6)
+PASS  visible-A V34-copy-playing-2: screen=pasteboard=disk=(1, 12)
+PASS  visible-A V38-copy-after-background: screen=pasteboard=disk=(1, 13)
+PASS  visible-A V42-request-finish-stale: refused before writing: ERR_STALE_GENERATION (clip replaced: request generation 1, current generation 2; nothing published); pasteboard still (1, 13)
+PASS  visible-A V43-old-key-to-new-reader: new reader refused the old generation's key with ERR_STALE_GENERATION
+PASS  visible-A V44-copy-new-clip: screen=pasteboard=disk=(3, 0)
+PASS  visible-B W02-copy-no-picture: refused before writing: ERR_UNRESOLVED_IDENTITY (presented surface has no established key: no picture: the render call drew only the backgr); pasteboard still (3, 0)
+PASS  visible-B W04-copy-first: screen=pasteboard=disk=(3, 0)
+PASS  visible-B W07-copy-pair-held: screen=pasteboard=disk=(3, 1)
+PASS  visible-B W09-copy-pair-released-final: screen=pasteboard=disk=(3, 2)
+PASS  visible-B W11-copy-reverse-held: screen=pasteboard=disk=(3, 2)
+PASS  visible-B W13-copy-reverse-released: screen=pasteboard=disk=(3, 0)
+PASS  visible-B W15-copy-playing: screen=pasteboard=disk=(3, 1)
+PASS  visible-B W18-copy-final: screen=pasteboard=disk=(3, 2)
+PASS  background read ordinal 29: marker (1, 29), 320x240
+PASS  background read ordinal 0: marker (1, 0), 320x240
+PASS  background read ordinal 13: marker (1, 13), 320x240
+PASS  background read ordinal 12: marker (1, 12), 320x240
+PASS  background read ordinal 1: marker (1, 1), 320x240
+PASS  background read ordinal 28: marker (1, 28), 320x240
+PASS  player stayed on its picture during 6 background reads: presentation #52 unchanged, key ordinal 13, 22 pumps, 0 renders
+PASS  fixture-a: no network sockets (only AF_UNIX: ['family=1 type=2'])
+PASS  fixture-a: every open file was the selected clip, harness output or a system path (19 paths)
+INFO  fixture-a: write-mode files: 11 inside the case output folder (logs, PNGs, atomic .partial files); outside it: ['/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data', '/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list']
+PASS  fixture-b: no network sockets (only AF_UNIX: ['family=1 type=2'])
+PASS  fixture-b: every open file was the selected clip, harness output or a system path (19 paths)
+INFO  fixture-b: write-mode files: 11 inside the case output folder (logs, PNGs, atomic .partial files); outside it: ['/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data', '/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list']
+PASS  fixture-b-audio: no network sockets (only AF_UNIX: ['family=1 type=2'])
+PASS  fixture-b-audio: every open file was the selected clip, harness output or a system path (13 paths)
+INFO  fixture-b-audio: write-mode files: 6 inside the case output folder (logs, PNGs, atomic .partial files); outside it: ['/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data', '/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list']
+PASS  isolation: no network sockets (only AF_UNIX: ['family=1 type=2'])
+PASS  isolation: every open file was the selected clip, harness output or a system path (13 paths)
+INFO  isolation: write-mode files: 5 inside the case output folder (logs, PNGs, atomic .partial files); outside it: ['/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data', '/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list']
+PASS  positive-sidecars: no network sockets (only AF_UNIX: ['family=1 type=2'])
+PASS  positive-sidecars: positive control: the trace saw the sidecar *Fixture A – VFR hold.mka opened
+INFO  positive-sidecars: write-mode files: 5 inside the case output folder (logs, PNGs, atomic .partial files); outside it: ['/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.data', '/private/var/folders/ly/b2sk443n0hq1_z9mgf4q8f4w0000gn/C/com.apple.metal/16777235_530/functions.list']
+PASS  isolation: FIFO sidecar detector hits 0 (expected 0) []
+PASS  positive-fifo-srt: positive control FIFO hits 1 ['Fixture A – VFR hold.srt']
+PASS  positive-fifo-mka: positive control FIFO hits 1 ['Fixture A – VFR hold.mka']
+PASS  loaded images: 13 from the bundle (hx-cli, libass.9.dylib, libavcodec.63.dylib, libavfilter.12.dylib, libavformat.63.dylib, libavutil.61.dylib, libfreetype.6.dylib, libfribidi.0.dylib, libharfbuzz.0.dylib, libmpv.2.dylib, libplacebo.387.dylib, libswresample.7.dylib, libswscale.10.dylib); all others /usr/lib or /System
+PASS  loaded images: 13 from the bundle (hx-cli, libass.9.dylib, libavcodec.63.dylib, libavfilter.12.dylib, libavformat.63.dylib, libavutil.61.dylib, libfreetype.6.dylib, libfribidi.0.dylib, libharfbuzz.0.dylib, libmpv.2.dylib, libplacebo.387.dylib, libswresample.7.dylib, libswscale.10.dylib); all others /usr/lib or /System
+PASS  loaded images: 13 from the bundle (hx-cli, libass.9.dylib, libavcodec.63.dylib, libavfilter.12.dylib, libavformat.63.dylib, libavutil.61.dylib, libfreetype.6.dylib, libfribidi.0.dylib, libharfbuzz.0.dylib, libmpv.2.dylib, libplacebo.387.dylib, libswresample.7.dylib, libswscale.10.dylib); all others /usr/lib or /System
+PASS  tie self-test: tied PTS refused as ambiguous, absent PTS refused, unique PTS resolved

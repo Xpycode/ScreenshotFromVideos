@@ -1,0 +1,1 @@
+Executable=/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-spike/run-3.1-20261207-0319-final2/bundle/MKVSpikeHarness.app/Contents/MacOS/MKVSpikeHarness
