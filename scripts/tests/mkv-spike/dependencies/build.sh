@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Build the pinned libmpv + FFmpeg stack for the direct-MKV spike (task 1.2).
+# Build the pinned libmpv + FFmpeg stack for the direct-MKV spike (task 1.2; task 2.3 adds
+# the libmpv drawn-frame patch).
 #
 # Usage: build.sh RUN_DIR [stage ...]
 #   stages (default: all, in order):
 #     fetch      download every archive in sources.lock into RUN/downloads and verify SHA-256
-#     extract    unpack sources into RUN/src (fresh copy per arch: RUN/src/<arch>/<name>)
+#     extract    unpack sources into RUN/src (fresh copy per arch: RUN/src/<arch>/<name>), then
+#                apply every `patch` row of sources.lock (SHA-256 checked, must apply exactly:
+#                no fuzz, no offset, no failed or skipped hunk; otherwise the build stops)
 #     ffmpeg freetype fribidi harfbuzz libass libplacebo mpv
 #                build + install each component for arm64 and x86_64 into RUN/prefix/<arch>
 #     universal  lipo the per-arch dylibs into RUN/universal/lib, rewrite install names to @rpath
@@ -38,7 +41,9 @@ export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin"   # tools only (me
 
 log() { printf '\n==> %s\n' "$*"; }
 
-lock_rows() { grep -v '^#' "$HERE/sources.lock" | grep -v '^[[:space:]]*$'; }
+all_rows() { grep -v '^#' "$HERE/sources.lock" | grep -v '^[[:space:]]*$'; }
+lock_rows() { all_rows | awk -F'\t' '$1 != "patch"'; }   # downloadable archives
+patch_rows() { all_rows | awk -F'\t' '$1 == "patch"'; } # patch<TAB>component<TAB>file<TAB>sha256<TAB>purpose
 lock_field() { lock_rows | awk -F'\t' -v n="$1" -v f="$2" '$1==n {print $f}'; }
 
 stage_fetch() {
@@ -63,6 +68,7 @@ unpack() {
 }
 
 stage_extract() {
+  rm -f "$RUN/logs/patches-applied.tsv"
   for arch in "${ARCHS[@]}"; do
     for name in ffmpeg mpv libplacebo libass freetype harfbuzz fribidi; do
       unpack "$name" "$RUN/src/$arch/$name"
@@ -74,7 +80,29 @@ stage_extract() {
     unpack markupsafe "$pl/markupsafe"
     unpack fast_float "$pl/fast_float"
     unpack vulkan-headers "$pl/Vulkan-Headers"   # needed even with -Dvulkan=disabled (src/vulkan/stubs.c)
+    apply_patches "$arch"
   done
+}
+
+# Apply the pinned source patches to RUN/src/ARCH. Any deviation from an exact apply fails.
+apply_patches() {
+  local arch="$1" kind comp file sha purpose pf dir out
+  mkdir -p "$RUN/logs"
+  while IFS=$'\t' read -r kind comp file sha purpose; do
+    pf="$HERE/$file"; dir="$RUN/src/$arch/$comp"
+    log "patch $comp ($arch): $file"
+    echo "$sha  $pf" | shasum -a 256 -c - || { echo "patch hash mismatch: $pf" >&2; return 1; }
+    [ -d "$dir" ] || { echo "patch target missing: $dir" >&2; return 1; }
+    out="$RUN/logs/patch-$comp-$arch-$(basename "$file").log"
+    if ! (cd "$dir" && /usr/bin/patch -p1 -F0 -N --dry-run -i "$pf") > "$out.dry" 2>&1 \
+       || grep -qiE 'fuzz|offset|fail|ignor|reject|skip' "$out.dry"; then
+      cat "$out.dry" >&2; echo "patch does not apply cleanly: $file ($arch)" >&2; return 1
+    fi
+    (cd "$dir" && /usr/bin/patch -p1 -F0 -N -i "$pf") > "$out" 2>&1 || { cat "$out" >&2; return 1; }
+    if grep -qiE 'fuzz|offset|fail|ignor|reject|skip' "$out"; then cat "$out" >&2; return 1; fi
+    cat "$out"
+    printf '%s\t%s\t%s\t%s\n' "$arch" "$comp" "$file" "$sha" >> "$RUN/logs/patches-applied.tsv"
+  done < <(patch_rows)
 }
 
 prefix_of() { echo "$RUN/prefix/$1"; }

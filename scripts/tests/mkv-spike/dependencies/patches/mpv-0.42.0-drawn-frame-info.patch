@@ -1,0 +1,175 @@
+mpv 0.42.0 local patch: MPV_RENDER_PARAM_DRAWN_FRAME_INFO (ScreenshotFromVideos MKV spike, task 2.3)
+
+Adds one output render parameter so the host learns which frame each
+mpv_render_context_render() call draws: flags (filled / picture / pts valid /
+mpv redraw / same picture as previous call / skipped), vo_frame.frame_id and
+the picture's pts. Filled under ctx->lock from the same vo_frame the call
+selects. Existing parameters are unchanged. Applied by build.sh with
+`patch -p1` in src/<arch>/mpv; SHA-256 pinned in sources.lock.
+License: modification of LGPL-2.1-or-later code (mpv built with -Dgpl=false).
+
+--- a/include/mpv/render.h
++++ b/include/mpv/render.h
+@@ -435,9 +435,29 @@
+      * Type: mpv_d3d11_fbo*
+      */
+     MPV_RENDER_PARAM_D3D11_FBO = 22,
++    /**
++     * Local patch (not upstream mpv): report which video frame this call
++     * draws. Valid for mpv_render_context_render(); ignored elsewhere.
++     *
++     * Type: mpv_render_drawn_frame_info* (output; owned by the caller)
++     *
++     * Unlike every other parameter, mpv WRITES to the pointed-to struct:
++     * mpv_render_context_render() fills it in before it returns. The struct
++     * is only read by the caller after the call; mpv keeps no reference to
++     * it. The fields are valid only if the call returned >= 0 (an error
++     * return can leave it unwritten). A library without this patch ignores
++     * the parameter silently, so zero-initialize the struct and test
++     * MPV_RENDER_DRAWN_FRAME_FILLED.
++     */
++    MPV_RENDER_PARAM_DRAWN_FRAME_INFO = 23,
+ } mpv_render_param_type;
+ 
+ /**
++ * Compile-time marker for the local MPV_RENDER_PARAM_DRAWN_FRAME_INFO patch.
++ */
++#define MPV_RENDER_HAS_DRAWN_FRAME_INFO 1
++
++/**
+  * For backwards compatibility with the old naming of
+  * MPV_RENDER_PARAM_DRM_DRAW_SURFACE_SIZE
+  */
+@@ -555,8 +575,84 @@
+      */
+     int64_t target_time;
+ } mpv_render_frame_info;
++
++/**
++ * Flags used in mpv_render_drawn_frame_info.flags (local patch).
++ */
++typedef enum mpv_render_drawn_frame_flag {
++    /**
++     * Always set by a libmpv that implements MPV_RENDER_PARAM_DRAWN_FRAME_INFO.
++     * If unset after a successful render call, the library lacks the patch.
++     */
++    MPV_RENDER_DRAWN_FRAME_FILLED         = 1 << 0,
++    /**
++     * Set if the call selected a video picture. If unset ("no picture"), no
++     * picture was available (nothing decoded yet, or the frame was dropped
++     * by a seek, reset, reconfig or VO teardown) and the renderer drew only
++     * the background (and OSD); frame_id and pts are then 0.
++     */
++    MPV_RENDER_DRAWN_FRAME_PICTURE        = 1 << 1,
++    /**
++     * Set if pts holds the picture's timestamp. Unset if the picture has no
++     * timestamp; pts is then 0, not a real time. Implies PICTURE.
++     */
++    MPV_RENDER_DRAWN_FRAME_PTS            = 1 << 2,
++    /**
++     * mpv's own "redraw" flag on the selected frame: no new frame was queued
++     * for this call (the current frame is drawn again) or the core queued a
++     * redraw request (e.g. while paused). This is NOT a statement about the
++     * picture's identity: after mpv dropped a frame that the render thread
++     * was too slow to take, the next call draws that frame for the first
++     * time and still has this flag. Use SAME_PICTURE and frame_id instead.
++     */
++    MPV_RENDER_DRAWN_FRAME_REDRAW         = 1 << 3,
++    /**
++     * Set if the picture has the same frame_id as the picture selected by the
++     * previous mpv_render_context_render() call on this context (with or
++     * without this parameter). Unset if the previous call had no picture or
++     * the video output was recreated in between. Implies PICTURE.
++     */
++    MPV_RENDER_DRAWN_FRAME_SAME_PICTURE   = 1 << 4,
++    /**
++     * MPV_RENDER_PARAM_SKIP_RENDERING was set: the frame was taken (mpv
++     * considers it rendered) but nothing was drawn to the target.
++     */
++    MPV_RENDER_DRAWN_FRAME_SKIPPED        = 1 << 5,
++} mpv_render_drawn_frame_flag;
+ 
+ /**
++ * The frame drawn by one mpv_render_context_render() call (local patch).
++ * Filled through MPV_RENDER_PARAM_DRAWN_FRAME_INFO.
++ *
++ * The fields are taken from the frame object the call renders, at the moment
++ * the call selects it and under the same lock, so they describe exactly what
++ * this call draws (with interpolation off; with "interpolation=yes" the
++ * output can blend neighbouring frames and only the main picture is named).
++ */
++typedef struct mpv_render_drawn_frame_info {
++    /**
++     * A bitset of mpv_render_drawn_frame_flag values.
++     */
++    uint64_t flags;
++    /**
++     * mpv's ID of the drawn picture (vo_frame.frame_id): never 0 for a
++     * picture, strictly increasing for new pictures, unchanged for redraws.
++     * Unique only while the video output exists (IDs restart when mpv
++     * recreates it); IDs also jump on seeks and resets, so a gap does not by
++     * itself mean a dropped frame. 0 if PICTURE is unset.
++     */
++    uint64_t frame_id;
++    /**
++     * Presentation timestamp of the drawn picture in seconds (mp_image pts):
++     * the player timeline that "time-pos" uses. With "rebase-start-time=no"
++     * and a plain file (no EDL, ordered chapters or timeline) this is the
++     * container's own timestamp. Valid only if MPV_RENDER_DRAWN_FRAME_PTS
++     * is set, 0 otherwise.
++     */
++    double pts;
++} mpv_render_drawn_frame_info;
++
++/**
+  * Initialize the renderer state. Depending on the backend used, this will
+  * access the underlying GPU API and initialize its own objects.
+  *
+--- a/video/out/vo_libmpv.c
++++ b/video/out/vo_libmpv.c
+@@ -91,6 +91,7 @@
+     bool redrawing;                 // next_frame was a redraw request
+     int64_t flip_count;
+     struct vo_frame *cur_frame;
++    uint64_t drawn_frame_id;        // frame_id the last render call drew (0: none)
+     struct mp_image_params img_params;
+     int vp_w, vp_h;
+     bool flip;
+@@ -402,6 +403,29 @@
+     if (!frame)
+         frame = &dummy;
+ 
++    // Describe the frame selected above, under the same lock (local patch).
++    uint64_t drawn_id = frame->current ? frame->frame_id : 0;
++    mpv_render_drawn_frame_info *drawn =
++        get_mpv_render_param(params, MPV_RENDER_PARAM_DRAWN_FRAME_INFO, NULL);
++    if (drawn) {
++        *drawn = (mpv_render_drawn_frame_info){
++            .flags = MPV_RENDER_DRAWN_FRAME_FILLED |
++                     (frame->redraw ? MPV_RENDER_DRAWN_FRAME_REDRAW : 0) |
++                     (do_render ? 0 : MPV_RENDER_DRAWN_FRAME_SKIPPED),
++        };
++        if (frame->current) {
++            drawn->flags |= MPV_RENDER_DRAWN_FRAME_PICTURE;
++            if (drawn_id && drawn_id == ctx->drawn_frame_id)
++                drawn->flags |= MPV_RENDER_DRAWN_FRAME_SAME_PICTURE;
++            drawn->frame_id = drawn_id;
++            if (frame->current->pts != MP_NOPTS_VALUE) {
++                drawn->flags |= MPV_RENDER_DRAWN_FRAME_PTS;
++                drawn->pts = frame->current->pts;
++            }
++        }
++    }
++    ctx->drawn_frame_id = drawn_id;
++
+     mp_mutex_unlock(&ctx->lock);
+ 
+     MP_STATS(ctx, "glcb-render");
+@@ -697,6 +721,7 @@
+     ctx->need_resize = true;
+     ctx->need_update_external = true;
+     ctx->need_reset = true;
++    ctx->drawn_frame_id = 0; // frame IDs restart with the next VO
+     ctx->vo = NULL;
+ 
+     // The following do not normally need ctx->lock, however, ctx itself may

@@ -6,11 +6,15 @@
 //   * FFmpeg  : matroska demuxer, H.264 decoder (required), HEVC/AAC decoders (reported),
 //               avformat_open_input on a tiny hand-built Matroska header written to a path
 //               with spaces and non-ASCII characters (required), optional real MKV argument.
+// Task 2.3: with a real MKV argument, also exercises the patched MPV_RENDER_PARAM_DRAWN_FRAME_INFO
+// on a software render context: "no picture" before any file, then the file's first picture
+// (paused), then a redraw of that same picture.
 // Then dumps every loaded Mach-O image (the runtime loaded-image receipt) so a checker can
 // prove libmpv and the probe resolved the same bundled libav* images.
 //
 // Usage: mkv-probe SCRATCH_DIR [optional.mkv]
-// Output lines: "RESULT <key> <ok|fail|info> <detail>", "IMAGE <index> <path>", "SUMMARY ...".
+// Output lines: "RESULT <key> <ok|fail|info> <detail>", "IMAGE <index> <path>", "SUMMARY ...",
+//               "DRAWN <step> rc=<n> flags=0x<hex> [names] frame_id=<n> pts=<sec|none>".
 // Exit status: 0 when every required check passed, 1 otherwise.
 
 #include <dlfcn.h>
@@ -135,6 +139,136 @@ static void *gl_proc(void *ctx, const char *name) {
     return gl ? dlsym(gl, name) : NULL;
 }
 
+// ---- task 2.3: drawn-frame info on a software render context ---------------------------
+enum { DW = 320, DH = 240 };
+static unsigned char g_px[DW * DH * 4];
+
+static int sw_render(mpv_render_context *r, mpv_render_drawn_frame_info *info) {
+    int size[2] = {DW, DH}, no_block = 0;
+    size_t stride = DW * 4;
+    mpv_render_param p[] = {
+        {MPV_RENDER_PARAM_SW_SIZE, size},
+        {MPV_RENDER_PARAM_SW_FORMAT, "rgb0"},
+        {MPV_RENDER_PARAM_SW_STRIDE, &stride},
+        {MPV_RENDER_PARAM_SW_POINTER, g_px},
+        {MPV_RENDER_PARAM_BLOCK_FOR_TARGET_TIME, &no_block},
+        {info ? MPV_RENDER_PARAM_DRAWN_FRAME_INFO : MPV_RENDER_PARAM_INVALID, info},
+        {MPV_RENDER_PARAM_INVALID, NULL},
+    };
+    if (info) *info = (mpv_render_drawn_frame_info){0};
+    memset(g_px, 0x55, sizeof g_px);   // poison: a real draw overwrites every pixel
+    return mpv_render_context_render(r, p);
+}
+
+static void print_drawn(const char *step, int rc, const mpv_render_drawn_frame_info *d) {
+    static const struct { uint64_t bit; const char *name; } names[] = {
+        {MPV_RENDER_DRAWN_FRAME_FILLED, "FILLED"}, {MPV_RENDER_DRAWN_FRAME_PICTURE, "PICTURE"},
+        {MPV_RENDER_DRAWN_FRAME_PTS, "PTS"}, {MPV_RENDER_DRAWN_FRAME_REDRAW, "REDRAW"},
+        {MPV_RENDER_DRAWN_FRAME_SAME_PICTURE, "SAME_PICTURE"},
+        {MPV_RENDER_DRAWN_FRAME_SKIPPED, "SKIPPED"},
+    };
+    char set[160] = "";
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; i++)
+        if (d->flags & names[i].bit) { strcat(set, set[0] ? "," : ""); strcat(set, names[i].name); }
+    unsigned long white = 0, poison = 0;
+    for (size_t i = 0; i < sizeof g_px; i += 4) {
+        if (g_px[i] > 200 && g_px[i + 1] > 200 && g_px[i + 2] > 200) white++;
+        if (g_px[i] == 0x55 && g_px[i + 1] == 0x55 && g_px[i + 2] == 0x55) poison++;
+    }
+    char pts[48] = "none";
+    if (d->flags & MPV_RENDER_DRAWN_FRAME_PTS) snprintf(pts, sizeof pts, "%.6f", d->pts);
+    printf("DRAWN %s rc=%d flags=0x%llx [%s] frame_id=%llu pts=%s white_px=%lu untouched_px=%lu\n",
+           step, rc, (unsigned long long)d->flags, set, (unsigned long long)d->frame_id, pts,
+           white, poison);
+}
+
+// Poll until mpv has a new frame for the render context (or the file failed / timed out).
+static int wait_for_frame(mpv_handle *mpv, mpv_render_context *r, int want_idle, double timeout_s) {
+    for (int i = 0; i < (int)(timeout_s * 500); i++) {
+        for (;;) {
+            mpv_event *ev = mpv_wait_event(mpv, 0);
+            if (ev->event_id == MPV_EVENT_NONE) break;
+            if (ev->event_id == MPV_EVENT_END_FILE) {
+                mpv_event_end_file *ef = ev->data;
+                printf("HOST mpv end-file reason=%d error=%s\n", ef->reason, mpv_error_string(ef->error));
+                if (ef->error < 0) return 0;
+            }
+            if (ev->event_id == MPV_EVENT_IDLE && want_idle) return 1;
+            if (ev->event_id == MPV_EVENT_LOG_MESSAGE) {
+                mpv_event_log_message *lm = ev->data;
+                printf("MPVLOG %s %s: %s", lm->level, lm->prefix, lm->text);
+            }
+        }
+        if (!want_idle && (mpv_render_context_update(r) & MPV_RENDER_UPDATE_FRAME)) return 1;
+        usleep(2000);
+    }
+    return 0;
+}
+
+static void drawn_frame_test(mpv_handle *mpv, const char *file) {
+    mpv_render_param sw[] = {
+        {MPV_RENDER_PARAM_API_TYPE, (void *)MPV_RENDER_API_TYPE_SW},
+        {MPV_RENDER_PARAM_INVALID, NULL},
+    };
+    mpv_render_context *r = NULL;
+    int rc = mpv_render_context_create(&r, mpv, sw);
+    if (rc < 0) { result("mpv.drawn.context", 0, 1, "%s", mpv_error_string(rc)); return; }
+    mpv_render_drawn_frame_info d0, d1, d2, d3, d4;
+    uint64_t want;
+
+    // 1. No file loaded yet: the call must report "no picture".
+    rc = sw_render(r, &d0); print_drawn("before_first_frame", rc, &d0);
+    want = MPV_RENDER_DRAWN_FRAME_FILLED;
+    result("mpv.drawn.no_picture", rc >= 0 && d0.flags == want && d0.frame_id == 0, 1,
+           "before any file: rc=%d flags=0x%llx frame_id=%llu", rc,
+           (unsigned long long)d0.flags, (unsigned long long)d0.frame_id);
+
+    // 2. Load the file paused and render its first picture.
+    const char *cmd[] = {"loadfile", file, NULL};
+    rc = mpv_command(mpv, cmd);
+    if (rc < 0 || !wait_for_frame(mpv, r, 0, 10.0)) {
+        result("mpv.drawn.first_picture", 0, 1, "no frame within 10 s (loadfile rc=%s) for \"%s\"",
+               mpv_error_string(rc), file);
+        mpv_render_context_free(r);
+        return;
+    }
+    rc = sw_render(r, &d1); print_drawn("first_picture", rc, &d1);
+    want = MPV_RENDER_DRAWN_FRAME_FILLED | MPV_RENDER_DRAWN_FRAME_PICTURE | MPV_RENDER_DRAWN_FRAME_PTS;
+    result("mpv.drawn.first_picture", rc >= 0 && (d1.flags & want) == want && d1.frame_id != 0 &&
+           !(d1.flags & MPV_RENDER_DRAWN_FRAME_SAME_PICTURE), 1,
+           "paused \"%s\": flags=0x%llx frame_id=%llu pts=%.6f", file,
+           (unsigned long long)d1.flags, (unsigned long long)d1.frame_id, d1.pts);
+    char *tp = mpv_get_property_string(mpv, "time-pos");
+    printf("HOST mpv time-pos-at-first-picture=%s\n", tp ? tp : "?");
+    mpv_free(tp);
+
+    // 3. Render again with no new frame: same picture, flagged as a redraw.
+    rc = sw_render(r, &d2); print_drawn("second_render", rc, &d2);
+    want = MPV_RENDER_DRAWN_FRAME_FILLED | MPV_RENDER_DRAWN_FRAME_PICTURE |
+           MPV_RENDER_DRAWN_FRAME_REDRAW | MPV_RENDER_DRAWN_FRAME_SAME_PICTURE;
+    result("mpv.drawn.redraw", rc >= 0 && (d2.flags & want) == want && d2.frame_id == d1.frame_id &&
+           d2.pts == d1.pts, 1, "flags=0x%llx frame_id=%llu (first %llu)",
+           (unsigned long long)d2.flags, (unsigned long long)d2.frame_id,
+           (unsigned long long)d1.frame_id);
+
+    // 4. A call without the parameter behaves as before; tracking still sees it.
+    rc = sw_render(r, NULL);
+    printf("DRAWN without_param rc=%d\n", rc);
+    rc = sw_render(r, &d3); print_drawn("after_call_without_param", rc, &d3);
+    result("mpv.drawn.without_param", rc >= 0 && (d3.flags & want) == want &&
+           d3.frame_id == d1.frame_id, 1, "flags=0x%llx frame_id=%llu",
+           (unsigned long long)d3.flags, (unsigned long long)d3.frame_id);
+
+    // 5. Stop: the video output goes away, so the next call has no picture again (reported).
+    const char *stop[] = {"stop", NULL};
+    mpv_command(mpv, stop);
+    int idle = wait_for_frame(mpv, r, 1, 5.0);
+    rc = sw_render(r, &d4); print_drawn("after_stop", rc, &d4);
+    result("mpv.drawn.after_stop", idle && rc >= 0 && !(d4.flags & MPV_RENDER_DRAWN_FRAME_PICTURE), 0,
+           "idle=%d flags=0x%llx", idle, (unsigned long long)d4.flags);
+    mpv_render_context_free(r);
+}
+
 static const char *image_of(const void *fn) {
     Dl_info di;
     if (fn && dladdr(fn, &di) && di.dli_fname) return di.dli_fname;
@@ -192,6 +326,8 @@ int main(int argc, char **argv) {
         const char *opts[][2] = {
             {"config", "no"}, {"terminal", "no"}, {"vo", "libmpv"}, {"ao", "null"},
             {"idle", "yes"}, {"input-default-bindings", "no"},
+            // task 2.3 drawn-frame test: open paused, keep container timestamps
+            {"pause", "yes"}, {"rebase-start-time", "no"}, {"hwdec", "no"},
         };
         for (size_t i = 0; i < sizeof opts / sizeof opts[0]; i++) {
             int rc = mpv_set_option_string(mpv, opts[i][0], opts[i][1]);
@@ -249,6 +385,13 @@ int main(int argc, char **argv) {
             result("mpv.render_context.opengl", 0, 0, "CGL context unavailable: %s", CGLErrorString(ce));
         }
         if (pix) CGLDestroyPixelFormat(pix);
+
+        if (argc > 2) {
+            mpv_request_log_messages(mpv, "warn");
+            drawn_frame_test(mpv, argv[2]);
+        } else {
+            result("mpv.drawn.first_picture", 0, 0, "skipped: no MKV argument");
+        }
     }
 
     // ---- loaded-image receipt -----------------------------------------------------------

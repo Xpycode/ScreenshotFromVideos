@@ -16,6 +16,14 @@
 #   libavformat/libavcodec/libavutil (and libmpv), all inside the bundle, and the probe's own FFmpeg
 #   symbols resolve to those same images. x86_64 runtime is run only if this host can execute
 #   x86_64 code; otherwise it is reported OPEN (not a failure).
+# Task 2.3 (libmpv drawn-frame patch):
+#   patch    every `patch` row of sources.lock: file SHA-256 matches the lock and the build's
+#            RUN/logs/patches-applied.tsv shows it applied to both arm64 and x86_64 sources
+#   header   MPV_RENDER_PARAM_DRAWN_FRAME_INFO and mpv_render_drawn_frame_info present in the
+#            installed render.h of both slices (RUN/prefix/<arch>) and in RUN/universal/include
+#   runtime  the probe opens PROBE_MKV (default: task 1.1 Fixture A) paused and must report
+#            "no picture" before any file, then the first picture with pts == DRAWN_FIRST_PTS
+#            (default 0) and a frame_id, then a redraw with the same frame_id
 # Writes evidence to RUN_DIR/evidence/. Exits nonzero if any check fails.
 set -uo pipefail
 
@@ -26,6 +34,12 @@ FW="$APP/Contents/Frameworks"
 EXE="$APP/Contents/MacOS/mkv-probe"
 EV="$RUN/evidence"
 TEAM="FDMSRXXN73"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../../../.." && pwd)"
+if [ -z "${PROBE_MKV:-}" ]; then
+  PROBE_MKV="$(ls -d "$ROOT"/build/mkv-spike/run-1.1-*/"Prüfung clips/Fixture A – VFR hold.mkv" 2>/dev/null | tail -1)"
+fi
+DRAWN_FIRST_PTS="${DRAWN_FIRST_PTS:-0}"
 MAX_MINOS="15.0"
 mkdir -p "$EV"
 SUMMARY="$EV/check-summary.txt"
@@ -39,6 +53,8 @@ note() { printf 'INFO  %s\n' "$*" | tee -a "$SUMMARY"; }
 open_gate() { printf 'OPEN  %s\n' "$*" | tee -a "$SUMMARY"; OPEN+=("$*"); }
 
 note "check.sh started $(date '+%Y-%m-%d %H:%M:%S %Z') host=$(uname -m) macOS=$(sw_vers -productVersion)"
+note "drawn-frame test file: ${PROBE_MKV:-<none>} (expected first pts ${DRAWN_FIRST_PTS} s)"
+[ -n "${PROBE_MKV:-}" ] && [ -f "$PROBE_MKV" ] || fail "drawn-frame test file not found (set PROBE_MKV)"
 [ -x "$EXE" ] || { fail "probe executable missing: $EXE"; echo "FAILURES=$FAILS"; exit 1; }
 
 # version compare: returns 0 if $1 <= $2 (dotted numeric)
@@ -162,6 +178,30 @@ for a in arm64 x86_64; do
   done
 done
 
+# ---- task 2.3: source patch hashes and patched public header per slice ----------------------
+while IFS=$'\t' read -r kind comp file sha purpose; do
+  actual="$(shasum -a 256 "$HERE/$file" 2>/dev/null | awk '{print $1}')"
+  if [ "$actual" = "$sha" ]; then pass "patch file $file sha256=$actual (matches sources.lock)"
+  else fail "patch file $file sha256='$actual' lock='$sha'"; fi
+  for a in arm64 x86_64; do
+    if awk -F'\t' -v a="$a" -v c="$comp" -v f="$file" -v h="$sha" \
+        '$1==a && $2==c && $3==f && $4==h {found=1} END {exit !found}' "$RUN/logs/patches-applied.tsv" 2>/dev/null; then
+      pass "patch applied [$a] $comp: $file sha256=$sha (build log)"
+    else
+      fail "patch not recorded as applied [$a] $comp: $file"
+    fi
+  done
+done < <(grep -v '^#' "$HERE/sources.lock" | awk -F'\t' '$1 == "patch"')
+for h in "$RUN/prefix/arm64/include/mpv/render.h" "$RUN/prefix/x86_64/include/mpv/render.h" "$RUN/universal/include/mpv/render.h"; do
+  rel="${h#$RUN/}"
+  if grep -q 'MPV_RENDER_PARAM_DRAWN_FRAME_INFO = 23,' "$h" 2>/dev/null && \
+     grep -q '} mpv_render_drawn_frame_info;' "$h" && grep -q 'MPV_RENDER_HAS_DRAWN_FRAME_INFO 1' "$h"; then
+    pass "header $rel: MPV_RENDER_PARAM_DRAWN_FRAME_INFO = 23, mpv_render_drawn_frame_info (sha256 $(shasum -a 256 "$h" | cut -c1-16)...)"
+  else
+    fail "header $rel: patched declarations missing"
+  fi
+done
+
 # ---- whole-bundle signature ----------------------------------------------------------------
 if codesign --verify --strict --deep --verbose=2 "$APP" > "$EV/codesign-deep.txt" 2>&1; then
   pass "codesign --verify --strict --deep $APP"
@@ -196,7 +236,19 @@ verify_receipt() {  # $1 arch, $2 output file, $3 exit status
     if grep -q "^RESULT $key ok " "$out"; then pass "probe [$a] $(grep "^RESULT $key ok " "$out" | cut -d' ' -f2-)"
     else fail "probe [$a] $key not ok"; fi
   done
-  for key in ffmpeg.decoder.hevc ffmpeg.decoder.aac mpv.render_context.opengl; do
+  for key in mpv.drawn.no_picture mpv.drawn.first_picture mpv.drawn.redraw mpv.drawn.without_param; do
+    if grep -q "^RESULT $key ok " "$out"; then pass "probe [$a] $(grep "^RESULT $key ok " "$out" | cut -d' ' -f2-)"
+    else fail "probe [$a] $key not ok: $(grep "^RESULT $key " "$out" | cut -d' ' -f3-)"; fi
+  done
+  local first_pts
+  first_pts="$(grep '^DRAWN first_picture ' "$out" | sed -nE 's/.* pts=([-0-9.]+) .*/\1/p')"
+  if [ -n "$first_pts" ] && awk -v p="$first_pts" -v w="$DRAWN_FIRST_PTS" 'BEGIN {d = p - w; exit !(d < 0.0005 && d > -0.0005)}'; then
+    pass "probe [$a] drawn first picture pts=$first_pts matches the file's first picture ($DRAWN_FIRST_PTS s)"
+  else
+    fail "probe [$a] drawn first picture pts='$first_pts', want $DRAWN_FIRST_PTS"
+  fi
+  grep '^DRAWN ' "$out" | sed "s/^/INFO  probe [$a] /" | tee -a "$SUMMARY"
+  for key in ffmpeg.decoder.hevc ffmpeg.decoder.aac mpv.render_context.opengl mpv.drawn.after_stop; do
     note "probe [$a] $(grep "^RESULT $key " "$out" | cut -d' ' -f2- || echo "$key missing")"
   done
   for lib in libavformat libavcodec libavutil libswscale libswresample libavfilter libmpv libplacebo libass; do

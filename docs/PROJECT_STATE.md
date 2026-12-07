@@ -11,7 +11,7 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 
 ## Now
 - **Phase** — feasibility experiment for direct MKV support. <!-- Phase changed: 2026-12-06 -->
-- **Execution** — [direct MKV feasibility experiment](../IMPLEMENTATION_PLAN.md), 3/7 complete (1.1, 1.2, 2.2), about 2 hours used of the two engineer-day limit. 2.1 showed that unpatched libmpv 0.42 cannot say which frame it presents. The user chose route (a) ([decision §21](decisions.md)). **Next:** 2.3 patches libmpv to return the drawn frame's PTS and id, then 2.4 reruns 2.1 on the patched build. 3.1 follows. Open gates: x86_64 runtime load and a libmpv licence review. The [feature spec](../specs/direct-mkv-support.md) retains the full release criteria.
+- **Execution** — [direct MKV feasibility experiment](../IMPLEMENTATION_PLAN.md), route (a) ([decision §21](decisions.md)). 4/7 complete (1.1, 1.2, 2.2, 2.3), about 2.5 hours of the two engineer-day limit used. **In progress:** 2.4 reruns 2.1 on the patched libmpv, which now reports the frame each render call draws. 3.1 follows. Open gates: x86_64 runtime load and a licence review that now covers modified libmpv. The [feature spec](../specs/direct-mkv-support.md) retains the full release criteria.
 - **Release verification** — the user passed Interval and Manual exports in the app copied from the notarized 1.1 (1100) disk image. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
 - **Current handoff** — [December 7, after MKV Wave 2](sessions/2026-12-07.md#resume).
 
