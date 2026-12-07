@@ -116,6 +116,10 @@ final class MKVPlaybackController: PlaybackController {
     private var operationInFlight = true  // the initial load settles with the first playback restart
     private var pendingOperation: Operation?
     private var targetOrdinal: Int?
+    /// Set by `setRate` while its re-seek is unsettled: playback resumes when the seek restarts.
+    /// Any explicit play, pause or step cancels it.
+    private var resumeAfterSeek = false
+    private var requestedSpeed = 1.0
     private var operationSerial = 0
 
     /// Opens `url` for one clip generation and starts libmpv paused on the verified stream
@@ -228,10 +232,12 @@ final class MKVPlaybackController: PlaybackController {
     // MARK: - Transport
 
     func play() {
+        resumeAfterSeek = false
         setPause(false)
     }
 
     func pause() {
+        resumeAfterSeek = false
         setPause(true)
     }
 
@@ -247,6 +253,21 @@ final class MKVPlaybackController: PlaybackController {
         var value = Double(rate)
         let rc = core.withHandle { mpv_set_property($0, "speed", MPV_FORMAT_DOUBLE, &value) } ?? -1
         guard rc >= 0 else { return false }
+        let changed = value != requestedSpeed
+        requestedSpeed = value
+        // libmpv keeps the frame timer it computed at the old speed until the next seek, so a
+        // changed speed shows the first interval at the old pace (3.2: 0.5x first interval 506 ms
+        // instead of 1,003 ms). Pause, seek exactly to the picture on screen (or to the latest
+        // requested target, so a pending seek is not overridden), and play on once that seek settles.
+        if changed, let index = frameIndex,
+           let anchor = targetOrdinal ?? presentedFrame?.ordinal, index.frames.indices.contains(anchor) {
+            setPause(true)
+            resumeAfterSeek = true
+            let frame = index.frames[anchor]
+            seekTargetTime = frame.presentationTime
+            enqueue(.seek(seconds: MKVPlaybackKey.seekSeconds(for: frame), ordinal: anchor))
+            return true
+        }
         setPause(false)
         return true
     }
@@ -423,6 +444,10 @@ final class MKVPlaybackController: PlaybackController {
             return
         }
         operationInFlight = false
+        if resumeAfterSeek {
+            resumeAfterSeek = false
+            setPause(false)
+        }
         settleIfIdle()
     }
 

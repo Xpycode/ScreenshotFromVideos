@@ -14,12 +14,13 @@ import Foundation
 struct MKVPlaybackConfiguration: Sendable {
     /// libmpv `ao`; nil keeps libmpv's default (Core Audio). Headless tests pass "null".
     var audioOutput: String?
-    /// libmpv `hwdec`. VideoToolbox decode with copy-back into the OpenGL renderer, as in the experiment.
+    /// libmpv `hwdec`. "no" is software decoding: measured 3.2, it cut the first picture from 172 to 60 ms
+    /// and exact seeks from 21 to 2 ms against VideoToolbox copy-back.
     var hardwareDecoding: String
     /// Receives the player's log lines (also sent to the unified log). Called on any thread.
     var log: (@Sendable (String) -> Void)?
 
-    static let standard = MKVPlaybackConfiguration(audioOutput: nil, hardwareDecoding: "videotoolbox-copy", log: nil)
+    static let standard = MKVPlaybackConfiguration(audioOutput: nil, hardwareDecoding: "no", log: nil)
 }
 
 enum MKVPlaybackOptions {
@@ -90,6 +91,10 @@ enum MKVPlaybackOptions {
             Option("hr-seek-framedrop", "no", required: false),
             Option("interpolation", "no"),
             Option("video-sync", "audio", required: false),
+            // Ordered dither: the default error-diffusion path cost ~20 ms on every first picture (3.2).
+            Option("dither", "ordered", required: false),
+            // The audio clock starts at play, not at the seek target, so video paces at 1x (3.2: 457 ms for 2,000 ms).
+            Option("initial-audio-sync", "no", required: false),
             // Container timeline: time-pos, seeks and the drawn-frame tag use the demuxer's own timestamps.
             Option("rebase-start-time", "no"),
             Option("msg-level", "all=warn", required: false),

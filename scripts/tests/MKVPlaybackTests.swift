@@ -696,6 +696,38 @@ final class Harness {
         }
     }
 
+    /// Pacing gates (task 4.2). Each plays from picture 0 and compares the time between two pictures'
+    /// presentations with their PTS distance at that rate. They fail on the pre-4.2 options: B at 1x
+    /// showed picture 2 (3.0 s) ~455 ms after picture 1 (1.0 s) because the audio clock started at the
+    /// seek target, and the first interval after a rate change to 0.5x ran at the old pace (about half).
+    /// The first interval is timed from the play (or rate change) call.
+    func casePacing() async throws {
+        // (fixture, rate, from ordinal, to ordinal); from == nil times from the play call.
+        let runs: [(String, Float, Int?, Int)] = [("B", 1, 1, 2), ("B", 0.5, nil, 1), ("F28", 0.5, nil, 1)]
+        for (fixtureID, rate, from, to) in runs {
+            let name = "pacing-\(fixtureID)-\(from.map { "\($0)to" } ?? "0to")\(to)-\(rate)x"
+            let s = try await open(name, fixtureID, audio: fixtureID == "B")
+            s.seek(ordinal: 0); await s.settle()
+            let start = now()
+            s.play(rate: rate)
+            var begin = start
+            if let from {
+                _ = await s.latency(toOrdinal: from, from: start, timeout: 6000)
+                begin = s.lastPublished
+            }
+            let distance = Double(s.index.frames[to].pts - s.index.frames[from ?? 0].pts)
+            let expected = distance / Double(rate)
+            let actual = await s.latency(toOrdinal: to, from: begin, timeout: Int(expected) + 3000)
+            s.pause(); await s.settle()
+            let text = actual.map { String(format: "%.0f", $0) } ?? "never"
+            latency.append("\(name)\tinterval\t\(rate)x\t\(text) (want \(String(format: "%.0f", expected)))")
+            findings.append("\(name): picture #\(from ?? 0) -> #\(to) after \(text) ms (pts distance \(String(format: "%.0f", distance)) ms at \(rate)x, want \(String(format: "%.0f", expected)) ms +-200)")
+            check(actual.map { abs($0 - expected) <= 200 } ?? false,
+                  "\(name): interval \(text) ms, want \(String(format: "%.0f", expected)) ms +-200")
+            s.close()
+        }
+    }
+
     func caseLatency() async throws {
         let s = try await open("A-latency", "A")
         for ordinal in [29, 0, 12, 13, 22, 5, 28, 1, 14, 20] {
@@ -1116,7 +1148,7 @@ struct MKVPlaybackTests {
             let only = ProcessInfo.processInfo.environment["MKV_PLAYBACK_CASES"].map { Set($0.split(separator: ",").map(String.init)) }
             let cases: [(String, () async throws -> Void)] = [
                 ("a", harness.caseFixtureAPaused), ("b", harness.caseFixtureB), ("playback", harness.casePlayback),
-                ("orientation", harness.caseOrientationAndTies), ("latency", harness.caseLatency), ("timing", harness.caseTiming),
+                ("orientation", harness.caseOrientationAndTies), ("latency", harness.caseLatency), ("timing", harness.caseTiming), ("pacing", harness.casePacing),
                 ("lifecycle", harness.caseLifecycle), ("isolation", harness.caseIsolation),
             ]
             for (name, body) in cases where only?.contains(name) ?? true {
