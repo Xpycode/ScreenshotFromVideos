@@ -1,0 +1,9 @@
+docs/validation/direct-mkv-prod/2.2/atlas/B/screens/W01-open.png	public.png	320x240	track=3	ordinal=0
+docs/validation/direct-mkv-prod/2.2/atlas/B/screens/W02-index-arrives.png	public.png	320x240	track=3	ordinal=0
+docs/validation/direct-mkv-prod/2.2/atlas/B/screens/W03-seek-2s-held-picture-1.png	public.png	320x240	track=3	ordinal=1
+docs/validation/direct-mkv-prod/2.2/atlas/B/screens/W04-hold-request-2.png	public.png	320x240	track=3	ordinal=1
+docs/validation/direct-mkv-prod/2.2/atlas/B/screens/W05-release-2.png	public.png	320x240	track=3	ordinal=2
+docs/validation/direct-mkv-prod/2.2/atlas/B/screens/W06-seek-clip-zero-gap.png	public.png	320x240	track=3	ordinal=0
+docs/validation/direct-mkv-prod/2.2/atlas/B/screens/W07-play-to-end.png	public.png	320x240	track=3	ordinal=2
+docs/validation/direct-mkv-prod/2.2/atlas/B/screens/W08-final-picture.png	public.png	320x240	track=3	ordinal=2
+PASS read 8/8

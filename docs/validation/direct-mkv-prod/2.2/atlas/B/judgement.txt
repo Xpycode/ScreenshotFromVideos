@@ -1,0 +1,9 @@
+W01-open	screen #0	status: KEY stream 1 #pending pts 500@1/1000	ok
+W02-index-arrives	screen #0	status: KEY stream 1 #0 pts 500@1/1000	ok
+W03-seek-2s-held-picture-1	screen #1	status: KEY stream 1 #1 pts 1000@1/1000	ok
+W04-hold-request-2	screen #1	status: KEY stream 1 #1 pts 1000@1/1000	ok
+W05-release-2	screen #2	status: KEY stream 1 #2 pts 3000@1/1000	ok
+W06-seek-clip-zero-gap	screen #0	status: KEY stream 1 #0 pts 500@1/1000	ok
+W07-play-to-end	screen #2	status: KEY stream 1 #1 pts 1000@1/1000	moving (status changed during the capture; judged by eye)
+W08-final-picture	screen #2	status: KEY stream 1 #2 pts 3000@1/1000	ok
+failures=0

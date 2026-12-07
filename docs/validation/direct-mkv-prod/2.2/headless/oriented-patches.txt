@@ -1,0 +1,2 @@
+PASS ORIENTED player surface #0: white100 255,255,255 Δ0.4/10; black 0,0,0 Δ0.0/10; grey50 128,128,128 Δ0.3/16; red75 191,0,0 Δ0.2/16; green75 0,191,0 Δ0.4/16; blue75 0,0,191 Δ0.4/16; yellow75 191,191,0 Δ0.2/16; cyan75 0,191,190 Δ1.2/16
+PASS patches-expect 1/1

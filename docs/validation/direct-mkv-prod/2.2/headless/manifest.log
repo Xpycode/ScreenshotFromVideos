@@ -1,0 +1,8 @@
+Mon Dec  7 09:44:31 UTC 2026
+cwd=/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/.claude/worktrees/agent-a500be1420b60afd3
+command=bash scripts/tests/run-mkv-playback-tests.sh /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mkv-fixtures/run-20261207-092436-1
+stack=/Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/mediastack-20261207-0920/dist
+swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Target: arm64-apple-macosx27.2.0
+e30c64b8cdf3c5967de707034e064fc449116520
+test_exit=0

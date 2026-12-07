@@ -1,0 +1,17 @@
+V01-open	screen #0	status: KEY stream 0 #pending pts 0@1/1000	ok
+V02-index-arrives	screen #0	status: KEY stream 0 #0 pts 0@1/1000	ok
+V03-seek-12	screen #12	status: KEY stream 0 #12 pts 400@1/1000	ok
+V04-hold-request-13	screen #12	status: KEY stream 0 #12 pts 400@1/1000	ok
+V05-release-13	screen #13	status: KEY stream 0 #13 pts 2400@1/1000	ok
+V06-hold-request-12	screen #13	status: KEY stream 0 #13 pts 2400@1/1000	ok
+V07-release-12	screen #12	status: KEY stream 0 #12 pts 400@1/1000	ok
+V08-step-forward-13	screen #13	status: KEY stream 0 #13 pts 2400@1/1000	ok
+V09-seek-final-29	screen #29	status: KEY stream 0 #29 pts 2900@1/1000	ok
+V10-hold-request-0	screen #29	status: KEY stream 0 #29 pts 2900@1/1000	ok
+V11-release-0	screen #0	status: KEY stream 0 #0 pts 0@1/1000	ok
+V12-play-quarter-speed	screen #10	status: KEY stream 0 #8 pts 267@1/1000	moving (status changed during the capture; judged by eye)
+V13-still-playing	screen #12	status: KEY stream 0 #12 pts 400@1/1000	ok
+V14-pause	screen #12	status: KEY stream 0 #12 pts 400@1/1000	ok
+V15-play-to-end	screen #29	status: KEY stream 0 #29 pts 2900@1/1000	ok
+V16-final-picture	screen #29	status: KEY stream 0 #29 pts 2900@1/1000	ok
+failures=0

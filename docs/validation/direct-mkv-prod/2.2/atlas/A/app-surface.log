@@ -1,0 +1,97 @@
+836212673	probe: stream 0 codec h264 tb 1/1000 display 320x240 pictures 30
+836212675	option load-scripts absent from this libmpv build (feature compiled out): ok
+836212675	option ytdl absent from this libmpv build (feature compiled out): ok
+836212675	option load-auto-profiles absent from this libmpv build (feature compiled out): ok
+836212675	option load-stats-overlay absent from this libmpv build (feature compiled out): ok
+836212675	option load-osd-console absent from this libmpv build (feature compiled out): ok
+836212675	option load-select absent from this libmpv build (feature compiled out): ok
+836212675	option osc absent from this libmpv build (feature compiled out): ok
+836212692	render: drawn-frame self-check FILLED, no picture before load; surface 320x240
+836212692	open generation A20581A6-1483-4F92-A23A-BD0CBA44E5DE stream 0 tb 1/1000 320x240 codec h264
+836212712	geometry: picture x=20 y=52 w=320 h=240 points from the window's top-left; window 360x452; backing scale 2.0
+836212780	mpv video track: id=1 ff-index=0 codec=h264 albumart=false image=false default=true
+836212780	vid=1 for FFmpeg stream 0 -> 0; libmpv's own default was ff-index 0
+836212891	file loaded: current video ff-index 0, demuxer-start-time 0.0
+836212972	video reconfig: rotate=0 display 320x240 hwdec=videotoolbox-copy
+836212972	video reconfig: rotate=0 display 320x240 hwdec=videotoolbox-copy
+836212975	present #1 key stream 0 #pending pts 0@1/1000 frame_id 23 FILLED|PICTURE|PTS pts 0.0 paused t+305.0 ms [V01-open]
+836212987	present #2 key stream 0 #pending pts 0@1/1000 frame_id 23 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.0 paused t+316.9 ms [V01-open]
+836212988	present #3 key stream 0 #pending pts 0@1/1000 frame_id 23 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.0 paused t+318.6 ms [V01-open]
+836269764	ACTION 1 V02-index-arrives
+836269764	index set: 30 pictures, end 2940
+836271764	ACTION 2 V03-seek-12
+836271764	seek 0.404900 absolute+exact -> 0
+836271768	mpv[mkv/warn] Discarding potentially broken or useless index.
+836271800	present #4 key stream 0 #12 pts 400@1/1000 frame_id 35 FILLED|PICTURE|PTS pts 0.39999999999999997 paused t+59129.9 ms [V03-seek-12]
+836271802	present #5 key stream 0 #12 pts 400@1/1000 frame_id 35 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.39999999999999997 paused t+59131.9 ms [V03-seek-12]
+836271961	present #6 key stream 0 #12 pts 400@1/1000 frame_id 35 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.39999999999999997 paused t+59291.0 ms [V03-seek-12]
+836273913	ACTION 3 V04-hold-request-13
+836273913	render: barrier HELD
+836273914	seek 2.404900 absolute+exact -> 0
+836276064	ACTION 4 V05-release-13
+836276065	render: barrier released
+836276071	present #7 key stream 0 #13 pts 2400@1/1000 frame_id 47 FILLED|PICTURE|PTS|REDRAW pts 2.4 paused t+63401.6 ms [V05-release-13]
+836278263	ACTION 5 V06-hold-request-12
+836278263	render: barrier HELD
+836278264	seek 0.404900 absolute+exact -> 0
+836280364	ACTION 6 V07-release-12
+836280365	render: barrier released
+836280369	present #8 key stream 0 #12 pts 400@1/1000 frame_id 59 FILLED|PICTURE|PTS|REDRAW pts 0.39999999999999997 paused t+67699.4 ms [V07-release-12]
+836282465	ACTION 7 V08-step-forward-13
+836282465	seek 2.404900 absolute+exact -> 0
+836282499	present #9 key stream 0 #13 pts 2400@1/1000 frame_id 71 FILLED|PICTURE|PTS pts 2.4 paused t+69829.7 ms [V08-step-forward-13]
+836282501	present #10 key stream 0 #13 pts 2400@1/1000 frame_id 71 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.4 paused t+69831.7 ms [V08-step-forward-13]
+836282654	present #11 key stream 0 #13 pts 2400@1/1000 frame_id 71 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.4 paused t+69984.0 ms [V08-step-forward-13]
+836284564	ACTION 8 V09-seek-final-29
+836284564	seek 2.904900 absolute+exact -> 0
+836284586	present #12 key stream 0 #29 pts 2900@1/1000 frame_id 83 FILLED|PICTURE|PTS pts 2.9 paused t+71916.0 ms [V09-seek-final-29]
+836284588	present #13 key stream 0 #29 pts 2900@1/1000 frame_id 83 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.9 paused t+71918.1 ms [V09-seek-final-29]
+836284743	present #14 key stream 0 #29 pts 2900@1/1000 frame_id 83 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.9 paused t+72073.0 ms [V09-seek-final-29]
+836286714	ACTION 9 V10-hold-request-0
+836286714	render: barrier HELD
+836286715	seek 0.004900 absolute+exact -> 0
+836288914	ACTION 10 V11-release-0
+836288914	render: barrier released
+836288919	present #15 key stream 0 #0 pts 0@1/1000 frame_id 95 FILLED|PICTURE|PTS|REDRAW pts 0.0 paused t+76249.0 ms [V11-release-0]
+836291014	ACTION 11 V12-play-quarter-speed
+836291057	present #16 key stream 0 #1 pts 33@1/1000 frame_id 96 FILLED|PICTURE|PTS pts 0.033 PLAYING t+78387.0 ms [V12-play-quarter-speed]
+836291189	present #17 key stream 0 #2 pts 67@1/1000 frame_id 97 FILLED|PICTURE|PTS pts 0.06699999999999999 PLAYING t+78519.1 ms [V12-play-quarter-speed]
+836291322	present #18 key stream 0 #3 pts 100@1/1000 frame_id 98 FILLED|PICTURE|PTS pts 0.09999999999999999 PLAYING t+78652.1 ms [V12-play-quarter-speed]
+836291388	present #19 key stream 0 #4 pts 117@1/1000 frame_id 99 FILLED|PICTURE|PTS pts 0.11699999999999999 PLAYING t+78718.3 ms [V12-play-quarter-speed]
+836291453	present #20 key stream 0 #5 pts 133@1/1000 frame_id 100 FILLED|PICTURE|PTS pts 0.133 PLAYING t+78783.5 ms [V12-play-quarter-speed]
+836291589	present #21 key stream 0 #6 pts 167@1/1000 frame_id 101 FILLED|PICTURE|PTS pts 0.16699999999999998 PLAYING t+78919.6 ms [V12-play-quarter-speed]
+836291789	present #22 key stream 0 #7 pts 217@1/1000 frame_id 102 FILLED|PICTURE|PTS pts 0.217 PLAYING t+79119.1 ms [V12-play-quarter-speed]
+836291988	present #23 key stream 0 #8 pts 267@1/1000 frame_id 103 FILLED|PICTURE|PTS pts 0.267 PLAYING t+79318.4 ms [V12-play-quarter-speed]
+836292121	present #24 key stream 0 #9 pts 300@1/1000 frame_id 104 FILLED|PICTURE|PTS pts 0.3 PLAYING t+79451.0 ms [V12-play-quarter-speed]
+836292253	present #25 key stream 0 #10 pts 333@1/1000 frame_id 105 FILLED|PICTURE|PTS pts 0.33299999999999996 PLAYING t+79583.1 ms [V12-play-quarter-speed]
+836292390	present #26 key stream 0 #11 pts 367@1/1000 frame_id 106 FILLED|PICTURE|PTS pts 0.367 PLAYING t+79719.8 ms [V12-play-quarter-speed]
+836292521	present #27 key stream 0 #12 pts 400@1/1000 frame_id 107 FILLED|PICTURE|PTS pts 0.39999999999999997 PLAYING t+79851.0 ms [V12-play-quarter-speed]
+836292864	ACTION 12 V13-still-playing
+836295164	ACTION 13 V14-pause
+836295171	present #28 key stream 0 #12 pts 400@1/1000 frame_id 107 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.39999999999999997 paused t+82501.1 ms [V14-pause]
+836297064	ACTION 14 V15-play-to-end
+836297064	seek 2.404900 absolute+exact -> 0
+836297093	present #29 key stream 0 #13 pts 2400@1/1000 frame_id 119 FILLED|PICTURE|PTS pts 2.4 PLAYING t+84423.3 ms [V15-play-to-end]
+836297095	present #30 key stream 0 #13 pts 2400@1/1000 frame_id 119 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.4 PLAYING t+84425.4 ms [V15-play-to-end]
+836297230	present #31 key stream 0 #14 pts 2433@1/1000 frame_id 120 FILLED|PICTURE|PTS pts 2.433 PLAYING t+84560.6 ms [V15-play-to-end]
+836297363	present #32 key stream 0 #15 pts 2467@1/1000 frame_id 121 FILLED|PICTURE|PTS pts 2.467 PLAYING t+84693.4 ms [V15-play-to-end]
+836297374	present #33 key stream 0 #15 pts 2467@1/1000 frame_id 121 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.467 PLAYING t+84704.3 ms [V15-play-to-end]
+836297430	present #34 key stream 0 #16 pts 2483@1/1000 frame_id 122 FILLED|PICTURE|PTS pts 2.483 PLAYING t+84760.6 ms [V15-play-to-end]
+836297498	present #35 key stream 0 #17 pts 2500@1/1000 frame_id 123 FILLED|PICTURE|PTS pts 2.5 PLAYING t+84828.6 ms [V15-play-to-end]
+836297629	present #36 key stream 0 #18 pts 2533@1/1000 frame_id 124 FILLED|PICTURE|PTS pts 2.533 PLAYING t+84959.2 ms [V15-play-to-end]
+836297827	present #37 key stream 0 #19 pts 2583@1/1000 frame_id 125 FILLED|PICTURE|PTS pts 2.5829999999999997 PLAYING t+85157.7 ms [V15-play-to-end]
+836298030	present #38 key stream 0 #20 pts 2633@1/1000 frame_id 126 FILLED|PICTURE|PTS pts 2.633 PLAYING t+85360.4 ms [V15-play-to-end]
+836298166	present #39 key stream 0 #21 pts 2667@1/1000 frame_id 127 FILLED|PICTURE|PTS pts 2.667 PLAYING t+85496.4 ms [V15-play-to-end]
+836298294	present #40 key stream 0 #22 pts 2700@1/1000 frame_id 128 FILLED|PICTURE|PTS pts 2.6999999999999997 PLAYING t+85624.2 ms [V15-play-to-end]
+836298429	present #41 key stream 0 #23 pts 2733@1/1000 frame_id 129 FILLED|PICTURE|PTS pts 2.733 PLAYING t+85759.5 ms [V15-play-to-end]
+836298563	present #42 key stream 0 #24 pts 2767@1/1000 frame_id 130 FILLED|PICTURE|PTS pts 2.767 PLAYING t+85893.6 ms [V15-play-to-end]
+836298696	present #43 key stream 0 #25 pts 2800@1/1000 frame_id 131 FILLED|PICTURE|PTS pts 2.8 PLAYING t+86026.3 ms [V15-play-to-end]
+836298764	present #44 key stream 0 #26 pts 2817@1/1000 frame_id 132 FILLED|PICTURE|PTS pts 2.8169999999999997 PLAYING t+86094.5 ms [V15-play-to-end]
+836298830	present #45 key stream 0 #27 pts 2833@1/1000 frame_id 133 FILLED|PICTURE|PTS pts 2.8329999999999997 PLAYING t+86160.6 ms [V15-play-to-end]
+836298966	present #46 key stream 0 #28 pts 2867@1/1000 frame_id 134 FILLED|PICTURE|PTS pts 2.867 PLAYING t+86296.2 ms [V15-play-to-end]
+836299098	present #47 key stream 0 #29 pts 2900@1/1000 frame_id 135 FILLED|PICTURE|PTS pts 2.9 paused t+86428.6 ms [V15-play-to-end]
+836299104	present #48 key stream 0 #29 pts 2900@1/1000 frame_id 135 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.9 paused t+86434.2 ms [V15-play-to-end]
+836300614	ACTION 15 V16-final-picture
+836302264	ACTION 16 Z-finish
+836302264	close generation A20581A6-1483-4F92-A23A-BD0CBA44E5DE
+836302272	finish: closed; status Optional(ScreenshotFromVideos.PlaybackStatus.closed)

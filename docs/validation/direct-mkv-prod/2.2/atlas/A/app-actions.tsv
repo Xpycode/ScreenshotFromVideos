@@ -1,0 +1,32 @@
+step	action	reported key	unresolved	presentation	frame_id	tag	seeking	rate	clock key (control)
+836212713	0	V01-open	nil		0	no presentation yet		false	0.0	-
+836269766	1	V02-index-arrives	stream 0 #0 pts 0@1/1000		3	presentation #3 frame_id 23 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.000		false	0.0	stream 0 #0 pts 0@1/1000
+836270602	1	V02-index-arrives	stream 0 #0 pts 0@1/1000		3	presentation #3 frame_id 23 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.000		false	0.0	stream 0 #0 pts 0@1/1000
+836271765	2	V03-seek-12	stream 0 #0 pts 0@1/1000		3	presentation #3 frame_id 23 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.000		true	0.0	stream 0 #0 pts 0@1/1000
+836272601	2	V03-seek-12	stream 0 #12 pts 400@1/1000		6	presentation #6 frame_id 35 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.400		false	0.0	stream 0 #12 pts 400@1/1000
+836273915	3	V04-hold-request-13	stream 0 #12 pts 400@1/1000		6	presentation #6 frame_id 35 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.400		true	0.0	stream 0 #12 pts 400@1/1000
+836274753	3	V04-hold-request-13	stream 0 #12 pts 400@1/1000		6	presentation #6 frame_id 35 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.400		false	0.0	stream 0 #13 pts 2400@1/1000
+836276065	4	V05-release-13	stream 0 #12 pts 400@1/1000		6	presentation #6 frame_id 35 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.400		false	0.0	stream 0 #13 pts 2400@1/1000
+836276905	4	V05-release-13	stream 0 #13 pts 2400@1/1000		7	presentation #7 frame_id 47 FILLED|PICTURE|PTS|REDRAW pts 2.400		false	0.0	stream 0 #13 pts 2400@1/1000
+836278265	5	V06-hold-request-12	stream 0 #13 pts 2400@1/1000		7	presentation #7 frame_id 47 FILLED|PICTURE|PTS|REDRAW pts 2.400		true	0.0	stream 0 #13 pts 2400@1/1000
+836279105	5	V06-hold-request-12	stream 0 #13 pts 2400@1/1000		7	presentation #7 frame_id 47 FILLED|PICTURE|PTS|REDRAW pts 2.400		false	0.0	stream 0 #12 pts 400@1/1000
+836280366	6	V07-release-12	stream 0 #13 pts 2400@1/1000		7	presentation #7 frame_id 47 FILLED|PICTURE|PTS|REDRAW pts 2.400		false	0.0	stream 0 #12 pts 400@1/1000
+836281204	6	V07-release-12	stream 0 #12 pts 400@1/1000		8	presentation #8 frame_id 59 FILLED|PICTURE|PTS|REDRAW pts 0.400		false	0.0	stream 0 #12 pts 400@1/1000
+836282466	7	V08-step-forward-13	stream 0 #12 pts 400@1/1000		8	presentation #8 frame_id 59 FILLED|PICTURE|PTS|REDRAW pts 0.400		true	0.0	stream 0 #12 pts 400@1/1000
+836283306	7	V08-step-forward-13	stream 0 #13 pts 2400@1/1000		11	presentation #11 frame_id 71 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.400		false	0.0	stream 0 #13 pts 2400@1/1000
+836284565	8	V09-seek-final-29	stream 0 #13 pts 2400@1/1000		11	presentation #11 frame_id 71 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.400		true	0.0	stream 0 #13 pts 2400@1/1000
+836285405	8	V09-seek-final-29	stream 0 #29 pts 2900@1/1000		14	presentation #14 frame_id 83 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.900		false	0.0	stream 0 #29 pts 2900@1/1000
+836286716	9	V10-hold-request-0	stream 0 #29 pts 2900@1/1000		14	presentation #14 frame_id 83 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.900		true	0.0	stream 0 #29 pts 2900@1/1000
+836287553	9	V10-hold-request-0	stream 0 #29 pts 2900@1/1000		14	presentation #14 frame_id 83 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.900		false	0.0	stream 0 #0 pts 0@1/1000
+836288915	10	V11-release-0	stream 0 #29 pts 2900@1/1000		14	presentation #14 frame_id 83 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.900		false	0.0	stream 0 #0 pts 0@1/1000
+836289753	10	V11-release-0	stream 0 #0 pts 0@1/1000		15	presentation #15 frame_id 95 FILLED|PICTURE|PTS|REDRAW pts 0.000		false	0.0	stream 0 #0 pts 0@1/1000
+836291016	11	V12-play-quarter-speed	stream 0 #0 pts 0@1/1000		15	presentation #15 frame_id 95 FILLED|PICTURE|PTS|REDRAW pts 0.000		false	0.0	stream 0 #0 pts 0@1/1000
+836291853	11	V12-play-quarter-speed	stream 0 #7 pts 217@1/1000		22	presentation #22 frame_id 102 FILLED|PICTURE|PTS pts 0.217		false	0.25	stream 0 #7 pts 217@1/1000
+836292866	12	V13-still-playing	stream 0 #12 pts 400@1/1000		27	presentation #27 frame_id 107 FILLED|PICTURE|PTS pts 0.400		false	0.25	stream 0 #12 pts 400@1/1000
+836293704	12	V13-still-playing	stream 0 #12 pts 400@1/1000		27	presentation #27 frame_id 107 FILLED|PICTURE|PTS pts 0.400		false	0.25	stream 0 #12 pts 400@1/1000
+836295165	13	V14-pause	stream 0 #12 pts 400@1/1000		27	presentation #27 frame_id 107 FILLED|PICTURE|PTS pts 0.400		false	0.25	stream 0 #12 pts 400@1/1000
+836296002	13	V14-pause	stream 0 #12 pts 400@1/1000		28	presentation #28 frame_id 107 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.400		false	0.0	stream 0 #12 pts 400@1/1000
+836297070	14	V15-play-to-end	stream 0 #12 pts 400@1/1000		28	presentation #28 frame_id 107 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.400		true	0.0	stream 0 #12 pts 400@1/1000
+836297910	14	V15-play-to-end	stream 0 #19 pts 2583@1/1000		37	presentation #37 frame_id 125 FILLED|PICTURE|PTS pts 2.583		false	0.25	stream 0 #19 pts 2583@1/1000
+836300616	15	V16-final-picture	stream 0 #29 pts 2900@1/1000		48	presentation #48 frame_id 135 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.900		false	0.0	stream 0 #29 pts 2900@1/1000
+836301455	15	V16-final-picture	stream 0 #29 pts 2900@1/1000		48	presentation #48 frame_id 135 FILLED|PICTURE|PTS|REDRAW|SAME pts 2.900		false	0.0	stream 0 #29 pts 2900@1/1000

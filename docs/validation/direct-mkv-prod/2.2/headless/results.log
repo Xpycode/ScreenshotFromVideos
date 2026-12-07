@@ -1,0 +1,15 @@
+== case a
+== case b
+== case playback
+== case orientation
+== case latency
+== case timing
+NOTE timing-B-0.5x: pacing with audio off by 496 ms (not gated; open issue)
+== case lifecycle
+== case isolation
+presentations audited: 803 (keyed 795, of which pending-ordinal 22; keyed while playing 385; no picture 0; equal-PTS refusals 8)
+WRONG KEYS: 0
+shots judged: 111; clock-key controls: 102, differing from the drawn key: 10
+distinct ordinals keyed while playing: A-playback=28, B-audio=2, B-index-late=1, CUT20-playback=18, EQPTS=4, F28-playback=26, SILENT-playback=48, isolation-fifo-dir=12, isolation-sidecar-dir=12, lifecycle-close-playing=7, timing-A-0.5x=28, timing-A-1.0x=28, timing-B-0.5x=2, timing-B-1.0x=2, timing-SILENT-1.0x=48, timing-SILENT-2.0x=48
+evidence: /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/.claude/worktrees/agent-a500be1420b60afd3/build/validation-2.2/headless
+PASS mkv playback: 0 failures

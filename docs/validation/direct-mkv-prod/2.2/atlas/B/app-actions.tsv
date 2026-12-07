@@ -1,0 +1,16 @@
+step	action	reported key	unresolved	presentation	frame_id	tag	seeking	rate	clock key (control)
+836316257	0	V01-open	nil		0	no presentation yet		false	0.0	-
+836323009	1	W02-index-arrives	stream 1 #0 pts 500@1/1000		3	presentation #3 frame_id 23 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.500		false	0.0	stream 1 #0 pts 500@1/1000
+836323849	1	W02-index-arrives	stream 1 #0 pts 500@1/1000		3	presentation #3 frame_id 23 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.500		false	0.0	stream 1 #0 pts 500@1/1000
+836325059	2	W03-seek-2s-held-picture-1	stream 1 #0 pts 500@1/1000		3	presentation #3 frame_id 23 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.500		true	0.0	stream 1 #0 pts 500@1/1000
+836325899	2	W03-seek-2s-held-picture-1	stream 1 #1 pts 1000@1/1000		6	presentation #6 frame_id 35 FILLED|PICTURE|PTS|REDRAW|SAME pts 1.000		false	0.0	stream 1 #1 pts 1000@1/1000
+836327309	3	W04-hold-request-2	stream 1 #1 pts 1000@1/1000		6	presentation #6 frame_id 35 FILLED|PICTURE|PTS|REDRAW|SAME pts 1.000		true	0.0	stream 1 #1 pts 1000@1/1000
+836328150	3	W04-hold-request-2	stream 1 #1 pts 1000@1/1000		6	presentation #6 frame_id 35 FILLED|PICTURE|PTS|REDRAW|SAME pts 1.000		false	0.0	stream 1 #2 pts 3000@1/1000
+836329509	4	W05-release-2	stream 1 #1 pts 1000@1/1000		6	presentation #6 frame_id 35 FILLED|PICTURE|PTS|REDRAW|SAME pts 1.000		false	0.0	stream 1 #2 pts 3000@1/1000
+836330350	4	W05-release-2	stream 1 #2 pts 3000@1/1000		7	presentation #7 frame_id 47 FILLED|PICTURE|PTS|REDRAW pts 3.000		false	0.0	stream 1 #2 pts 3000@1/1000
+836331659	5	W06-seek-clip-zero-gap	stream 1 #2 pts 3000@1/1000		7	presentation #7 frame_id 47 FILLED|PICTURE|PTS|REDRAW pts 3.000		true	0.0	stream 1 #2 pts 3000@1/1000
+836332499	5	W06-seek-clip-zero-gap	stream 1 #0 pts 500@1/1000		10	presentation #10 frame_id 59 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.500		false	0.0	stream 1 #0 pts 500@1/1000
+836333909	6	W07-play-to-end	stream 1 #0 pts 500@1/1000		10	presentation #10 frame_id 59 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.500		false	0.0	stream 1 #0 pts 500@1/1000
+836334750	6	W07-play-to-end	stream 1 #1 pts 1000@1/1000		11	presentation #11 frame_id 60 FILLED|PICTURE|PTS pts 1.000		false	1.0	stream 1 #1 pts 1000@1/1000
+836335709	7	W08-final-picture	stream 1 #2 pts 3000@1/1000		12	presentation #12 frame_id 61 FILLED|PICTURE|PTS pts 3.000		false	1.0	stream 1 #1 pts 1000@1/1000
+836336552	7	W08-final-picture	stream 1 #2 pts 3000@1/1000		12	presentation #12 frame_id 61 FILLED|PICTURE|PTS pts 3.000		false	1.0	stream 1 #1 pts 1000@1/1000

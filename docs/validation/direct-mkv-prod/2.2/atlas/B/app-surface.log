@@ -1,0 +1,54 @@
+836316217	probe: stream 1 codec h264 tb 1/1000 display 320x240 pictures 3
+836316219	option load-scripts absent from this libmpv build (feature compiled out): ok
+836316219	option ytdl absent from this libmpv build (feature compiled out): ok
+836316219	option load-auto-profiles absent from this libmpv build (feature compiled out): ok
+836316219	option load-stats-overlay absent from this libmpv build (feature compiled out): ok
+836316219	option load-osd-console absent from this libmpv build (feature compiled out): ok
+836316219	option load-select absent from this libmpv build (feature compiled out): ok
+836316219	option osc absent from this libmpv build (feature compiled out): ok
+836316234	render: drawn-frame self-check FILLED, no picture before load; surface 320x240
+836316234	open generation F076F9DC-BDC6-4F64-9485-6DF55BA7E372 stream 1 tb 1/1000 320x240 codec h264
+836316256	geometry: picture x=20 y=52 w=320 h=240 points from the window's top-left; window 360x452; backing scale 2.0
+836316324	mpv video track: id=1 ff-index=0 codec=h264 albumart=false image=false default=false
+836316325	mpv video track: id=2 ff-index=1 codec=h264 albumart=false image=false default=true
+836316325	mpv video track: id=3 ff-index=? codec=mjpeg albumart=true image=true default=false
+836316325	vid=2 for FFmpeg stream 1 -> 0; libmpv's own default was ff-index 1
+836316405	file loaded: current video ff-index 1, demuxer-start-time 0.0
+836316569	video reconfig: rotate=0 display 320x240 hwdec=videotoolbox-copy
+836316569	video reconfig: rotate=0 display 320x240 hwdec=videotoolbox-copy
+836316570	present #1 key stream 1 #pending pts 500@1/1000 frame_id 23 FILLED|PICTURE|PTS pts 0.5 paused t+357.4 ms [V01-open]
+836316574	present #2 key stream 1 #pending pts 500@1/1000 frame_id 23 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.5 paused t+362.0 ms [V01-open]
+836316577	present #3 key stream 1 #pending pts 500@1/1000 frame_id 23 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.5 paused t+364.4 ms [V01-open]
+836323007	ACTION 1 W02-index-arrives
+836323008	index set: 3 pictures, end 4000
+836325057	ACTION 2 W03-seek-2s-held-picture-1
+836325058	seek 1.004900 absolute+exact -> 0
+836325064	mpv[mkv/warn] Discarding potentially broken or useless index.
+836325078	present #4 key stream 1 #1 pts 1000@1/1000 frame_id 35 FILLED|PICTURE|PTS pts 1.0 paused t+8865.8 ms [W03-seek-2s-held-picture-1]
+836325080	present #5 key stream 1 #1 pts 1000@1/1000 frame_id 35 FILLED|PICTURE|PTS|REDRAW|SAME pts 1.0 paused t+8867.8 ms [W03-seek-2s-held-picture-1]
+836325236	present #6 key stream 1 #1 pts 1000@1/1000 frame_id 35 FILLED|PICTURE|PTS|REDRAW|SAME pts 1.0 paused t+9023.5 ms [W03-seek-2s-held-picture-1]
+836327307	ACTION 3 W04-hold-request-2
+836327308	render: barrier HELD
+836327308	seek 3.004900 absolute+exact -> 0
+836329507	ACTION 4 W05-release-2
+836329508	render: barrier released
+836329513	present #7 key stream 1 #2 pts 3000@1/1000 frame_id 47 FILLED|PICTURE|PTS|REDRAW pts 3.0 paused t+13300.6 ms [W05-release-2]
+836331657	ACTION 5 W06-seek-clip-zero-gap
+836331658	seek 0.504900 absolute+exact -> 0
+836331674	present #8 key stream 1 #0 pts 500@1/1000 frame_id 59 FILLED|PICTURE|PTS pts 0.5 paused t+15461.4 ms [W06-seek-clip-zero-gap]
+836331676	present #9 key stream 1 #0 pts 500@1/1000 frame_id 59 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.5 paused t+15463.7 ms [W06-seek-clip-zero-gap]
+836331837	present #10 key stream 1 #0 pts 500@1/1000 frame_id 59 FILLED|PICTURE|PTS|REDRAW|SAME pts 0.5 paused t+15624.8 ms [W06-seek-clip-zero-gap]
+836333908	ACTION 6 W07-play-to-end
+836334414	present #11 key stream 1 #1 pts 1000@1/1000 frame_id 60 FILLED|PICTURE|PTS pts 1.0 PLAYING t+18201.4 ms [W07-play-to-end]
+836335073	mpv[cplayer/warn] 
+836335074	mpv[cplayer/warn] Audio/Video desynchronisation detected! Possible reasons include too slow
+836335074	mpv[cplayer/warn] hardware, temporary CPU spikes, broken drivers, and broken files. Audio
+836335074	mpv[cplayer/warn] position will not match to the video (see A-V status field).
+836335075	mpv[cplayer/warn] Consider trying `--profile=fast` and/or `--hwdec=auto` as they may help.
+836335075	mpv[cplayer/warn] 
+836335124	present #12 key stream 1 #2 pts 3000@1/1000 frame_id 61 FILLED|PICTURE|PTS pts 3.0 PLAYING t+18911.7 ms [W07-play-to-end]
+836335707	ACTION 7 W08-final-picture
+836338085	present #13 key stream 1 #2 pts 3000@1/1000 frame_id 61 FILLED|PICTURE|PTS|REDRAW|SAME pts 3.0 paused t+21872.5 ms [W08-final-picture]
+836340857	ACTION 8 Z-finish
+836340858	close generation F076F9DC-BDC6-4F64-9485-6DF55BA7E372
+836340864	finish: closed; status Optional(ScreenshotFromVideos.PlaybackStatus.closed)

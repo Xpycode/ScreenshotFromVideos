@@ -1,0 +1,25 @@
+presentations audited: 803 (keyed 795, of which pending-ordinal 22; keyed while playing 385; no picture 0; equal-PTS refusals 8)
+WRONG KEYS: 0
+shots judged: 111; clock-key controls: 102, differing from the drawn key: 10
+distinct ordinals keyed while playing: A-playback=28, B-audio=2, B-index-late=1, CUT20-playback=18, EQPTS=4, F28-playback=26, SILENT-playback=48, isolation-fifo-dir=12, isolation-sidecar-dir=12, lifecycle-close-playing=7, timing-A-0.5x=28, timing-A-1.0x=28, timing-B-0.5x=2, timing-B-1.0x=2, timing-SILENT-1.0x=48, timing-SILENT-2.0x=48
+B track selection: verified FFmpeg stream 1 → libmpv vid 2; libmpv video tracks: id=1 ff-index=0 codec=h264 albumart=false image=false default=false ; id=2 ff-index=1 codec=h264 albumart=false image=false default=true ; id=3 ff-index=? codec=mjpeg albumart=true image=true default=false
+ORIENTED: libmpv video-params/rotate=270 display 240x320 (coded 240x320, manifest rotation 90° CCW, display 320x240); hwdec-current=videotoolbox-copy
+timing-B-1.0x pacing: 1 transitions, worst |actual - pts distance| 10 ms; into the final picture with audio (not gated): 1000->3000: 454 ms (pts distance 2000 ms); 500->1000: 510 ms (pts distance 500 ms)
+timing-A-1.0x pacing: 28 transitions, worst |actual - pts distance| 11 ms; 0->33: 38 ms (pts distance 33 ms); 33->67: 30 ms (pts distance 34 ms); 67->100: 39 ms (pts distance 33 ms); 100->117: 10 ms (pts distance 17 ms)
+timing-SILENT-1.0x pacing: 48 transitions, worst |actual - pts distance| 33 ms; 0->40: 47 ms (pts distance 40 ms); 40->80: 38 ms (pts distance 40 ms); 80->120: 41 ms (pts distance 40 ms); 120->160: 41 ms (pts distance 40 ms)
+timing-B-0.5x pacing: 1 transitions, worst |actual - pts distance| 496 ms; into the final picture with audio (not gated): 1000->3000: 729 ms (pts distance 4000 ms); 500->1000: 504 ms (pts distance 1000 ms)
+timing-A-0.5x pacing: 28 transitions, worst |actual - pts distance| 27 ms; 0->33: 39 ms (pts distance 66 ms); 33->67: 71 ms (pts distance 68 ms); 67->100: 66 ms (pts distance 66 ms); 100->117: 30 ms (pts distance 34 ms)
+timing-SILENT-2.0x pacing: 48 transitions, worst |actual - pts distance| 30 ms; 0->40: 50 ms (pts distance 20 ms); 40->80: 22 ms (pts distance 20 ms); 80->120: 9 ms (pts distance 20 ms); 120->160: 23 ms (pts distance 20 ms)
+audio-only: player status failed("The video track could not be selected: libmpv has no video track with FFmpeg stream index 0.")
+corrupt-header: player status failed("Playback failed: no audio or video data played")
+isolation: player FIFO hits: 0 (watched: Fixture A – VFR hold.srt, Fixture A – VFR hold.ass, Fixture A – VFR hold.mka, Fixture A – VFR hold.m3u)
+isolation: player vnodes: 45 distinct paths; clips seen: 2/2; sockets: ["family=1"]
+isolation: positive control .srt FIFO hits: 1; .mka FIFO hits: 1; fd sampler saw sidecar .mka: true
+isolation: hashes unchanged: true; folder listing unchanged: true
+ORIENTED colour patches on the player surface: all within tolerance
+fixture originals unchanged (SHA-256): true
+
+notes:
+timing-B-0.5x: pacing with audio off by 496 ms (not gated; open issue)
+
+failures: 0

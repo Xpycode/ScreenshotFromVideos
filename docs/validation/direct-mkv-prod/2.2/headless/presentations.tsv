@@ -1,0 +1,804 @@
+case	action	seq	reported key	marker	frame_id	tag	tag_pts	core	verdict
+A-paused	open	1	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+A-paused	open	2	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-paused	open	3	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-paused	seek 400 ms	4	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	35	FILLED|PICTURE|PTS	0.400000	paused	ok
+A-paused	seek 400 ms	5	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-paused	seek 400 ms	6	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-paused	seek #12	7	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	47	FILLED|PICTURE|PTS	0.400000	paused	ok
+A-paused	seek #12	8	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	47	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-paused	seek #12	9	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	47	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-paused	seek 2399 ms	10	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	59	FILLED|PICTURE|PTS	0.400000	paused	ok
+A-paused	seek 2399 ms	11	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	59	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-paused	seek 2399 ms	12	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	59	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-paused	seek 2400 ms	13	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	71	FILLED|PICTURE|PTS	2.400000	paused	ok
+A-paused	seek 2400 ms	14	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	71	FILLED|PICTURE|PTS|REDRAW|SAME	2.400000	paused	ok
+A-paused	seek 2400 ms	15	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	71	FILLED|PICTURE|PTS|REDRAW|SAME	2.400000	paused	ok
+A-paused	step 1	16	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	83	FILLED|PICTURE|PTS	2.433000	paused	ok
+A-paused	step 1	17	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	83	FILLED|PICTURE|PTS|REDRAW|SAME	2.433000	paused	ok
+A-paused	step 1	18	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	83	FILLED|PICTURE|PTS|REDRAW|SAME	2.433000	paused	ok
+A-paused	step -1	19	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	95	FILLED|PICTURE|PTS	2.400000	paused	ok
+A-paused	step -1	20	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	95	FILLED|PICTURE|PTS|REDRAW|SAME	2.400000	paused	ok
+A-paused	step -1	21	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	95	FILLED|PICTURE|PTS|REDRAW|SAME	2.400000	paused	ok
+A-paused	step -1	22	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	107	FILLED|PICTURE|PTS	0.400000	paused	ok
+A-paused	step -1	23	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	107	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-paused	step -1	24	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	107	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-paused	redraw	25	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	107	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-paused	release	26	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	119	FILLED|PICTURE|PTS|REDRAW	2.400000	paused	ok
+A-paused	release	27	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	131	FILLED|PICTURE|PTS|REDRAW	0.400000	paused	ok
+A-paused	release	28	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	143	FILLED|PICTURE|PTS|REDRAW	0.000000	paused	ok
+A-paused	seek 2900 ms	29	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	155	FILLED|PICTURE|PTS	2.900000	paused	ok
+A-paused	seek 2900 ms	30	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	155	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+A-paused	seek 2900 ms	31	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	155	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+A-paused	seek 2940 ms	32	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	167	FILLED|PICTURE|PTS	2.900000	paused	ok
+A-paused	seek 2940 ms	33	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	167	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+A-paused	seek 2940 ms	34	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	167	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+A-paused	seek 0 ms	35	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	179	FILLED|PICTURE|PTS	0.000000	paused	ok
+A-paused	seek 0 ms	36	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	179	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-paused	seek 0 ms	37	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	179	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-paused	release	38	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	191	FILLED|PICTURE|PTS	0.400000	paused	ok
+A-paused	release	39	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	203	FILLED|PICTURE|PTS	2.433000	paused	ok
+A-paused	release	40	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	203	FILLED|PICTURE|PTS|REDRAW|SAME	2.433000	paused	ok
+A-paused	release	41	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	203	FILLED|PICTURE|PTS|REDRAW|SAME	2.433000	paused	ok
+A-paused	seek #27	42	frame(stream 0, #25, pts 2800@1/1000)	track 1 #25	215	FILLED|PICTURE|PTS	2.800000	paused	ok
+A-paused	seek #27	43	frame(stream 0, #25, pts 2800@1/1000)	track 1 #25	215	FILLED|PICTURE|PTS|REDRAW|SAME	2.800000	paused	ok
+A-paused	seek #27	44	frame(stream 0, #27, pts 2833@1/1000)	track 1 #27	227	FILLED|PICTURE|PTS	2.833000	paused	ok
+A-paused	seek #27	45	frame(stream 0, #27, pts 2833@1/1000)	track 1 #27	227	FILLED|PICTURE|PTS|REDRAW|SAME	2.833000	paused	ok
+A-paused	seek #11	46	frame(stream 0, #23, pts 2733@1/1000)	track 1 #23	239	FILLED|PICTURE|PTS	2.733000	paused	ok
+A-paused	seek #11	47	frame(stream 0, #23, pts 2733@1/1000)	track 1 #23	239	FILLED|PICTURE|PTS|REDRAW|SAME	2.733000	paused	ok
+A-paused	seek #11	48	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	251	FILLED|PICTURE|PTS	0.367000	paused	ok
+A-paused	seek #11	49	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	251	FILLED|PICTURE|PTS|REDRAW|SAME	0.367000	paused	ok
+A-paused	seek #16	50	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	263	FILLED|PICTURE|PTS	0.367000	paused	ok
+A-paused	seek #16	51	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	263	FILLED|PICTURE|PTS|REDRAW|SAME	0.367000	paused	ok
+A-paused	seek #15	52	frame(stream 0, #16, pts 2483@1/1000)	track 1 #16	275	FILLED|PICTURE|PTS	2.483000	paused	ok
+A-paused	seek #2	53	frame(stream 0, #16, pts 2483@1/1000)	track 1 #16	275	FILLED|PICTURE|PTS|REDRAW|SAME	2.483000	paused	ok
+A-paused	seek #2	54	frame(stream 0, #15, pts 2467@1/1000)	track 1 #15	287	FILLED|PICTURE|PTS	2.467000	paused	ok
+A-paused	seek #13	55	frame(stream 0, #15, pts 2467@1/1000)	track 1 #15	287	FILLED|PICTURE|PTS|REDRAW|SAME	2.467000	paused	ok
+A-paused	seek #19	56	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	299	FILLED|PICTURE|PTS	0.067000	paused	ok
+A-paused	seek #19	57	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	299	FILLED|PICTURE|PTS|REDRAW|SAME	0.067000	paused	ok
+A-paused	seek #0	58	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	311	FILLED|PICTURE|PTS	2.583000	paused	ok
+A-paused	seek #26	59	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	311	FILLED|PICTURE|PTS|REDRAW|SAME	2.583000	paused	ok
+A-paused	seek #26	60	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	323	FILLED|PICTURE|PTS	0.000000	paused	ok
+A-paused	seek #26	61	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	323	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-paused	seek #2	62	frame(stream 0, #26, pts 2817@1/1000)	track 1 #26	335	FILLED|PICTURE|PTS	2.817000	paused	ok
+A-paused	seek #2	63	frame(stream 0, #26, pts 2817@1/1000)	track 1 #26	335	FILLED|PICTURE|PTS|REDRAW|SAME	2.817000	paused	ok
+A-paused	seek #20	64	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	347	FILLED|PICTURE|PTS	0.067000	paused	ok
+A-paused	seek #20	65	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	347	FILLED|PICTURE|PTS|REDRAW|SAME	0.067000	paused	ok
+A-paused	seek #19	66	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	359	FILLED|PICTURE|PTS	2.633000	paused	ok
+A-paused	seek #19	67	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	359	FILLED|PICTURE|PTS|REDRAW|SAME	2.633000	paused	ok
+A-paused	seek #19	68	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	371	FILLED|PICTURE|PTS	2.583000	paused	ok
+A-paused	seek #19	69	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	371	FILLED|PICTURE|PTS|REDRAW|SAME	2.583000	paused	ok
+A-paused	seek #19	70	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	371	FILLED|PICTURE|PTS|REDRAW|SAME	2.583000	paused	ok
+A-paused	seek #0	71	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	383	FILLED|PICTURE|PTS	0.000000	paused	ok
+A-paused	seek #0	72	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	383	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-paused	seek #1	73	frame(stream 0, #1, pts 33@1/1000)	track 1 #1	395	FILLED|PICTURE|PTS	0.033000	paused	ok
+A-paused	seek #1	74	frame(stream 0, #1, pts 33@1/1000)	track 1 #1	395	FILLED|PICTURE|PTS|REDRAW|SAME	0.033000	paused	ok
+A-paused	seek #2	75	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	407	FILLED|PICTURE|PTS	0.067000	paused	ok
+A-paused	seek #2	76	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	407	FILLED|PICTURE|PTS|REDRAW|SAME	0.067000	paused	ok
+A-paused	seek #2	77	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	407	FILLED|PICTURE|PTS|REDRAW|SAME	0.067000	paused	ok
+A-paused	seek #3	78	frame(stream 0, #3, pts 100@1/1000)	track 1 #3	419	FILLED|PICTURE|PTS	0.100000	paused	ok
+A-paused	seek #3	79	frame(stream 0, #3, pts 100@1/1000)	track 1 #3	419	FILLED|PICTURE|PTS|REDRAW|SAME	0.100000	paused	ok
+A-paused	seek #3	80	frame(stream 0, #3, pts 100@1/1000)	track 1 #3	419	FILLED|PICTURE|PTS|REDRAW|SAME	0.100000	paused	ok
+A-paused	seek #4	81	frame(stream 0, #4, pts 117@1/1000)	track 1 #4	431	FILLED|PICTURE|PTS	0.117000	paused	ok
+A-paused	seek #4	82	frame(stream 0, #4, pts 117@1/1000)	track 1 #4	431	FILLED|PICTURE|PTS|REDRAW|SAME	0.117000	paused	ok
+A-paused	seek #4	83	frame(stream 0, #4, pts 117@1/1000)	track 1 #4	431	FILLED|PICTURE|PTS|REDRAW|SAME	0.117000	paused	ok
+A-paused	seek #5	84	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	443	FILLED|PICTURE|PTS	0.133000	paused	ok
+A-paused	seek #5	85	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	443	FILLED|PICTURE|PTS|REDRAW|SAME	0.133000	paused	ok
+A-paused	seek #5	86	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	443	FILLED|PICTURE|PTS|REDRAW|SAME	0.133000	paused	ok
+A-paused	seek #6	87	frame(stream 0, #6, pts 167@1/1000)	track 1 #6	455	FILLED|PICTURE|PTS	0.167000	paused	ok
+A-paused	seek #6	88	frame(stream 0, #6, pts 167@1/1000)	track 1 #6	455	FILLED|PICTURE|PTS|REDRAW|SAME	0.167000	paused	ok
+A-paused	seek #6	89	frame(stream 0, #6, pts 167@1/1000)	track 1 #6	455	FILLED|PICTURE|PTS|REDRAW|SAME	0.167000	paused	ok
+A-paused	seek #7	90	frame(stream 0, #7, pts 217@1/1000)	track 1 #7	467	FILLED|PICTURE|PTS	0.217000	paused	ok
+A-paused	seek #7	91	frame(stream 0, #7, pts 217@1/1000)	track 1 #7	467	FILLED|PICTURE|PTS|REDRAW|SAME	0.217000	paused	ok
+A-paused	seek #7	92	frame(stream 0, #7, pts 217@1/1000)	track 1 #7	467	FILLED|PICTURE|PTS|REDRAW|SAME	0.217000	paused	ok
+A-paused	seek #8	93	frame(stream 0, #8, pts 267@1/1000)	track 1 #8	479	FILLED|PICTURE|PTS	0.267000	paused	ok
+A-paused	seek #8	94	frame(stream 0, #8, pts 267@1/1000)	track 1 #8	479	FILLED|PICTURE|PTS|REDRAW|SAME	0.267000	paused	ok
+A-paused	seek #8	95	frame(stream 0, #8, pts 267@1/1000)	track 1 #8	479	FILLED|PICTURE|PTS|REDRAW|SAME	0.267000	paused	ok
+A-paused	seek #9	96	frame(stream 0, #9, pts 300@1/1000)	track 1 #9	491	FILLED|PICTURE|PTS	0.300000	paused	ok
+A-paused	seek #9	97	frame(stream 0, #9, pts 300@1/1000)	track 1 #9	491	FILLED|PICTURE|PTS|REDRAW|SAME	0.300000	paused	ok
+A-paused	seek #9	98	frame(stream 0, #9, pts 300@1/1000)	track 1 #9	491	FILLED|PICTURE|PTS|REDRAW|SAME	0.300000	paused	ok
+A-paused	seek #10	99	frame(stream 0, #10, pts 333@1/1000)	track 1 #10	503	FILLED|PICTURE|PTS	0.333000	paused	ok
+A-paused	seek #10	100	frame(stream 0, #10, pts 333@1/1000)	track 1 #10	503	FILLED|PICTURE|PTS|REDRAW|SAME	0.333000	paused	ok
+A-paused	seek #10	101	frame(stream 0, #10, pts 333@1/1000)	track 1 #10	503	FILLED|PICTURE|PTS|REDRAW|SAME	0.333000	paused	ok
+A-paused	seek #11	102	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	515	FILLED|PICTURE|PTS	0.367000	paused	ok
+A-paused	seek #11	103	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	515	FILLED|PICTURE|PTS|REDRAW|SAME	0.367000	paused	ok
+A-paused	seek #11	104	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	515	FILLED|PICTURE|PTS|REDRAW|SAME	0.367000	paused	ok
+A-paused	seek #12	105	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	527	FILLED|PICTURE|PTS	0.400000	paused	ok
+A-paused	seek #12	106	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	527	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-paused	seek #12	107	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	527	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-paused	seek #13	108	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	539	FILLED|PICTURE|PTS	2.400000	paused	ok
+A-paused	seek #13	109	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	539	FILLED|PICTURE|PTS|REDRAW|SAME	2.400000	paused	ok
+A-paused	seek #13	110	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	539	FILLED|PICTURE|PTS|REDRAW|SAME	2.400000	paused	ok
+A-paused	seek #14	111	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	551	FILLED|PICTURE|PTS	2.433000	paused	ok
+A-paused	seek #14	112	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	551	FILLED|PICTURE|PTS|REDRAW|SAME	2.433000	paused	ok
+A-paused	seek #14	113	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	551	FILLED|PICTURE|PTS|REDRAW|SAME	2.433000	paused	ok
+A-paused	seek #15	114	frame(stream 0, #15, pts 2467@1/1000)	track 1 #15	563	FILLED|PICTURE|PTS	2.467000	paused	ok
+A-paused	seek #15	115	frame(stream 0, #15, pts 2467@1/1000)	track 1 #15	563	FILLED|PICTURE|PTS|REDRAW|SAME	2.467000	paused	ok
+A-paused	seek #15	116	frame(stream 0, #15, pts 2467@1/1000)	track 1 #15	563	FILLED|PICTURE|PTS|REDRAW|SAME	2.467000	paused	ok
+A-paused	seek #16	117	frame(stream 0, #16, pts 2483@1/1000)	track 1 #16	575	FILLED|PICTURE|PTS	2.483000	paused	ok
+A-paused	seek #16	118	frame(stream 0, #16, pts 2483@1/1000)	track 1 #16	575	FILLED|PICTURE|PTS|REDRAW|SAME	2.483000	paused	ok
+A-paused	seek #17	119	frame(stream 0, #16, pts 2483@1/1000)	track 1 #16	575	FILLED|PICTURE|PTS|REDRAW|SAME	2.483000	paused	ok
+A-paused	seek #17	120	frame(stream 0, #17, pts 2500@1/1000)	track 1 #17	587	FILLED|PICTURE|PTS	2.500000	paused	ok
+A-paused	seek #17	121	frame(stream 0, #17, pts 2500@1/1000)	track 1 #17	587	FILLED|PICTURE|PTS|REDRAW|SAME	2.500000	paused	ok
+A-paused	seek #17	122	frame(stream 0, #17, pts 2500@1/1000)	track 1 #17	587	FILLED|PICTURE|PTS|REDRAW|SAME	2.500000	paused	ok
+A-paused	seek #18	123	frame(stream 0, #18, pts 2533@1/1000)	track 1 #18	599	FILLED|PICTURE|PTS	2.533000	paused	ok
+A-paused	seek #18	124	frame(stream 0, #18, pts 2533@1/1000)	track 1 #18	599	FILLED|PICTURE|PTS|REDRAW|SAME	2.533000	paused	ok
+A-paused	seek #18	125	frame(stream 0, #18, pts 2533@1/1000)	track 1 #18	599	FILLED|PICTURE|PTS|REDRAW|SAME	2.533000	paused	ok
+A-paused	seek #19	126	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	611	FILLED|PICTURE|PTS	2.583000	paused	ok
+A-paused	seek #19	127	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	611	FILLED|PICTURE|PTS|REDRAW|SAME	2.583000	paused	ok
+A-paused	seek #20	128	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	623	FILLED|PICTURE|PTS	2.633000	paused	ok
+A-paused	seek #20	129	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	623	FILLED|PICTURE|PTS|REDRAW|SAME	2.633000	paused	ok
+A-paused	seek #20	130	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	623	FILLED|PICTURE|PTS|REDRAW|SAME	2.633000	paused	ok
+A-paused	seek #21	131	frame(stream 0, #21, pts 2667@1/1000)	track 1 #21	635	FILLED|PICTURE|PTS	2.667000	paused	ok
+A-paused	seek #21	132	frame(stream 0, #21, pts 2667@1/1000)	track 1 #21	635	FILLED|PICTURE|PTS|REDRAW|SAME	2.667000	paused	ok
+A-paused	seek #21	133	frame(stream 0, #21, pts 2667@1/1000)	track 1 #21	635	FILLED|PICTURE|PTS|REDRAW|SAME	2.667000	paused	ok
+A-paused	seek #22	134	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	647	FILLED|PICTURE|PTS	2.700000	paused	ok
+A-paused	seek #22	135	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	647	FILLED|PICTURE|PTS|REDRAW|SAME	2.700000	paused	ok
+A-paused	seek #22	136	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	647	FILLED|PICTURE|PTS|REDRAW|SAME	2.700000	paused	ok
+A-paused	seek #23	137	frame(stream 0, #23, pts 2733@1/1000)	track 1 #23	659	FILLED|PICTURE|PTS	2.733000	paused	ok
+A-paused	seek #23	138	frame(stream 0, #23, pts 2733@1/1000)	track 1 #23	659	FILLED|PICTURE|PTS|REDRAW|SAME	2.733000	paused	ok
+A-paused	seek #24	139	frame(stream 0, #24, pts 2767@1/1000)	track 1 #24	671	FILLED|PICTURE|PTS	2.767000	paused	ok
+A-paused	seek #24	140	frame(stream 0, #24, pts 2767@1/1000)	track 1 #24	671	FILLED|PICTURE|PTS|REDRAW|SAME	2.767000	paused	ok
+A-paused	seek #25	141	frame(stream 0, #24, pts 2767@1/1000)	track 1 #24	671	FILLED|PICTURE|PTS|REDRAW|SAME	2.767000	paused	ok
+A-paused	seek #25	142	frame(stream 0, #25, pts 2800@1/1000)	track 1 #25	683	FILLED|PICTURE|PTS	2.800000	paused	ok
+A-paused	seek #25	143	frame(stream 0, #25, pts 2800@1/1000)	track 1 #25	683	FILLED|PICTURE|PTS|REDRAW|SAME	2.800000	paused	ok
+A-paused	seek #26	144	frame(stream 0, #26, pts 2817@1/1000)	track 1 #26	695	FILLED|PICTURE|PTS	2.817000	paused	ok
+A-paused	seek #26	145	frame(stream 0, #26, pts 2817@1/1000)	track 1 #26	695	FILLED|PICTURE|PTS|REDRAW|SAME	2.817000	paused	ok
+A-paused	seek #26	146	frame(stream 0, #26, pts 2817@1/1000)	track 1 #26	695	FILLED|PICTURE|PTS|REDRAW|SAME	2.817000	paused	ok
+A-paused	seek #27	147	frame(stream 0, #27, pts 2833@1/1000)	track 1 #27	707	FILLED|PICTURE|PTS	2.833000	paused	ok
+A-paused	seek #27	148	frame(stream 0, #27, pts 2833@1/1000)	track 1 #27	707	FILLED|PICTURE|PTS|REDRAW|SAME	2.833000	paused	ok
+A-paused	seek #27	149	frame(stream 0, #27, pts 2833@1/1000)	track 1 #27	707	FILLED|PICTURE|PTS|REDRAW|SAME	2.833000	paused	ok
+A-paused	seek #28	150	frame(stream 0, #28, pts 2867@1/1000)	track 1 #28	719	FILLED|PICTURE|PTS	2.867000	paused	ok
+A-paused	seek #28	151	frame(stream 0, #28, pts 2867@1/1000)	track 1 #28	719	FILLED|PICTURE|PTS|REDRAW|SAME	2.867000	paused	ok
+A-paused	seek #28	152	frame(stream 0, #28, pts 2867@1/1000)	track 1 #28	719	FILLED|PICTURE|PTS|REDRAW|SAME	2.867000	paused	ok
+A-paused	seek #29	153	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	731	FILLED|PICTURE|PTS	2.900000	paused	ok
+A-paused	seek #29	154	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	731	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+A-paused	seek #29	155	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	731	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+A-paused	step 1	156	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	743	FILLED|PICTURE|PTS	0.133000	paused	ok
+A-paused	step 1	157	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	743	FILLED|PICTURE|PTS|REDRAW|SAME	0.133000	paused	ok
+A-paused	step 1	158	frame(stream 0, #8, pts 267@1/1000)	track 1 #8	755	FILLED|PICTURE|PTS	0.267000	paused	ok
+A-paused	step 1	159	frame(stream 0, #8, pts 267@1/1000)	track 1 #8	755	FILLED|PICTURE|PTS|REDRAW|SAME	0.267000	paused	ok
+A-paused	step 1	160	frame(stream 0, #8, pts 267@1/1000)	track 1 #8	755	FILLED|PICTURE|PTS|REDRAW|SAME	0.267000	paused	ok
+B-audio	open	1	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS	0.500000	paused	ok
+B-audio	open	2	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-audio	open	3	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-audio	seek 0 ms	4	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	35	FILLED|PICTURE|PTS	0.500000	paused	ok
+B-audio	seek 0 ms	5	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-audio	seek 0 ms	6	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-audio	seek 499 ms	7	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	47	FILLED|PICTURE|PTS	0.500000	paused	ok
+B-audio	seek 499 ms	8	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	47	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-audio	seek 499 ms	9	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	47	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-audio	seek 1000 ms	10	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	59	FILLED|PICTURE|PTS	1.000000	paused	ok
+B-audio	seek 1000 ms	11	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	59	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	paused	ok
+B-audio	seek 1000 ms	12	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	59	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	paused	ok
+B-audio	seek 2000 ms	13	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	71	FILLED|PICTURE|PTS	1.000000	paused	ok
+B-audio	seek 2000 ms	14	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	71	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	paused	ok
+B-audio	seek 2000 ms	15	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	71	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	paused	ok
+B-audio	seek 2999 ms	16	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	83	FILLED|PICTURE|PTS	1.000000	paused	ok
+B-audio	seek 2999 ms	17	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	83	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	paused	ok
+B-audio	seek 2999 ms	18	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	83	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	paused	ok
+B-audio	seek 3000 ms	19	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	95	FILLED|PICTURE|PTS	3.000000	paused	ok
+B-audio	seek 3000 ms	20	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	95	FILLED|PICTURE|PTS|REDRAW|SAME	3.000000	paused	ok
+B-audio	seek 3000 ms	21	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	95	FILLED|PICTURE|PTS|REDRAW|SAME	3.000000	paused	ok
+B-audio	seek 3999 ms	22	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	107	FILLED|PICTURE|PTS	3.000000	paused	ok
+B-audio	seek 3999 ms	23	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	107	FILLED|PICTURE|PTS|REDRAW|SAME	3.000000	paused	ok
+B-audio	seek 3999 ms	24	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	107	FILLED|PICTURE|PTS|REDRAW|SAME	3.000000	paused	ok
+B-audio	seek 4000 ms	25	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	119	FILLED|PICTURE|PTS	3.000000	paused	ok
+B-audio	seek 4000 ms	26	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	119	FILLED|PICTURE|PTS|REDRAW|SAME	3.000000	paused	ok
+B-audio	seek 4000 ms	27	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	119	FILLED|PICTURE|PTS|REDRAW|SAME	3.000000	paused	ok
+B-audio	seek #1	28	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	131	FILLED|PICTURE|PTS	1.000000	paused	ok
+B-audio	seek #1	29	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	131	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	paused	ok
+B-audio	seek #1	30	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	131	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	paused	ok
+B-audio	release	31	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	143	FILLED|PICTURE|PTS|REDRAW	3.000000	paused	ok
+B-audio	release	32	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	155	FILLED|PICTURE|PTS|REDRAW	0.500000	paused	ok
+B-audio	seek #0	33	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	167	FILLED|PICTURE|PTS	0.500000	paused	ok
+B-audio	seek #0	34	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	167	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-audio	seek #0	35	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	167	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-audio	play 2.0x	36	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	168	FILLED|PICTURE|PTS	1.000000	PLAYING	ok
+B-audio	play 2.0x	37	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	169	FILLED|PICTURE|PTS	3.000000	PLAYING	ok
+B-audio	play 2.0x	38	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	169	FILLED|PICTURE|PTS|REDRAW|SAME	3.000000	paused	ok
+B-index-late	open	1	frame(stream 1, #pending, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS	0.500000	paused	ok
+B-index-late	open	2	frame(stream 1, #pending, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-index-late	open	3	frame(stream 1, #pending, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-index-late	seek 1000 ms	4	frame(stream 1, #pending, pts 1000@1/1000)	track 3 #1	35	FILLED|PICTURE|PTS	1.000000	paused	ok
+B-index-late	seek 1000 ms	5	frame(stream 1, #pending, pts 1000@1/1000)	track 3 #1	35	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	paused	ok
+B-index-late	seek 1000 ms	6	frame(stream 1, #pending, pts 1000@1/1000)	track 3 #1	35	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	paused	ok
+B-index-late	seek 2000 ms	7	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	47	FILLED|PICTURE|PTS	1.000000	PLAYING	ok
+B-index-late	seek 2000 ms	8	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	47	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	PLAYING	ok
+B-index-late	seek 2000 ms	9	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	47	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	PLAYING	ok
+A-playback	open	1	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+A-playback	open	2	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-playback	open	3	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-playback	play 1.0x	4	frame(stream 0, #1, pts 33@1/1000)	track 1 #1	24	FILLED|PICTURE|PTS	0.033000	PLAYING	ok
+A-playback	play 1.0x	5	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	25	FILLED|PICTURE|PTS	0.067000	PLAYING	ok
+A-playback	play 1.0x	6	frame(stream 0, #3, pts 100@1/1000)	track 1 #3	26	FILLED|PICTURE|PTS	0.100000	PLAYING	ok
+A-playback	play 1.0x	7	frame(stream 0, #4, pts 117@1/1000)	track 1 #4	27	FILLED|PICTURE|PTS	0.117000	PLAYING	ok
+A-playback	play 1.0x	8	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	28	FILLED|PICTURE|PTS	0.133000	PLAYING	ok
+A-playback	play 1.0x	9	frame(stream 0, #6, pts 167@1/1000)	track 1 #6	29	FILLED|PICTURE|PTS	0.167000	PLAYING	ok
+A-playback	play 1.0x	10	frame(stream 0, #7, pts 217@1/1000)	track 1 #7	30	FILLED|PICTURE|PTS	0.217000	PLAYING	ok
+A-playback	play 1.0x	11	frame(stream 0, #8, pts 267@1/1000)	track 1 #8	31	FILLED|PICTURE|PTS	0.267000	PLAYING	ok
+A-playback	play 1.0x	12	frame(stream 0, #9, pts 300@1/1000)	track 1 #9	32	FILLED|PICTURE|PTS	0.300000	PLAYING	ok
+A-playback	play 1.0x	13	frame(stream 0, #10, pts 333@1/1000)	track 1 #10	33	FILLED|PICTURE|PTS	0.333000	PLAYING	ok
+A-playback	play 1.0x	14	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	34	FILLED|PICTURE|PTS	0.367000	PLAYING	ok
+A-playback	play 1.0x	15	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	35	FILLED|PICTURE|PTS	0.400000	PLAYING	ok
+A-playback	play 1.0x	16	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	36	FILLED|PICTURE|PTS	2.400000	PLAYING	ok
+A-playback	play 1.0x	17	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	37	FILLED|PICTURE|PTS	2.433000	PLAYING	ok
+A-playback	play 1.0x	18	frame(stream 0, #15, pts 2467@1/1000)	track 1 #15	38	FILLED|PICTURE|PTS	2.467000	PLAYING	ok
+A-playback	play 1.0x	19	frame(stream 0, #16, pts 2483@1/1000)	track 1 #16	39	FILLED|PICTURE|PTS	2.483000	PLAYING	ok
+A-playback	play 1.0x	20	frame(stream 0, #17, pts 2500@1/1000)	track 1 #17	40	FILLED|PICTURE|PTS	2.500000	PLAYING	ok
+A-playback	play 1.0x	21	frame(stream 0, #18, pts 2533@1/1000)	track 1 #18	41	FILLED|PICTURE|PTS	2.533000	PLAYING	ok
+A-playback	play 1.0x	22	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	42	FILLED|PICTURE|PTS	2.583000	PLAYING	ok
+A-playback	play 1.0x	23	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	43	FILLED|PICTURE|PTS	2.633000	PLAYING	ok
+A-playback	play 1.0x	24	frame(stream 0, #21, pts 2667@1/1000)	track 1 #21	44	FILLED|PICTURE|PTS	2.667000	PLAYING	ok
+A-playback	play 1.0x	25	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	45	FILLED|PICTURE|PTS	2.700000	PLAYING	ok
+A-playback	play 1.0x	26	frame(stream 0, #23, pts 2733@1/1000)	track 1 #23	46	FILLED|PICTURE|PTS	2.733000	PLAYING	ok
+A-playback	play 1.0x	27	frame(stream 0, #24, pts 2767@1/1000)	track 1 #24	47	FILLED|PICTURE|PTS	2.767000	PLAYING	ok
+A-playback	play 1.0x	28	frame(stream 0, #25, pts 2800@1/1000)	track 1 #25	48	FILLED|PICTURE|PTS	2.800000	PLAYING	ok
+A-playback	play 1.0x	29	frame(stream 0, #26, pts 2817@1/1000)	track 1 #26	49	FILLED|PICTURE|PTS	2.817000	PLAYING	ok
+A-playback	play 1.0x	30	frame(stream 0, #27, pts 2833@1/1000)	track 1 #27	50	FILLED|PICTURE|PTS	2.833000	PLAYING	ok
+A-playback	play 1.0x	31	frame(stream 0, #28, pts 2867@1/1000)	track 1 #28	51	FILLED|PICTURE|PTS	2.867000	PLAYING	ok
+A-playback	play 1.0x	32	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	52	FILLED|PICTURE|PTS	2.900000	paused	ok
+A-playback	play 1.0x	33	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	52	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+A-playback	seek 0 ms	34	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	64	FILLED|PICTURE|PTS	0.000000	paused	ok
+A-playback	seek 0 ms	35	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	64	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-playback	seek 0 ms	36	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	64	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-playback	play 0.5x	37	frame(stream 0, #1, pts 33@1/1000)	track 1 #1	65	FILLED|PICTURE|PTS	0.033000	PLAYING	ok
+A-playback	play 0.5x	38	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	66	FILLED|PICTURE|PTS	0.067000	PLAYING	ok
+A-playback	play 0.5x	39	frame(stream 0, #3, pts 100@1/1000)	track 1 #3	67	FILLED|PICTURE|PTS	0.100000	PLAYING	ok
+A-playback	play 0.5x	40	frame(stream 0, #4, pts 117@1/1000)	track 1 #4	68	FILLED|PICTURE|PTS	0.117000	PLAYING	ok
+A-playback	play 0.5x	41	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	69	FILLED|PICTURE|PTS	0.133000	PLAYING	ok
+A-playback	play 0.5x	42	frame(stream 0, #6, pts 167@1/1000)	track 1 #6	70	FILLED|PICTURE|PTS	0.167000	PLAYING	ok
+A-playback	play 0.5x	43	frame(stream 0, #7, pts 217@1/1000)	track 1 #7	71	FILLED|PICTURE|PTS	0.217000	PLAYING	ok
+A-playback	play 0.5x	44	frame(stream 0, #8, pts 267@1/1000)	track 1 #8	72	FILLED|PICTURE|PTS	0.267000	PLAYING	ok
+A-playback	play 0.5x	45	frame(stream 0, #9, pts 300@1/1000)	track 1 #9	73	FILLED|PICTURE|PTS	0.300000	PLAYING	ok
+A-playback	play 0.5x	46	frame(stream 0, #10, pts 333@1/1000)	track 1 #10	74	FILLED|PICTURE|PTS	0.333000	PLAYING	ok
+A-playback	play 0.5x	47	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	75	FILLED|PICTURE|PTS	0.367000	PLAYING	ok
+A-playback	play 0.5x	48	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	76	FILLED|PICTURE|PTS	0.400000	PLAYING	ok
+A-playback	seek 2400 ms	49	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	88	FILLED|PICTURE|PTS	2.400000	PLAYING	ok
+A-playback	seek 2400 ms	50	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	88	FILLED|PICTURE|PTS|REDRAW|SAME	2.400000	PLAYING	ok
+A-playback	seek 2400 ms	51	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	89	FILLED|PICTURE|PTS	2.433000	PLAYING	ok
+A-playback	seek 2400 ms	52	frame(stream 0, #15, pts 2467@1/1000)	track 1 #15	90	FILLED|PICTURE|PTS	2.467000	PLAYING	ok
+A-playback	seek 2400 ms	53	frame(stream 0, #16, pts 2483@1/1000)	track 1 #16	91	FILLED|PICTURE|PTS	2.483000	PLAYING	ok
+A-playback	seek 2400 ms	54	frame(stream 0, #17, pts 2500@1/1000)	track 1 #17	92	FILLED|PICTURE|PTS	2.500000	PLAYING	ok
+A-playback	seek 2400 ms	55	frame(stream 0, #18, pts 2533@1/1000)	track 1 #18	93	FILLED|PICTURE|PTS	2.533000	PLAYING	ok
+A-playback	seek 2400 ms	56	frame(stream 0, #18, pts 2533@1/1000)	track 1 #18	93	FILLED|PICTURE|PTS|REDRAW|SAME	2.533000	PLAYING	ok
+A-playback	seek 2400 ms	57	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	94	FILLED|PICTURE|PTS	2.583000	PLAYING	ok
+A-playback	seek 2400 ms	58	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	95	FILLED|PICTURE|PTS	2.633000	PLAYING	ok
+A-playback	seek 2400 ms	59	frame(stream 0, #21, pts 2667@1/1000)	track 1 #21	96	FILLED|PICTURE|PTS	2.667000	PLAYING	ok
+A-playback	pause	60	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	97	FILLED|PICTURE|PTS	2.700000	paused	ok
+A-playback	pause	61	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	97	FILLED|PICTURE|PTS|REDRAW|SAME	2.700000	paused	ok
+A-playback	step 1	62	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	97	FILLED|PICTURE|PTS|REDRAW|SAME	2.700000	paused	ok
+A-playback	step 1	63	frame(stream 0, #23, pts 2733@1/1000)	track 1 #23	109	FILLED|PICTURE|PTS	2.733000	paused	ok
+A-playback	step 1	64	frame(stream 0, #23, pts 2733@1/1000)	track 1 #23	109	FILLED|PICTURE|PTS|REDRAW|SAME	2.733000	paused	ok
+A-playback	seek 0 ms	65	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	121	FILLED|PICTURE|PTS	0.000000	paused	ok
+A-playback	seek 0 ms	66	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	121	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-playback	seek 0 ms	67	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	121	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-playback	play 2.0x	68	frame(stream 0, #1, pts 33@1/1000)	track 1 #1	122	FILLED|PICTURE|PTS	0.033000	PLAYING	ok
+A-playback	play 2.0x	69	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	123	FILLED|PICTURE|PTS	0.067000	PLAYING	ok
+A-playback	play 2.0x	70	frame(stream 0, #3, pts 100@1/1000)	track 1 #3	124	FILLED|PICTURE|PTS	0.100000	PLAYING	ok
+A-playback	play 2.0x	71	frame(stream 0, #4, pts 117@1/1000)	track 1 #4	125	FILLED|PICTURE|PTS	0.117000	PLAYING	ok
+A-playback	play 2.0x	72	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	126	FILLED|PICTURE|PTS	0.133000	PLAYING	ok
+A-playback	play 2.0x	73	frame(stream 0, #6, pts 167@1/1000)	track 1 #6	127	FILLED|PICTURE|PTS	0.167000	PLAYING	ok
+A-playback	play 2.0x	74	frame(stream 0, #7, pts 217@1/1000)	track 1 #7	128	FILLED|PICTURE|PTS	0.217000	PLAYING	ok
+A-playback	play 2.0x	75	frame(stream 0, #8, pts 267@1/1000)	track 1 #8	129	FILLED|PICTURE|PTS	0.267000	PLAYING	ok
+A-playback	play 2.0x	76	frame(stream 0, #9, pts 300@1/1000)	track 1 #9	130	FILLED|PICTURE|PTS	0.300000	PLAYING	ok
+A-playback	play 2.0x	77	frame(stream 0, #10, pts 333@1/1000)	track 1 #10	131	FILLED|PICTURE|PTS	0.333000	PLAYING	ok
+A-playback	play 2.0x	78	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	132	FILLED|PICTURE|PTS	0.367000	PLAYING	ok
+A-playback	play 2.0x	79	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	133	FILLED|PICTURE|PTS	0.400000	PLAYING	ok
+A-playback	play 2.0x	80	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	134	FILLED|PICTURE|PTS	2.400000	PLAYING	ok
+A-playback	play 2.0x	81	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	135	FILLED|PICTURE|PTS	2.433000	PLAYING	ok
+A-playback	play 2.0x	82	frame(stream 0, #15, pts 2467@1/1000)	track 1 #15	136	FILLED|PICTURE|PTS	2.467000	PLAYING	ok
+A-playback	play 2.0x	83	frame(stream 0, #16, pts 2483@1/1000)	track 1 #16	137	FILLED|PICTURE|PTS	2.483000	PLAYING	ok
+A-playback	play 2.0x	84	frame(stream 0, #17, pts 2500@1/1000)	track 1 #17	138	FILLED|PICTURE|PTS	2.500000	PLAYING	ok
+A-playback	play 2.0x	85	frame(stream 0, #18, pts 2533@1/1000)	track 1 #18	139	FILLED|PICTURE|PTS	2.533000	PLAYING	ok
+A-playback	play 2.0x	86	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	140	FILLED|PICTURE|PTS	2.583000	PLAYING	ok
+A-playback	play 2.0x	87	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	141	FILLED|PICTURE|PTS	2.633000	PLAYING	ok
+A-playback	play 2.0x	88	frame(stream 0, #21, pts 2667@1/1000)	track 1 #21	142	FILLED|PICTURE|PTS	2.667000	PLAYING	ok
+A-playback	play 2.0x	89	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	143	FILLED|PICTURE|PTS	2.700000	PLAYING	ok
+A-playback	play 2.0x	90	frame(stream 0, #23, pts 2733@1/1000)	track 1 #23	144	FILLED|PICTURE|PTS	2.733000	PLAYING	ok
+A-playback	play 2.0x	91	frame(stream 0, #24, pts 2767@1/1000)	track 1 #24	145	FILLED|PICTURE|PTS	2.767000	PLAYING	ok
+A-playback	play 2.0x	92	frame(stream 0, #25, pts 2800@1/1000)	track 1 #25	146	FILLED|PICTURE|PTS	2.800000	PLAYING	ok
+A-playback	play 2.0x	93	frame(stream 0, #26, pts 2817@1/1000)	track 1 #26	147	FILLED|PICTURE|PTS	2.817000	PLAYING	ok
+A-playback	play 2.0x	94	frame(stream 0, #27, pts 2833@1/1000)	track 1 #27	148	FILLED|PICTURE|PTS	2.833000	PLAYING	ok
+A-playback	play 2.0x	95	frame(stream 0, #28, pts 2867@1/1000)	track 1 #28	149	FILLED|PICTURE|PTS	2.867000	PLAYING	ok
+A-playback	play 2.0x	96	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	150	FILLED|PICTURE|PTS	2.900000	paused	ok
+A-playback	play 2.0x	97	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	150	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+A-playback	seek 2400 ms	98	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	162	FILLED|PICTURE|PTS	2.400000	paused	ok
+A-playback	seek 2400 ms	99	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	162	FILLED|PICTURE|PTS|REDRAW|SAME	2.400000	paused	ok
+A-playback	seek 2400 ms	100	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	162	FILLED|PICTURE|PTS|REDRAW|SAME	2.400000	paused	ok
+A-playback	play 0.25x	101	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	163	FILLED|PICTURE|PTS	2.433000	PLAYING	ok
+A-playback	play 0.25x	102	frame(stream 0, #15, pts 2467@1/1000)	track 1 #15	164	FILLED|PICTURE|PTS	2.467000	PLAYING	ok
+A-playback	play 0.25x	103	frame(stream 0, #16, pts 2483@1/1000)	track 1 #16	165	FILLED|PICTURE|PTS	2.483000	PLAYING	ok
+A-playback	play 0.25x	104	frame(stream 0, #17, pts 2500@1/1000)	track 1 #17	166	FILLED|PICTURE|PTS	2.500000	PLAYING	ok
+A-playback	release	105	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	168	FILLED|PICTURE|PTS	2.583000	PLAYING	ok
+A-playback	release	106	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	169	FILLED|PICTURE|PTS	2.633000	PLAYING	ok
+A-playback	release	107	frame(stream 0, #21, pts 2667@1/1000)	track 1 #21	170	FILLED|PICTURE|PTS	2.667000	PLAYING	ok
+A-playback	pause	108	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	171	FILLED|PICTURE|PTS	2.700000	paused	ok
+A-playback	pause	109	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	171	FILLED|PICTURE|PTS|REDRAW|SAME	2.700000	paused	ok
+SILENT-playback	open	1	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+SILENT-playback	open	2	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+SILENT-playback	open	3	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+SILENT-playback	play 1.0x	4	frame(stream 0, #1, pts 40@1/1000)	track 7 #1	24	FILLED|PICTURE|PTS	0.040000	PLAYING	ok
+SILENT-playback	play 1.0x	5	frame(stream 0, #2, pts 80@1/1000)	track 7 #2	25	FILLED|PICTURE|PTS	0.080000	PLAYING	ok
+SILENT-playback	play 1.0x	6	frame(stream 0, #3, pts 120@1/1000)	track 7 #3	26	FILLED|PICTURE|PTS	0.120000	PLAYING	ok
+SILENT-playback	play 1.0x	7	frame(stream 0, #4, pts 160@1/1000)	track 7 #4	27	FILLED|PICTURE|PTS	0.160000	PLAYING	ok
+SILENT-playback	play 1.0x	8	frame(stream 0, #5, pts 200@1/1000)	track 7 #5	28	FILLED|PICTURE|PTS	0.200000	PLAYING	ok
+SILENT-playback	play 1.0x	9	frame(stream 0, #6, pts 240@1/1000)	track 7 #6	29	FILLED|PICTURE|PTS	0.240000	PLAYING	ok
+SILENT-playback	play 1.0x	10	frame(stream 0, #7, pts 280@1/1000)	track 7 #7	30	FILLED|PICTURE|PTS	0.280000	PLAYING	ok
+SILENT-playback	play 1.0x	11	frame(stream 0, #8, pts 320@1/1000)	track 7 #8	31	FILLED|PICTURE|PTS	0.320000	PLAYING	ok
+SILENT-playback	play 1.0x	12	frame(stream 0, #9, pts 360@1/1000)	track 7 #9	32	FILLED|PICTURE|PTS	0.360000	PLAYING	ok
+SILENT-playback	play 1.0x	13	frame(stream 0, #10, pts 400@1/1000)	track 7 #10	33	FILLED|PICTURE|PTS	0.400000	PLAYING	ok
+SILENT-playback	play 1.0x	14	frame(stream 0, #11, pts 440@1/1000)	track 7 #11	34	FILLED|PICTURE|PTS	0.440000	PLAYING	ok
+SILENT-playback	play 1.0x	15	frame(stream 0, #12, pts 480@1/1000)	track 7 #12	35	FILLED|PICTURE|PTS	0.480000	PLAYING	ok
+SILENT-playback	play 1.0x	16	frame(stream 0, #13, pts 520@1/1000)	track 7 #13	36	FILLED|PICTURE|PTS	0.520000	PLAYING	ok
+SILENT-playback	play 1.0x	17	frame(stream 0, #14, pts 560@1/1000)	track 7 #14	37	FILLED|PICTURE|PTS	0.560000	PLAYING	ok
+SILENT-playback	play 1.0x	18	frame(stream 0, #15, pts 600@1/1000)	track 7 #15	38	FILLED|PICTURE|PTS	0.600000	PLAYING	ok
+SILENT-playback	play 1.0x	19	frame(stream 0, #16, pts 640@1/1000)	track 7 #16	39	FILLED|PICTURE|PTS	0.640000	PLAYING	ok
+SILENT-playback	play 1.0x	20	frame(stream 0, #17, pts 680@1/1000)	track 7 #17	40	FILLED|PICTURE|PTS	0.680000	PLAYING	ok
+SILENT-playback	play 1.0x	21	frame(stream 0, #18, pts 720@1/1000)	track 7 #18	41	FILLED|PICTURE|PTS	0.720000	PLAYING	ok
+SILENT-playback	play 1.0x	22	frame(stream 0, #19, pts 760@1/1000)	track 7 #19	42	FILLED|PICTURE|PTS	0.760000	PLAYING	ok
+SILENT-playback	play 1.0x	23	frame(stream 0, #20, pts 800@1/1000)	track 7 #20	43	FILLED|PICTURE|PTS	0.800000	PLAYING	ok
+SILENT-playback	play 1.0x	24	frame(stream 0, #21, pts 840@1/1000)	track 7 #21	44	FILLED|PICTURE|PTS	0.840000	PLAYING	ok
+SILENT-playback	play 1.0x	25	frame(stream 0, #22, pts 880@1/1000)	track 7 #22	45	FILLED|PICTURE|PTS	0.880000	PLAYING	ok
+SILENT-playback	play 1.0x	26	frame(stream 0, #23, pts 920@1/1000)	track 7 #23	46	FILLED|PICTURE|PTS	0.920000	PLAYING	ok
+SILENT-playback	play 1.0x	27	frame(stream 0, #24, pts 960@1/1000)	track 7 #24	47	FILLED|PICTURE|PTS	0.960000	PLAYING	ok
+SILENT-playback	play 1.0x	28	frame(stream 0, #25, pts 1000@1/1000)	track 7 #25	48	FILLED|PICTURE|PTS	1.000000	PLAYING	ok
+SILENT-playback	play 1.0x	29	frame(stream 0, #26, pts 1040@1/1000)	track 7 #26	49	FILLED|PICTURE|PTS	1.040000	PLAYING	ok
+SILENT-playback	play 1.0x	30	frame(stream 0, #27, pts 1080@1/1000)	track 7 #27	50	FILLED|PICTURE|PTS	1.080000	PLAYING	ok
+SILENT-playback	play 1.0x	31	frame(stream 0, #28, pts 1120@1/1000)	track 7 #28	51	FILLED|PICTURE|PTS	1.120000	PLAYING	ok
+SILENT-playback	play 1.0x	32	frame(stream 0, #29, pts 1160@1/1000)	track 7 #29	52	FILLED|PICTURE|PTS	1.160000	PLAYING	ok
+SILENT-playback	play 1.0x	33	frame(stream 0, #30, pts 1200@1/1000)	track 7 #30	53	FILLED|PICTURE|PTS	1.200000	PLAYING	ok
+SILENT-playback	play 1.0x	34	frame(stream 0, #31, pts 1240@1/1000)	track 7 #31	54	FILLED|PICTURE|PTS	1.240000	PLAYING	ok
+SILENT-playback	play 1.0x	35	frame(stream 0, #32, pts 1280@1/1000)	track 7 #32	55	FILLED|PICTURE|PTS	1.280000	PLAYING	ok
+SILENT-playback	play 1.0x	36	frame(stream 0, #33, pts 1320@1/1000)	track 7 #33	56	FILLED|PICTURE|PTS	1.320000	PLAYING	ok
+SILENT-playback	play 1.0x	37	frame(stream 0, #34, pts 1360@1/1000)	track 7 #34	57	FILLED|PICTURE|PTS	1.360000	PLAYING	ok
+SILENT-playback	play 1.0x	38	frame(stream 0, #35, pts 1400@1/1000)	track 7 #35	58	FILLED|PICTURE|PTS	1.400000	PLAYING	ok
+SILENT-playback	play 1.0x	39	frame(stream 0, #36, pts 1440@1/1000)	track 7 #36	59	FILLED|PICTURE|PTS	1.440000	PLAYING	ok
+SILENT-playback	play 1.0x	40	frame(stream 0, #37, pts 1480@1/1000)	track 7 #37	60	FILLED|PICTURE|PTS	1.480000	PLAYING	ok
+SILENT-playback	play 1.0x	41	frame(stream 0, #38, pts 1520@1/1000)	track 7 #38	61	FILLED|PICTURE|PTS	1.520000	PLAYING	ok
+SILENT-playback	play 1.0x	42	frame(stream 0, #39, pts 1560@1/1000)	track 7 #39	62	FILLED|PICTURE|PTS	1.560000	PLAYING	ok
+SILENT-playback	play 1.0x	43	frame(stream 0, #40, pts 1600@1/1000)	track 7 #40	63	FILLED|PICTURE|PTS	1.600000	PLAYING	ok
+SILENT-playback	play 1.0x	44	frame(stream 0, #41, pts 1640@1/1000)	track 7 #41	64	FILLED|PICTURE|PTS	1.640000	PLAYING	ok
+SILENT-playback	play 1.0x	45	frame(stream 0, #42, pts 1680@1/1000)	track 7 #42	65	FILLED|PICTURE|PTS	1.680000	PLAYING	ok
+SILENT-playback	play 1.0x	46	frame(stream 0, #43, pts 1720@1/1000)	track 7 #43	66	FILLED|PICTURE|PTS	1.720000	PLAYING	ok
+SILENT-playback	play 1.0x	47	frame(stream 0, #44, pts 1760@1/1000)	track 7 #44	67	FILLED|PICTURE|PTS	1.760000	PLAYING	ok
+SILENT-playback	play 1.0x	48	frame(stream 0, #45, pts 1800@1/1000)	track 7 #45	68	FILLED|PICTURE|PTS	1.800000	PLAYING	ok
+SILENT-playback	play 1.0x	49	frame(stream 0, #46, pts 1840@1/1000)	track 7 #46	69	FILLED|PICTURE|PTS	1.840000	PLAYING	ok
+SILENT-playback	play 1.0x	50	frame(stream 0, #47, pts 1880@1/1000)	track 7 #47	70	FILLED|PICTURE|PTS	1.880000	PLAYING	ok
+SILENT-playback	play 1.0x	51	frame(stream 0, #48, pts 1920@1/1000)	track 7 #48	71	FILLED|PICTURE|PTS	1.920000	PLAYING	ok
+SILENT-playback	play 1.0x	52	frame(stream 0, #49, pts 1960@1/1000)	track 7 #49	72	FILLED|PICTURE|PTS	1.960000	paused	ok
+SILENT-playback	play 1.0x	53	frame(stream 0, #49, pts 1960@1/1000)	track 7 #49	72	FILLED|PICTURE|PTS|REDRAW|SAME	1.960000	paused	ok
+SILENT-playback	seek #20	54	frame(stream 0, #20, pts 800@1/1000)	track 7 #20	84	FILLED|PICTURE|PTS	0.800000	paused	ok
+SILENT-playback	seek #20	55	frame(stream 0, #20, pts 800@1/1000)	track 7 #20	84	FILLED|PICTURE|PTS|REDRAW|SAME	0.800000	paused	ok
+SILENT-playback	seek #20	56	frame(stream 0, #20, pts 800@1/1000)	track 7 #20	84	FILLED|PICTURE|PTS|REDRAW|SAME	0.800000	paused	ok
+SILENT-playback	play 0.5x	57	frame(stream 0, #21, pts 840@1/1000)	track 7 #21	85	FILLED|PICTURE|PTS	0.840000	PLAYING	ok
+SILENT-playback	play 0.5x	58	frame(stream 0, #22, pts 880@1/1000)	track 7 #22	86	FILLED|PICTURE|PTS	0.880000	PLAYING	ok
+SILENT-playback	play 0.5x	59	frame(stream 0, #23, pts 920@1/1000)	track 7 #23	87	FILLED|PICTURE|PTS	0.920000	PLAYING	ok
+SILENT-playback	play 0.5x	60	frame(stream 0, #24, pts 960@1/1000)	track 7 #24	88	FILLED|PICTURE|PTS	0.960000	PLAYING	ok
+SILENT-playback	play 0.5x	61	frame(stream 0, #25, pts 1000@1/1000)	track 7 #25	89	FILLED|PICTURE|PTS	1.000000	PLAYING	ok
+SILENT-playback	play 0.5x	62	frame(stream 0, #26, pts 1040@1/1000)	track 7 #26	90	FILLED|PICTURE|PTS	1.040000	PLAYING	ok
+SILENT-playback	play 0.5x	63	frame(stream 0, #27, pts 1080@1/1000)	track 7 #27	91	FILLED|PICTURE|PTS	1.080000	PLAYING	ok
+SILENT-playback	play 0.5x	64	frame(stream 0, #28, pts 1120@1/1000)	track 7 #28	92	FILLED|PICTURE|PTS	1.120000	PLAYING	ok
+SILENT-playback	play 0.5x	65	frame(stream 0, #29, pts 1160@1/1000)	track 7 #29	93	FILLED|PICTURE|PTS	1.160000	PLAYING	ok
+SILENT-playback	play 0.5x	66	frame(stream 0, #30, pts 1200@1/1000)	track 7 #30	94	FILLED|PICTURE|PTS	1.200000	PLAYING	ok
+SILENT-playback	play 0.5x	67	frame(stream 0, #31, pts 1240@1/1000)	track 7 #31	95	FILLED|PICTURE|PTS	1.240000	PLAYING	ok
+SILENT-playback	pause	68	frame(stream 0, #31, pts 1240@1/1000)	track 7 #31	95	FILLED|PICTURE|PTS|REDRAW|SAME	1.240000	paused	ok
+F28-playback	open	1	frame(stream 0, #0, pts 0@1/1000)	track 4 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+F28-playback	open	2	frame(stream 0, #0, pts 0@1/1000)	track 4 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+F28-playback	open	3	frame(stream 0, #0, pts 0@1/1000)	track 4 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+F28-playback	seek 10000 ms	4	frame(stream 0, #10, pts 10000@1/1000)	track 4 #10	35	FILLED|PICTURE|PTS	10.000000	paused	ok
+F28-playback	seek 10000 ms	5	frame(stream 0, #10, pts 10000@1/1000)	track 4 #10	35	FILLED|PICTURE|PTS|REDRAW|SAME	10.000000	paused	ok
+F28-playback	seek 10000 ms	6	frame(stream 0, #10, pts 10000@1/1000)	track 4 #10	35	FILLED|PICTURE|PTS|REDRAW|SAME	10.000000	paused	ok
+F28-playback	seek 20000 ms	7	frame(stream 0, #20, pts 20000@1/1000)	track 4 #20	47	FILLED|PICTURE|PTS	20.000000	paused	ok
+F28-playback	seek 20000 ms	8	frame(stream 0, #20, pts 20000@1/1000)	track 4 #20	47	FILLED|PICTURE|PTS|REDRAW|SAME	20.000000	paused	ok
+F28-playback	seek 20000 ms	9	frame(stream 0, #20, pts 20000@1/1000)	track 4 #20	47	FILLED|PICTURE|PTS|REDRAW|SAME	20.000000	paused	ok
+F28-playback	seek 27999 ms	10	frame(stream 0, #27, pts 27000@1/1000)	track 4 #27	59	FILLED|PICTURE|PTS	27.000000	paused	ok
+F28-playback	seek 27999 ms	11	frame(stream 0, #27, pts 27000@1/1000)	track 4 #27	59	FILLED|PICTURE|PTS|REDRAW|SAME	27.000000	paused	ok
+F28-playback	seek 27999 ms	12	frame(stream 0, #27, pts 27000@1/1000)	track 4 #27	59	FILLED|PICTURE|PTS|REDRAW|SAME	27.000000	paused	ok
+F28-playback	seek 28000 ms	13	frame(stream 0, #27, pts 27000@1/1000)	track 4 #27	71	FILLED|PICTURE|PTS	27.000000	paused	ok
+F28-playback	seek 28000 ms	14	frame(stream 0, #27, pts 27000@1/1000)	track 4 #27	71	FILLED|PICTURE|PTS|REDRAW|SAME	27.000000	paused	ok
+F28-playback	seek 28000 ms	15	frame(stream 0, #27, pts 27000@1/1000)	track 4 #27	71	FILLED|PICTURE|PTS|REDRAW|SAME	27.000000	paused	ok
+F28-playback	seek 999 ms	16	frame(stream 0, #0, pts 0@1/1000)	track 4 #0	83	FILLED|PICTURE|PTS	0.000000	paused	ok
+F28-playback	seek 999 ms	17	frame(stream 0, #0, pts 0@1/1000)	track 4 #0	83	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+F28-playback	seek 999 ms	18	frame(stream 0, #0, pts 0@1/1000)	track 4 #0	83	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+F28-playback	seek 0 ms	19	frame(stream 0, #0, pts 0@1/1000)	track 4 #0	95	FILLED|PICTURE|PTS	0.000000	paused	ok
+F28-playback	seek 0 ms	20	frame(stream 0, #0, pts 0@1/1000)	track 4 #0	95	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+F28-playback	seek 0 ms	21	frame(stream 0, #0, pts 0@1/1000)	track 4 #0	95	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+F28-playback	play 8.0x	22	frame(stream 0, #1, pts 1000@1/1000)	track 4 #1	96	FILLED|PICTURE|PTS	1.000000	PLAYING	ok
+F28-playback	play 8.0x	23	frame(stream 0, #2, pts 2000@1/1000)	track 4 #2	97	FILLED|PICTURE|PTS	2.000000	PLAYING	ok
+F28-playback	play 8.0x	24	frame(stream 0, #3, pts 3000@1/1000)	track 4 #3	98	FILLED|PICTURE|PTS	3.000000	PLAYING	ok
+F28-playback	play 8.0x	25	frame(stream 0, #4, pts 4000@1/1000)	track 4 #4	99	FILLED|PICTURE|PTS	4.000000	PLAYING	ok
+F28-playback	play 8.0x	26	frame(stream 0, #5, pts 5000@1/1000)	track 4 #5	100	FILLED|PICTURE|PTS	5.000000	PLAYING	ok
+F28-playback	play 8.0x	27	frame(stream 0, #6, pts 6000@1/1000)	track 4 #6	101	FILLED|PICTURE|PTS	6.000000	PLAYING	ok
+F28-playback	play 8.0x	28	frame(stream 0, #7, pts 7000@1/1000)	track 4 #7	102	FILLED|PICTURE|PTS	7.000000	PLAYING	ok
+F28-playback	play 8.0x	29	frame(stream 0, #8, pts 8000@1/1000)	track 4 #8	103	FILLED|PICTURE|PTS	8.000000	PLAYING	ok
+F28-playback	play 8.0x	30	frame(stream 0, #9, pts 9000@1/1000)	track 4 #9	104	FILLED|PICTURE|PTS	9.000000	PLAYING	ok
+F28-playback	play 8.0x	31	frame(stream 0, #10, pts 10000@1/1000)	track 4 #10	105	FILLED|PICTURE|PTS	10.000000	PLAYING	ok
+F28-playback	play 8.0x	32	frame(stream 0, #11, pts 11000@1/1000)	track 4 #11	106	FILLED|PICTURE|PTS	11.000000	PLAYING	ok
+F28-playback	play 8.0x	33	frame(stream 0, #12, pts 12000@1/1000)	track 4 #12	107	FILLED|PICTURE|PTS	12.000000	PLAYING	ok
+F28-playback	play 8.0x	34	frame(stream 0, #13, pts 13000@1/1000)	track 4 #13	108	FILLED|PICTURE|PTS	13.000000	PLAYING	ok
+F28-playback	play 8.0x	35	frame(stream 0, #14, pts 14000@1/1000)	track 4 #14	109	FILLED|PICTURE|PTS	14.000000	PLAYING	ok
+F28-playback	play 8.0x	36	frame(stream 0, #15, pts 15000@1/1000)	track 4 #15	110	FILLED|PICTURE|PTS	15.000000	PLAYING	ok
+F28-playback	play 8.0x	37	frame(stream 0, #16, pts 16000@1/1000)	track 4 #16	111	FILLED|PICTURE|PTS	16.000000	PLAYING	ok
+F28-playback	play 8.0x	38	frame(stream 0, #17, pts 17000@1/1000)	track 4 #17	112	FILLED|PICTURE|PTS	17.000000	PLAYING	ok
+F28-playback	play 8.0x	39	frame(stream 0, #18, pts 18000@1/1000)	track 4 #18	113	FILLED|PICTURE|PTS	18.000000	PLAYING	ok
+F28-playback	play 8.0x	40	frame(stream 0, #19, pts 19000@1/1000)	track 4 #19	114	FILLED|PICTURE|PTS	19.000000	PLAYING	ok
+F28-playback	play 8.0x	41	frame(stream 0, #20, pts 20000@1/1000)	track 4 #20	115	FILLED|PICTURE|PTS	20.000000	PLAYING	ok
+F28-playback	play 8.0x	42	frame(stream 0, #21, pts 21000@1/1000)	track 4 #21	116	FILLED|PICTURE|PTS	21.000000	PLAYING	ok
+F28-playback	play 8.0x	43	frame(stream 0, #22, pts 22000@1/1000)	track 4 #22	117	FILLED|PICTURE|PTS	22.000000	PLAYING	ok
+F28-playback	play 8.0x	44	frame(stream 0, #23, pts 23000@1/1000)	track 4 #23	118	FILLED|PICTURE|PTS	23.000000	PLAYING	ok
+F28-playback	play 8.0x	45	frame(stream 0, #24, pts 24000@1/1000)	track 4 #24	119	FILLED|PICTURE|PTS	24.000000	PLAYING	ok
+F28-playback	play 8.0x	46	frame(stream 0, #25, pts 25000@1/1000)	track 4 #25	120	FILLED|PICTURE|PTS	25.000000	PLAYING	ok
+F28-playback	play 8.0x	47	frame(stream 0, #26, pts 26000@1/1000)	track 4 #26	121	FILLED|PICTURE|PTS	26.000000	PLAYING	ok
+F28-playback	play 8.0x	48	frame(stream 0, #27, pts 27000@1/1000)	track 4 #27	122	FILLED|PICTURE|PTS	27.000000	paused	ok
+F28-playback	play 8.0x	49	frame(stream 0, #27, pts 27000@1/1000)	track 4 #27	122	FILLED|PICTURE|PTS|REDRAW|SAME	27.000000	paused	ok
+CUT20-playback	open	1	frame(stream 0, #0, pts 0@1/1000)	track 5 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+CUT20-playback	open	2	frame(stream 0, #0, pts 0@1/1000)	track 5 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+CUT20-playback	open	3	frame(stream 0, #0, pts 0@1/1000)	track 5 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+CUT20-playback	play 1.0x	4	frame(stream 0, #1, pts 40@1/1000)	track 5 #1	24	FILLED|PICTURE|PTS	0.040000	PLAYING	ok
+CUT20-playback	play 1.0x	5	frame(stream 0, #2, pts 80@1/1000)	track 5 #2	25	FILLED|PICTURE|PTS	0.080000	PLAYING	ok
+CUT20-playback	play 1.0x	6	frame(stream 0, #3, pts 120@1/1000)	track 5 #3	26	FILLED|PICTURE|PTS	0.120000	PLAYING	ok
+CUT20-playback	play 1.0x	7	frame(stream 0, #4, pts 160@1/1000)	track 5 #4	27	FILLED|PICTURE|PTS	0.160000	PLAYING	ok
+CUT20-playback	play 1.0x	8	frame(stream 0, #5, pts 200@1/1000)	track 5 #5	28	FILLED|PICTURE|PTS	0.200000	PLAYING	ok
+CUT20-playback	play 1.0x	9	frame(stream 0, #6, pts 240@1/1000)	track 5 #6	29	FILLED|PICTURE|PTS	0.240000	PLAYING	ok
+CUT20-playback	play 1.0x	10	frame(stream 0, #7, pts 280@1/1000)	track 5 #7	30	FILLED|PICTURE|PTS	0.280000	PLAYING	ok
+CUT20-playback	play 1.0x	11	frame(stream 0, #8, pts 320@1/1000)	track 5 #8	31	FILLED|PICTURE|PTS	0.320000	PLAYING	ok
+CUT20-playback	play 1.0x	12	frame(stream 0, #9, pts 360@1/1000)	track 5 #9	32	FILLED|PICTURE|PTS	0.360000	PLAYING	ok
+CUT20-playback	play 1.0x	13	frame(stream 0, #10, pts 400@1/1000)	track 5 #10	33	FILLED|PICTURE|PTS	0.400000	PLAYING	ok
+CUT20-playback	play 1.0x	14	frame(stream 0, #11, pts 440@1/1000)	track 5 #11	34	FILLED|PICTURE|PTS	0.440000	PLAYING	ok
+CUT20-playback	play 1.0x	15	frame(stream 0, #12, pts 480@1/1000)	track 5 #12	35	FILLED|PICTURE|PTS	0.480000	PLAYING	ok
+CUT20-playback	play 1.0x	16	frame(stream 0, #13, pts 520@1/1000)	track 5 #13	36	FILLED|PICTURE|PTS	0.520000	PLAYING	ok
+CUT20-playback	play 1.0x	17	frame(stream 0, #14, pts 560@1/1000)	track 5 #14	37	FILLED|PICTURE|PTS	0.560000	PLAYING	ok
+CUT20-playback	play 1.0x	18	frame(stream 0, #15, pts 600@1/1000)	track 5 #15	38	FILLED|PICTURE|PTS	0.600000	PLAYING	ok
+CUT20-playback	play 1.0x	19	frame(stream 0, #16, pts 640@1/1000)	track 5 #16	39	FILLED|PICTURE|PTS	0.640000	PLAYING	ok
+CUT20-playback	play 1.0x	20	frame(stream 0, #17, pts 680@1/1000)	track 5 #17	40	FILLED|PICTURE|PTS	0.680000	PLAYING	ok
+CUT20-playback	play 1.0x	21	frame(stream 0, #18, pts 720@1/1000)	track 5 #18	41	FILLED|PICTURE|PTS	0.720000	PLAYING	ok
+CUT20-playback	play 1.0x	22	frame(stream 0, #19, pts 760@1/1000)	track 5 #19	42	FILLED|PICTURE|PTS	0.760000	paused	ok
+CUT20-playback	play 1.0x	23	frame(stream 0, #19, pts 760@1/1000)	track 5 #19	42	FILLED|PICTURE|PTS|REDRAW|SAME	0.760000	paused	ok
+CUT20-playback	seek #10	24	frame(stream 0, #10, pts 400@1/1000)	track 5 #10	54	FILLED|PICTURE|PTS	0.400000	paused	ok
+CUT20-playback	seek #10	25	frame(stream 0, #10, pts 400@1/1000)	track 5 #10	54	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+CUT20-playback	seek #10	26	frame(stream 0, #10, pts 400@1/1000)	track 5 #10	54	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+CUT20-playback	step -1	27	frame(stream 0, #9, pts 360@1/1000)	track 5 #9	66	FILLED|PICTURE|PTS	0.360000	paused	ok
+CUT20-playback	step -1	28	frame(stream 0, #9, pts 360@1/1000)	track 5 #9	66	FILLED|PICTURE|PTS|REDRAW|SAME	0.360000	paused	ok
+CUT20-playback	step -1	29	frame(stream 0, #9, pts 360@1/1000)	track 5 #9	66	FILLED|PICTURE|PTS|REDRAW|SAME	0.360000	paused	ok
+ORIENTED	open	1	frame(stream 0, #0, pts 0@1/1000)	track 6 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+ORIENTED	open	2	frame(stream 0, #0, pts 0@1/1000)	track 6 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+ORIENTED	open	3	frame(stream 0, #0, pts 0@1/1000)	track 6 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+ORIENTED	seek #5	4	frame(stream 0, #5, pts 500@1/1000)	track 6 #5	35	FILLED|PICTURE|PTS	0.500000	paused	ok
+ORIENTED	seek #5	5	frame(stream 0, #5, pts 500@1/1000)	track 6 #5	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+ORIENTED	seek #5	6	frame(stream 0, #5, pts 500@1/1000)	track 6 #5	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+EQPTS	open	1	frame(stream 0, #0, pts 0@1/1000)	track 10 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+EQPTS	open	2	frame(stream 0, #0, pts 0@1/1000)	track 10 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+EQPTS	open	3	frame(stream 0, #0, pts 0@1/1000)	track 10 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+EQPTS	seek #0	4	frame(stream 0, #0, pts 0@1/1000)	track 10 #0	35	FILLED|PICTURE|PTS	0.000000	paused	ok
+EQPTS	seek #0	5	frame(stream 0, #0, pts 0@1/1000)	track 10 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+EQPTS	seek #0	6	frame(stream 0, #0, pts 0@1/1000)	track 10 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+EQPTS	seek #1	7	frame(stream 0, #1, pts 40@1/1000)	track 10 #1	47	FILLED|PICTURE|PTS	0.040000	paused	ok
+EQPTS	seek #1	8	frame(stream 0, #1, pts 40@1/1000)	track 10 #1	47	FILLED|PICTURE|PTS|REDRAW|SAME	0.040000	paused	ok
+EQPTS	seek #1	9	frame(stream 0, #1, pts 40@1/1000)	track 10 #1	47	FILLED|PICTURE|PTS|REDRAW|SAME	0.040000	paused	ok
+EQPTS	seek #2	10	frame(stream 0, #2, pts 80@1/1000)	track 10 #2	59	FILLED|PICTURE|PTS	0.080000	paused	ok
+EQPTS	seek #2	11	frame(stream 0, #2, pts 80@1/1000)	track 10 #2	59	FILLED|PICTURE|PTS|REDRAW|SAME	0.080000	paused	ok
+EQPTS	seek #2	12	frame(stream 0, #2, pts 80@1/1000)	track 10 #2	59	FILLED|PICTURE|PTS|REDRAW|SAME	0.080000	paused	ok
+EQPTS	seek #3	13	frame(stream 0, #3, pts 120@1/1000)	track 10 #3	71	FILLED|PICTURE|PTS	0.120000	paused	ok
+EQPTS	seek #3	14	frame(stream 0, #3, pts 120@1/1000)	track 10 #3	71	FILLED|PICTURE|PTS|REDRAW|SAME	0.120000	paused	ok
+EQPTS	seek #3	15	frame(stream 0, #3, pts 120@1/1000)	track 10 #3	71	FILLED|PICTURE|PTS|REDRAW|SAME	0.120000	paused	ok
+EQPTS	seek #4	16	nil (equal-PTS tie: pictures with pts 160 cannot be told apart)	track 10 #4	83	FILLED|PICTURE|PTS	0.160000	paused	refused (equal-PTS tie, correct)
+EQPTS	seek #4	17	nil (equal-PTS tie: pictures with pts 160 cannot be told apart)	track 10 #4	83	FILLED|PICTURE|PTS|REDRAW|SAME	0.160000	paused	refused (equal-PTS tie, correct)
+EQPTS	seek #4	18	nil (equal-PTS tie: pictures with pts 160 cannot be told apart)	track 10 #4	83	FILLED|PICTURE|PTS|REDRAW|SAME	0.160000	paused	refused (equal-PTS tie, correct)
+EQPTS	seek #5	19	nil (equal-PTS tie: pictures with pts 160 cannot be told apart)	track 10 #4	95	FILLED|PICTURE|PTS	0.160000	paused	refused (equal-PTS tie, correct)
+EQPTS	seek #5	20	nil (equal-PTS tie: pictures with pts 160 cannot be told apart)	track 10 #4	95	FILLED|PICTURE|PTS|REDRAW|SAME	0.160000	paused	refused (equal-PTS tie, correct)
+EQPTS	seek #5	21	nil (equal-PTS tie: pictures with pts 160 cannot be told apart)	track 10 #4	95	FILLED|PICTURE|PTS|REDRAW|SAME	0.160000	paused	refused (equal-PTS tie, correct)
+EQPTS	seek #6	22	frame(stream 0, #6, pts 200@1/1000)	track 10 #6	107	FILLED|PICTURE|PTS	0.200000	paused	ok
+EQPTS	seek #6	23	frame(stream 0, #6, pts 200@1/1000)	track 10 #6	107	FILLED|PICTURE|PTS|REDRAW|SAME	0.200000	paused	ok
+EQPTS	seek #7	24	frame(stream 0, #6, pts 200@1/1000)	track 10 #6	107	FILLED|PICTURE|PTS|REDRAW|SAME	0.200000	paused	ok
+EQPTS	seek #7	25	frame(stream 0, #7, pts 240@1/1000)	track 10 #7	119	FILLED|PICTURE|PTS	0.240000	paused	ok
+EQPTS	seek #7	26	frame(stream 0, #7, pts 240@1/1000)	track 10 #7	119	FILLED|PICTURE|PTS|REDRAW|SAME	0.240000	paused	ok
+EQPTS	seek #7	27	frame(stream 0, #7, pts 240@1/1000)	track 10 #7	119	FILLED|PICTURE|PTS|REDRAW|SAME	0.240000	paused	ok
+EQPTS	seek 0 ms	28	frame(stream 0, #0, pts 0@1/1000)	track 10 #0	131	FILLED|PICTURE|PTS	0.000000	paused	ok
+EQPTS	seek 0 ms	29	frame(stream 0, #0, pts 0@1/1000)	track 10 #0	131	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+EQPTS	seek 0 ms	30	frame(stream 0, #0, pts 0@1/1000)	track 10 #0	131	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+EQPTS	play 0.25x	31	frame(stream 0, #1, pts 40@1/1000)	track 10 #1	132	FILLED|PICTURE|PTS	0.040000	PLAYING	ok
+EQPTS	play 0.25x	32	frame(stream 0, #2, pts 80@1/1000)	track 10 #2	133	FILLED|PICTURE|PTS	0.080000	PLAYING	ok
+EQPTS	play 0.25x	33	frame(stream 0, #3, pts 120@1/1000)	track 10 #3	134	FILLED|PICTURE|PTS	0.120000	PLAYING	ok
+EQPTS	play 0.25x	34	nil (equal-PTS tie: pictures with pts 160 cannot be told apart)	track 10 #4	135	FILLED|PICTURE|PTS	0.160000	PLAYING	refused (equal-PTS tie, correct)
+EQPTS	play 0.25x	35	nil (equal-PTS tie: pictures with pts 160 cannot be told apart)	track 10 #5	136	FILLED|PICTURE|PTS	0.160000	PLAYING	refused (equal-PTS tie, correct)
+EQPTS	play 0.25x	36	frame(stream 0, #6, pts 200@1/1000)	track 10 #6	137	FILLED|PICTURE|PTS	0.200000	PLAYING	ok
+EQPTS	play 0.25x	37	frame(stream 0, #7, pts 240@1/1000)	track 10 #7	138	FILLED|PICTURE|PTS	0.240000	paused	ok
+EQPTS	play 0.25x	38	frame(stream 0, #7, pts 240@1/1000)	track 10 #7	138	FILLED|PICTURE|PTS|REDRAW|SAME	0.240000	paused	ok
+A-latency	open	1	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+A-latency	open	2	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-latency	open	3	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-latency	seek #29	4	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	35	FILLED|PICTURE|PTS	2.900000	paused	ok
+A-latency	seek #29	5	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	35	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+A-latency	seek #29	6	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	35	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+A-latency	seek #0	7	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	47	FILLED|PICTURE|PTS	0.000000	paused	ok
+A-latency	seek #0	8	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	47	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+A-latency	seek #12	9	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	59	FILLED|PICTURE|PTS	0.400000	paused	ok
+A-latency	seek #12	10	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	59	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-latency	seek #12	11	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	59	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+A-latency	seek #13	12	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	71	FILLED|PICTURE|PTS	2.400000	paused	ok
+A-latency	seek #13	13	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	71	FILLED|PICTURE|PTS|REDRAW|SAME	2.400000	paused	ok
+A-latency	seek #13	14	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	71	FILLED|PICTURE|PTS|REDRAW|SAME	2.400000	paused	ok
+A-latency	seek #22	15	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	83	FILLED|PICTURE|PTS	2.700000	paused	ok
+A-latency	seek #22	16	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	83	FILLED|PICTURE|PTS|REDRAW|SAME	2.700000	paused	ok
+A-latency	seek #22	17	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	83	FILLED|PICTURE|PTS|REDRAW|SAME	2.700000	paused	ok
+A-latency	seek #5	18	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	95	FILLED|PICTURE|PTS	0.133000	paused	ok
+A-latency	seek #5	19	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	95	FILLED|PICTURE|PTS|REDRAW|SAME	0.133000	paused	ok
+A-latency	seek #5	20	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	95	FILLED|PICTURE|PTS|REDRAW|SAME	0.133000	paused	ok
+A-latency	seek #28	21	frame(stream 0, #28, pts 2867@1/1000)	track 1 #28	107	FILLED|PICTURE|PTS	2.867000	paused	ok
+A-latency	seek #28	22	frame(stream 0, #28, pts 2867@1/1000)	track 1 #28	107	FILLED|PICTURE|PTS|REDRAW|SAME	2.867000	paused	ok
+A-latency	seek #1	23	frame(stream 0, #1, pts 33@1/1000)	track 1 #1	119	FILLED|PICTURE|PTS	0.033000	paused	ok
+A-latency	seek #1	24	frame(stream 0, #1, pts 33@1/1000)	track 1 #1	119	FILLED|PICTURE|PTS|REDRAW|SAME	0.033000	paused	ok
+A-latency	seek #14	25	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	131	FILLED|PICTURE|PTS	2.433000	paused	ok
+A-latency	seek #14	26	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	131	FILLED|PICTURE|PTS|REDRAW|SAME	2.433000	paused	ok
+A-latency	seek #20	27	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	143	FILLED|PICTURE|PTS	2.633000	paused	ok
+A-latency	seek #20	28	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	143	FILLED|PICTURE|PTS|REDRAW|SAME	2.633000	paused	ok
+B-latency	open	1	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS	0.500000	paused	ok
+B-latency	open	2	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-latency	open	3	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-latency	seek #2	4	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	35	FILLED|PICTURE|PTS	3.000000	paused	ok
+B-latency	seek #2	5	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	35	FILLED|PICTURE|PTS|REDRAW|SAME	3.000000	paused	ok
+B-latency	seek #0	6	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	47	FILLED|PICTURE|PTS	0.500000	paused	ok
+B-latency	seek #0	7	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	47	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+B-latency	seek #1	8	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	59	FILLED|PICTURE|PTS	1.000000	paused	ok
+B-latency	seek #1	9	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	59	FILLED|PICTURE|PTS|REDRAW|SAME	1.000000	paused	ok
+B-latency	seek #2	10	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	71	FILLED|PICTURE|PTS	3.000000	paused	ok
+B-latency	seek #2	11	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	71	FILLED|PICTURE|PTS|REDRAW|SAME	3.000000	paused	ok
+B-latency	seek #0	12	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	83	FILLED|PICTURE|PTS	0.500000	paused	ok
+B-latency	seek #0	13	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	83	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+timing-B-1.0x	open	1	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS	0.500000	paused	ok
+timing-B-1.0x	open	2	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+timing-B-1.0x	open	3	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+timing-B-1.0x	seek #0	4	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	35	FILLED|PICTURE|PTS	0.500000	paused	ok
+timing-B-1.0x	seek #0	5	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+timing-B-1.0x	seek #0	6	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+timing-B-1.0x	play 1.0x	7	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	36	FILLED|PICTURE|PTS	1.000000	PLAYING	ok
+timing-B-1.0x	play 1.0x	8	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	37	FILLED|PICTURE|PTS	3.000000	PLAYING	ok
+timing-B-1.0x	play 1.0x	9	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	37	FILLED|PICTURE|PTS|REDRAW|SAME	3.000000	paused	ok
+timing-A-1.0x	open	1	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+timing-A-1.0x	open	2	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-A-1.0x	open	3	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-A-1.0x	seek #0	4	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	35	FILLED|PICTURE|PTS	0.000000	paused	ok
+timing-A-1.0x	seek #0	5	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-A-1.0x	seek #0	6	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-A-1.0x	play 1.0x	7	frame(stream 0, #1, pts 33@1/1000)	track 1 #1	36	FILLED|PICTURE|PTS	0.033000	PLAYING	ok
+timing-A-1.0x	play 1.0x	8	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	37	FILLED|PICTURE|PTS	0.067000	PLAYING	ok
+timing-A-1.0x	play 1.0x	9	frame(stream 0, #3, pts 100@1/1000)	track 1 #3	38	FILLED|PICTURE|PTS	0.100000	PLAYING	ok
+timing-A-1.0x	play 1.0x	10	frame(stream 0, #4, pts 117@1/1000)	track 1 #4	39	FILLED|PICTURE|PTS	0.117000	PLAYING	ok
+timing-A-1.0x	play 1.0x	11	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	40	FILLED|PICTURE|PTS	0.133000	PLAYING	ok
+timing-A-1.0x	play 1.0x	12	frame(stream 0, #6, pts 167@1/1000)	track 1 #6	41	FILLED|PICTURE|PTS	0.167000	PLAYING	ok
+timing-A-1.0x	play 1.0x	13	frame(stream 0, #7, pts 217@1/1000)	track 1 #7	42	FILLED|PICTURE|PTS	0.217000	PLAYING	ok
+timing-A-1.0x	play 1.0x	14	frame(stream 0, #8, pts 267@1/1000)	track 1 #8	43	FILLED|PICTURE|PTS	0.267000	PLAYING	ok
+timing-A-1.0x	play 1.0x	15	frame(stream 0, #9, pts 300@1/1000)	track 1 #9	44	FILLED|PICTURE|PTS	0.300000	PLAYING	ok
+timing-A-1.0x	play 1.0x	16	frame(stream 0, #10, pts 333@1/1000)	track 1 #10	45	FILLED|PICTURE|PTS	0.333000	PLAYING	ok
+timing-A-1.0x	play 1.0x	17	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	46	FILLED|PICTURE|PTS	0.367000	PLAYING	ok
+timing-A-1.0x	play 1.0x	18	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	47	FILLED|PICTURE|PTS	0.400000	PLAYING	ok
+timing-A-1.0x	play 1.0x	19	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	48	FILLED|PICTURE|PTS	2.400000	PLAYING	ok
+timing-A-1.0x	play 1.0x	20	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	49	FILLED|PICTURE|PTS	2.433000	PLAYING	ok
+timing-A-1.0x	play 1.0x	21	frame(stream 0, #15, pts 2467@1/1000)	track 1 #15	50	FILLED|PICTURE|PTS	2.467000	PLAYING	ok
+timing-A-1.0x	play 1.0x	22	frame(stream 0, #16, pts 2483@1/1000)	track 1 #16	51	FILLED|PICTURE|PTS	2.483000	PLAYING	ok
+timing-A-1.0x	play 1.0x	23	frame(stream 0, #17, pts 2500@1/1000)	track 1 #17	52	FILLED|PICTURE|PTS	2.500000	PLAYING	ok
+timing-A-1.0x	play 1.0x	24	frame(stream 0, #18, pts 2533@1/1000)	track 1 #18	53	FILLED|PICTURE|PTS	2.533000	PLAYING	ok
+timing-A-1.0x	play 1.0x	25	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	54	FILLED|PICTURE|PTS	2.583000	PLAYING	ok
+timing-A-1.0x	play 1.0x	26	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	55	FILLED|PICTURE|PTS	2.633000	PLAYING	ok
+timing-A-1.0x	play 1.0x	27	frame(stream 0, #21, pts 2667@1/1000)	track 1 #21	56	FILLED|PICTURE|PTS	2.667000	PLAYING	ok
+timing-A-1.0x	play 1.0x	28	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	57	FILLED|PICTURE|PTS	2.700000	PLAYING	ok
+timing-A-1.0x	play 1.0x	29	frame(stream 0, #23, pts 2733@1/1000)	track 1 #23	58	FILLED|PICTURE|PTS	2.733000	PLAYING	ok
+timing-A-1.0x	play 1.0x	30	frame(stream 0, #24, pts 2767@1/1000)	track 1 #24	59	FILLED|PICTURE|PTS	2.767000	PLAYING	ok
+timing-A-1.0x	play 1.0x	31	frame(stream 0, #25, pts 2800@1/1000)	track 1 #25	60	FILLED|PICTURE|PTS	2.800000	PLAYING	ok
+timing-A-1.0x	play 1.0x	32	frame(stream 0, #26, pts 2817@1/1000)	track 1 #26	61	FILLED|PICTURE|PTS	2.817000	PLAYING	ok
+timing-A-1.0x	play 1.0x	33	frame(stream 0, #27, pts 2833@1/1000)	track 1 #27	62	FILLED|PICTURE|PTS	2.833000	PLAYING	ok
+timing-A-1.0x	play 1.0x	34	frame(stream 0, #28, pts 2867@1/1000)	track 1 #28	63	FILLED|PICTURE|PTS	2.867000	PLAYING	ok
+timing-A-1.0x	play 1.0x	35	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	64	FILLED|PICTURE|PTS	2.900000	paused	ok
+timing-A-1.0x	play 1.0x	36	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	64	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+timing-SILENT-1.0x	open	1	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+timing-SILENT-1.0x	open	2	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-SILENT-1.0x	open	3	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-SILENT-1.0x	seek #0	4	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	35	FILLED|PICTURE|PTS	0.000000	paused	ok
+timing-SILENT-1.0x	seek #0	5	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-SILENT-1.0x	seek #0	6	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-SILENT-1.0x	play 1.0x	7	frame(stream 0, #1, pts 40@1/1000)	track 7 #1	36	FILLED|PICTURE|PTS	0.040000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	8	frame(stream 0, #2, pts 80@1/1000)	track 7 #2	37	FILLED|PICTURE|PTS	0.080000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	9	frame(stream 0, #3, pts 120@1/1000)	track 7 #3	38	FILLED|PICTURE|PTS	0.120000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	10	frame(stream 0, #4, pts 160@1/1000)	track 7 #4	39	FILLED|PICTURE|PTS	0.160000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	11	frame(stream 0, #5, pts 200@1/1000)	track 7 #5	40	FILLED|PICTURE|PTS	0.200000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	12	frame(stream 0, #6, pts 240@1/1000)	track 7 #6	41	FILLED|PICTURE|PTS	0.240000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	13	frame(stream 0, #7, pts 280@1/1000)	track 7 #7	42	FILLED|PICTURE|PTS	0.280000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	14	frame(stream 0, #8, pts 320@1/1000)	track 7 #8	43	FILLED|PICTURE|PTS	0.320000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	15	frame(stream 0, #9, pts 360@1/1000)	track 7 #9	44	FILLED|PICTURE|PTS	0.360000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	16	frame(stream 0, #10, pts 400@1/1000)	track 7 #10	45	FILLED|PICTURE|PTS	0.400000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	17	frame(stream 0, #11, pts 440@1/1000)	track 7 #11	46	FILLED|PICTURE|PTS	0.440000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	18	frame(stream 0, #12, pts 480@1/1000)	track 7 #12	47	FILLED|PICTURE|PTS	0.480000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	19	frame(stream 0, #13, pts 520@1/1000)	track 7 #13	48	FILLED|PICTURE|PTS	0.520000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	20	frame(stream 0, #14, pts 560@1/1000)	track 7 #14	49	FILLED|PICTURE|PTS	0.560000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	21	frame(stream 0, #15, pts 600@1/1000)	track 7 #15	50	FILLED|PICTURE|PTS	0.600000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	22	frame(stream 0, #16, pts 640@1/1000)	track 7 #16	51	FILLED|PICTURE|PTS	0.640000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	23	frame(stream 0, #17, pts 680@1/1000)	track 7 #17	52	FILLED|PICTURE|PTS	0.680000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	24	frame(stream 0, #18, pts 720@1/1000)	track 7 #18	53	FILLED|PICTURE|PTS	0.720000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	25	frame(stream 0, #19, pts 760@1/1000)	track 7 #19	54	FILLED|PICTURE|PTS	0.760000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	26	frame(stream 0, #20, pts 800@1/1000)	track 7 #20	55	FILLED|PICTURE|PTS	0.800000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	27	frame(stream 0, #21, pts 840@1/1000)	track 7 #21	56	FILLED|PICTURE|PTS	0.840000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	28	frame(stream 0, #22, pts 880@1/1000)	track 7 #22	57	FILLED|PICTURE|PTS	0.880000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	29	frame(stream 0, #23, pts 920@1/1000)	track 7 #23	58	FILLED|PICTURE|PTS	0.920000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	30	frame(stream 0, #24, pts 960@1/1000)	track 7 #24	59	FILLED|PICTURE|PTS	0.960000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	31	frame(stream 0, #25, pts 1000@1/1000)	track 7 #25	60	FILLED|PICTURE|PTS	1.000000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	32	frame(stream 0, #26, pts 1040@1/1000)	track 7 #26	61	FILLED|PICTURE|PTS	1.040000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	33	frame(stream 0, #27, pts 1080@1/1000)	track 7 #27	62	FILLED|PICTURE|PTS	1.080000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	34	frame(stream 0, #28, pts 1120@1/1000)	track 7 #28	63	FILLED|PICTURE|PTS	1.120000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	35	frame(stream 0, #29, pts 1160@1/1000)	track 7 #29	64	FILLED|PICTURE|PTS	1.160000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	36	frame(stream 0, #30, pts 1200@1/1000)	track 7 #30	65	FILLED|PICTURE|PTS	1.200000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	37	frame(stream 0, #31, pts 1240@1/1000)	track 7 #31	66	FILLED|PICTURE|PTS	1.240000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	38	frame(stream 0, #32, pts 1280@1/1000)	track 7 #32	67	FILLED|PICTURE|PTS	1.280000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	39	frame(stream 0, #33, pts 1320@1/1000)	track 7 #33	68	FILLED|PICTURE|PTS	1.320000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	40	frame(stream 0, #34, pts 1360@1/1000)	track 7 #34	69	FILLED|PICTURE|PTS	1.360000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	41	frame(stream 0, #35, pts 1400@1/1000)	track 7 #35	70	FILLED|PICTURE|PTS	1.400000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	42	frame(stream 0, #36, pts 1440@1/1000)	track 7 #36	71	FILLED|PICTURE|PTS	1.440000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	43	frame(stream 0, #37, pts 1480@1/1000)	track 7 #37	72	FILLED|PICTURE|PTS	1.480000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	44	frame(stream 0, #38, pts 1520@1/1000)	track 7 #38	73	FILLED|PICTURE|PTS	1.520000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	45	frame(stream 0, #39, pts 1560@1/1000)	track 7 #39	74	FILLED|PICTURE|PTS	1.560000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	46	frame(stream 0, #40, pts 1600@1/1000)	track 7 #40	75	FILLED|PICTURE|PTS	1.600000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	47	frame(stream 0, #41, pts 1640@1/1000)	track 7 #41	76	FILLED|PICTURE|PTS	1.640000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	48	frame(stream 0, #42, pts 1680@1/1000)	track 7 #42	77	FILLED|PICTURE|PTS	1.680000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	49	frame(stream 0, #43, pts 1720@1/1000)	track 7 #43	78	FILLED|PICTURE|PTS	1.720000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	50	frame(stream 0, #44, pts 1760@1/1000)	track 7 #44	79	FILLED|PICTURE|PTS	1.760000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	51	frame(stream 0, #45, pts 1800@1/1000)	track 7 #45	80	FILLED|PICTURE|PTS	1.800000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	52	frame(stream 0, #46, pts 1840@1/1000)	track 7 #46	81	FILLED|PICTURE|PTS	1.840000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	53	frame(stream 0, #47, pts 1880@1/1000)	track 7 #47	82	FILLED|PICTURE|PTS	1.880000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	54	frame(stream 0, #48, pts 1920@1/1000)	track 7 #48	83	FILLED|PICTURE|PTS	1.920000	PLAYING	ok
+timing-SILENT-1.0x	play 1.0x	55	frame(stream 0, #49, pts 1960@1/1000)	track 7 #49	84	FILLED|PICTURE|PTS	1.960000	paused	ok
+timing-SILENT-1.0x	play 1.0x	56	frame(stream 0, #49, pts 1960@1/1000)	track 7 #49	84	FILLED|PICTURE|PTS|REDRAW|SAME	1.960000	paused	ok
+timing-B-0.5x	open	1	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS	0.500000	paused	ok
+timing-B-0.5x	open	2	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+timing-B-0.5x	open	3	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+timing-B-0.5x	seek #0	4	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	35	FILLED|PICTURE|PTS	0.500000	paused	ok
+timing-B-0.5x	seek #0	5	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+timing-B-0.5x	seek #0	6	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+timing-B-0.5x	play 0.5x	7	frame(stream 1, #1, pts 1000@1/1000)	track 3 #1	36	FILLED|PICTURE|PTS	1.000000	PLAYING	ok
+timing-B-0.5x	play 0.5x	8	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	37	FILLED|PICTURE|PTS	3.000000	PLAYING	ok
+timing-B-0.5x	play 0.5x	9	frame(stream 1, #2, pts 3000@1/1000)	track 3 #2	37	FILLED|PICTURE|PTS|REDRAW|SAME	3.000000	paused	ok
+timing-A-0.5x	open	1	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+timing-A-0.5x	open	2	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-A-0.5x	open	3	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-A-0.5x	seek #0	4	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	35	FILLED|PICTURE|PTS	0.000000	paused	ok
+timing-A-0.5x	seek #0	5	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-A-0.5x	seek #0	6	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-A-0.5x	play 0.5x	7	frame(stream 0, #1, pts 33@1/1000)	track 1 #1	36	FILLED|PICTURE|PTS	0.033000	PLAYING	ok
+timing-A-0.5x	play 0.5x	8	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	37	FILLED|PICTURE|PTS	0.067000	PLAYING	ok
+timing-A-0.5x	play 0.5x	9	frame(stream 0, #3, pts 100@1/1000)	track 1 #3	38	FILLED|PICTURE|PTS	0.100000	PLAYING	ok
+timing-A-0.5x	play 0.5x	10	frame(stream 0, #4, pts 117@1/1000)	track 1 #4	39	FILLED|PICTURE|PTS	0.117000	PLAYING	ok
+timing-A-0.5x	play 0.5x	11	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	40	FILLED|PICTURE|PTS	0.133000	PLAYING	ok
+timing-A-0.5x	play 0.5x	12	frame(stream 0, #6, pts 167@1/1000)	track 1 #6	41	FILLED|PICTURE|PTS	0.167000	PLAYING	ok
+timing-A-0.5x	play 0.5x	13	frame(stream 0, #7, pts 217@1/1000)	track 1 #7	42	FILLED|PICTURE|PTS	0.217000	PLAYING	ok
+timing-A-0.5x	play 0.5x	14	frame(stream 0, #8, pts 267@1/1000)	track 1 #8	43	FILLED|PICTURE|PTS	0.267000	PLAYING	ok
+timing-A-0.5x	play 0.5x	15	frame(stream 0, #9, pts 300@1/1000)	track 1 #9	44	FILLED|PICTURE|PTS	0.300000	PLAYING	ok
+timing-A-0.5x	play 0.5x	16	frame(stream 0, #10, pts 333@1/1000)	track 1 #10	45	FILLED|PICTURE|PTS	0.333000	PLAYING	ok
+timing-A-0.5x	play 0.5x	17	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	46	FILLED|PICTURE|PTS	0.367000	PLAYING	ok
+timing-A-0.5x	play 0.5x	18	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	47	FILLED|PICTURE|PTS	0.400000	PLAYING	ok
+timing-A-0.5x	play 0.5x	19	frame(stream 0, #13, pts 2400@1/1000)	track 1 #13	48	FILLED|PICTURE|PTS	2.400000	PLAYING	ok
+timing-A-0.5x	play 0.5x	20	frame(stream 0, #14, pts 2433@1/1000)	track 1 #14	49	FILLED|PICTURE|PTS	2.433000	PLAYING	ok
+timing-A-0.5x	play 0.5x	21	frame(stream 0, #15, pts 2467@1/1000)	track 1 #15	50	FILLED|PICTURE|PTS	2.467000	PLAYING	ok
+timing-A-0.5x	play 0.5x	22	frame(stream 0, #16, pts 2483@1/1000)	track 1 #16	51	FILLED|PICTURE|PTS	2.483000	PLAYING	ok
+timing-A-0.5x	play 0.5x	23	frame(stream 0, #17, pts 2500@1/1000)	track 1 #17	52	FILLED|PICTURE|PTS	2.500000	PLAYING	ok
+timing-A-0.5x	play 0.5x	24	frame(stream 0, #18, pts 2533@1/1000)	track 1 #18	53	FILLED|PICTURE|PTS	2.533000	PLAYING	ok
+timing-A-0.5x	play 0.5x	25	frame(stream 0, #19, pts 2583@1/1000)	track 1 #19	54	FILLED|PICTURE|PTS	2.583000	PLAYING	ok
+timing-A-0.5x	play 0.5x	26	frame(stream 0, #20, pts 2633@1/1000)	track 1 #20	55	FILLED|PICTURE|PTS	2.633000	PLAYING	ok
+timing-A-0.5x	play 0.5x	27	frame(stream 0, #21, pts 2667@1/1000)	track 1 #21	56	FILLED|PICTURE|PTS	2.667000	PLAYING	ok
+timing-A-0.5x	play 0.5x	28	frame(stream 0, #22, pts 2700@1/1000)	track 1 #22	57	FILLED|PICTURE|PTS	2.700000	PLAYING	ok
+timing-A-0.5x	play 0.5x	29	frame(stream 0, #23, pts 2733@1/1000)	track 1 #23	58	FILLED|PICTURE|PTS	2.733000	PLAYING	ok
+timing-A-0.5x	play 0.5x	30	frame(stream 0, #24, pts 2767@1/1000)	track 1 #24	59	FILLED|PICTURE|PTS	2.767000	PLAYING	ok
+timing-A-0.5x	play 0.5x	31	frame(stream 0, #25, pts 2800@1/1000)	track 1 #25	60	FILLED|PICTURE|PTS	2.800000	PLAYING	ok
+timing-A-0.5x	play 0.5x	32	frame(stream 0, #26, pts 2817@1/1000)	track 1 #26	61	FILLED|PICTURE|PTS	2.817000	PLAYING	ok
+timing-A-0.5x	play 0.5x	33	frame(stream 0, #27, pts 2833@1/1000)	track 1 #27	62	FILLED|PICTURE|PTS	2.833000	PLAYING	ok
+timing-A-0.5x	play 0.5x	34	frame(stream 0, #28, pts 2867@1/1000)	track 1 #28	63	FILLED|PICTURE|PTS	2.867000	PLAYING	ok
+timing-A-0.5x	play 0.5x	35	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	64	FILLED|PICTURE|PTS	2.900000	paused	ok
+timing-A-0.5x	play 0.5x	36	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	64	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+timing-SILENT-2.0x	open	1	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+timing-SILENT-2.0x	open	2	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-SILENT-2.0x	open	3	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-SILENT-2.0x	seek #0	4	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	35	FILLED|PICTURE|PTS	0.000000	paused	ok
+timing-SILENT-2.0x	seek #0	5	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-SILENT-2.0x	seek #0	6	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+timing-SILENT-2.0x	play 2.0x	7	frame(stream 0, #1, pts 40@1/1000)	track 7 #1	36	FILLED|PICTURE|PTS	0.040000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	8	frame(stream 0, #2, pts 80@1/1000)	track 7 #2	37	FILLED|PICTURE|PTS	0.080000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	9	frame(stream 0, #3, pts 120@1/1000)	track 7 #3	38	FILLED|PICTURE|PTS	0.120000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	10	frame(stream 0, #4, pts 160@1/1000)	track 7 #4	39	FILLED|PICTURE|PTS	0.160000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	11	frame(stream 0, #5, pts 200@1/1000)	track 7 #5	40	FILLED|PICTURE|PTS	0.200000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	12	frame(stream 0, #6, pts 240@1/1000)	track 7 #6	41	FILLED|PICTURE|PTS	0.240000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	13	frame(stream 0, #7, pts 280@1/1000)	track 7 #7	42	FILLED|PICTURE|PTS	0.280000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	14	frame(stream 0, #8, pts 320@1/1000)	track 7 #8	43	FILLED|PICTURE|PTS	0.320000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	15	frame(stream 0, #9, pts 360@1/1000)	track 7 #9	44	FILLED|PICTURE|PTS	0.360000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	16	frame(stream 0, #10, pts 400@1/1000)	track 7 #10	45	FILLED|PICTURE|PTS	0.400000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	17	frame(stream 0, #11, pts 440@1/1000)	track 7 #11	46	FILLED|PICTURE|PTS	0.440000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	18	frame(stream 0, #12, pts 480@1/1000)	track 7 #12	47	FILLED|PICTURE|PTS	0.480000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	19	frame(stream 0, #13, pts 520@1/1000)	track 7 #13	48	FILLED|PICTURE|PTS	0.520000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	20	frame(stream 0, #14, pts 560@1/1000)	track 7 #14	49	FILLED|PICTURE|PTS	0.560000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	21	frame(stream 0, #15, pts 600@1/1000)	track 7 #15	50	FILLED|PICTURE|PTS	0.600000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	22	frame(stream 0, #16, pts 640@1/1000)	track 7 #16	51	FILLED|PICTURE|PTS	0.640000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	23	frame(stream 0, #17, pts 680@1/1000)	track 7 #17	52	FILLED|PICTURE|PTS	0.680000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	24	frame(stream 0, #18, pts 720@1/1000)	track 7 #18	53	FILLED|PICTURE|PTS	0.720000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	25	frame(stream 0, #19, pts 760@1/1000)	track 7 #19	54	FILLED|PICTURE|PTS	0.760000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	26	frame(stream 0, #20, pts 800@1/1000)	track 7 #20	55	FILLED|PICTURE|PTS	0.800000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	27	frame(stream 0, #21, pts 840@1/1000)	track 7 #21	56	FILLED|PICTURE|PTS	0.840000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	28	frame(stream 0, #22, pts 880@1/1000)	track 7 #22	57	FILLED|PICTURE|PTS	0.880000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	29	frame(stream 0, #23, pts 920@1/1000)	track 7 #23	58	FILLED|PICTURE|PTS	0.920000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	30	frame(stream 0, #24, pts 960@1/1000)	track 7 #24	59	FILLED|PICTURE|PTS	0.960000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	31	frame(stream 0, #25, pts 1000@1/1000)	track 7 #25	60	FILLED|PICTURE|PTS	1.000000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	32	frame(stream 0, #26, pts 1040@1/1000)	track 7 #26	61	FILLED|PICTURE|PTS	1.040000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	33	frame(stream 0, #27, pts 1080@1/1000)	track 7 #27	62	FILLED|PICTURE|PTS	1.080000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	34	frame(stream 0, #28, pts 1120@1/1000)	track 7 #28	63	FILLED|PICTURE|PTS	1.120000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	35	frame(stream 0, #29, pts 1160@1/1000)	track 7 #29	64	FILLED|PICTURE|PTS	1.160000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	36	frame(stream 0, #30, pts 1200@1/1000)	track 7 #30	65	FILLED|PICTURE|PTS	1.200000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	37	frame(stream 0, #31, pts 1240@1/1000)	track 7 #31	66	FILLED|PICTURE|PTS	1.240000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	38	frame(stream 0, #32, pts 1280@1/1000)	track 7 #32	67	FILLED|PICTURE|PTS	1.280000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	39	frame(stream 0, #33, pts 1320@1/1000)	track 7 #33	68	FILLED|PICTURE|PTS	1.320000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	40	frame(stream 0, #34, pts 1360@1/1000)	track 7 #34	69	FILLED|PICTURE|PTS	1.360000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	41	frame(stream 0, #35, pts 1400@1/1000)	track 7 #35	70	FILLED|PICTURE|PTS	1.400000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	42	frame(stream 0, #36, pts 1440@1/1000)	track 7 #36	71	FILLED|PICTURE|PTS	1.440000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	43	frame(stream 0, #37, pts 1480@1/1000)	track 7 #37	72	FILLED|PICTURE|PTS	1.480000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	44	frame(stream 0, #38, pts 1520@1/1000)	track 7 #38	73	FILLED|PICTURE|PTS	1.520000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	45	frame(stream 0, #39, pts 1560@1/1000)	track 7 #39	74	FILLED|PICTURE|PTS	1.560000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	46	frame(stream 0, #40, pts 1600@1/1000)	track 7 #40	75	FILLED|PICTURE|PTS	1.600000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	47	frame(stream 0, #41, pts 1640@1/1000)	track 7 #41	76	FILLED|PICTURE|PTS	1.640000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	48	frame(stream 0, #42, pts 1680@1/1000)	track 7 #42	77	FILLED|PICTURE|PTS	1.680000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	49	frame(stream 0, #43, pts 1720@1/1000)	track 7 #43	78	FILLED|PICTURE|PTS	1.720000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	50	frame(stream 0, #44, pts 1760@1/1000)	track 7 #44	79	FILLED|PICTURE|PTS	1.760000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	51	frame(stream 0, #45, pts 1800@1/1000)	track 7 #45	80	FILLED|PICTURE|PTS	1.800000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	52	frame(stream 0, #46, pts 1840@1/1000)	track 7 #46	81	FILLED|PICTURE|PTS	1.840000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	53	frame(stream 0, #47, pts 1880@1/1000)	track 7 #47	82	FILLED|PICTURE|PTS	1.880000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	54	frame(stream 0, #48, pts 1920@1/1000)	track 7 #48	83	FILLED|PICTURE|PTS	1.920000	PLAYING	ok
+timing-SILENT-2.0x	play 2.0x	55	frame(stream 0, #49, pts 1960@1/1000)	track 7 #49	84	FILLED|PICTURE|PTS	1.960000	paused	ok
+timing-SILENT-2.0x	play 2.0x	56	frame(stream 0, #49, pts 1960@1/1000)	track 7 #49	84	FILLED|PICTURE|PTS|REDRAW|SAME	1.960000	paused	ok
+lifecycle-close	open	1	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+lifecycle-close	open	2	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+lifecycle-close	open	3	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+lifecycle-stale	open	1	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS	0.500000	paused	ok
+lifecycle-stale	open	2	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+lifecycle-stale	open	3	frame(stream 1, #0, pts 500@1/1000)	track 3 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.500000	paused	ok
+lifecycle-close-playing	open	1	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+lifecycle-close-playing	open	2	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+lifecycle-close-playing	open	3	frame(stream 0, #0, pts 0@1/1000)	track 7 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+lifecycle-close-playing	play 1.0x	4	frame(stream 0, #1, pts 40@1/1000)	track 7 #1	24	FILLED|PICTURE|PTS	0.040000	PLAYING	ok
+lifecycle-close-playing	play 1.0x	5	frame(stream 0, #2, pts 80@1/1000)	track 7 #2	25	FILLED|PICTURE|PTS	0.080000	PLAYING	ok
+lifecycle-close-playing	play 1.0x	6	frame(stream 0, #3, pts 120@1/1000)	track 7 #3	26	FILLED|PICTURE|PTS	0.120000	PLAYING	ok
+lifecycle-close-playing	play 1.0x	7	frame(stream 0, #4, pts 160@1/1000)	track 7 #4	27	FILLED|PICTURE|PTS	0.160000	PLAYING	ok
+lifecycle-close-playing	play 1.0x	8	frame(stream 0, #5, pts 200@1/1000)	track 7 #5	28	FILLED|PICTURE|PTS	0.200000	PLAYING	ok
+lifecycle-close-playing	play 1.0x	9	frame(stream 0, #6, pts 240@1/1000)	track 7 #6	29	FILLED|PICTURE|PTS	0.240000	PLAYING	ok
+lifecycle-close-playing	play 1.0x	10	frame(stream 0, #7, pts 280@1/1000)	track 7 #7	30	FILLED|PICTURE|PTS	0.280000	PLAYING	ok
+isolation-fifo-dir	open	1	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+isolation-fifo-dir	open	2	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+isolation-fifo-dir	open	3	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+isolation-fifo-dir	seek #29	4	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	35	FILLED|PICTURE|PTS	2.900000	paused	ok
+isolation-fifo-dir	seek #29	5	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	35	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+isolation-fifo-dir	seek #29	6	frame(stream 0, #29, pts 2900@1/1000)	track 1 #29	35	FILLED|PICTURE|PTS|REDRAW|SAME	2.900000	paused	ok
+isolation-fifo-dir	seek #0	7	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	47	FILLED|PICTURE|PTS	0.000000	paused	ok
+isolation-fifo-dir	seek #0	8	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	47	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+isolation-fifo-dir	seek #0	9	frame(stream 0, #0, pts 0@1/1000)	track 1 #0	47	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+isolation-fifo-dir	play 1.0x	10	frame(stream 0, #1, pts 33@1/1000)	track 1 #1	48	FILLED|PICTURE|PTS	0.033000	PLAYING	ok
+isolation-fifo-dir	play 1.0x	11	frame(stream 0, #2, pts 67@1/1000)	track 1 #2	49	FILLED|PICTURE|PTS	0.067000	PLAYING	ok
+isolation-fifo-dir	play 1.0x	12	frame(stream 0, #3, pts 100@1/1000)	track 1 #3	50	FILLED|PICTURE|PTS	0.100000	PLAYING	ok
+isolation-fifo-dir	play 1.0x	13	frame(stream 0, #4, pts 117@1/1000)	track 1 #4	51	FILLED|PICTURE|PTS	0.117000	PLAYING	ok
+isolation-fifo-dir	play 1.0x	14	frame(stream 0, #5, pts 133@1/1000)	track 1 #5	52	FILLED|PICTURE|PTS	0.133000	PLAYING	ok
+isolation-fifo-dir	play 1.0x	15	frame(stream 0, #6, pts 167@1/1000)	track 1 #6	53	FILLED|PICTURE|PTS	0.167000	PLAYING	ok
+isolation-fifo-dir	play 1.0x	16	frame(stream 0, #7, pts 217@1/1000)	track 1 #7	54	FILLED|PICTURE|PTS	0.217000	PLAYING	ok
+isolation-fifo-dir	play 1.0x	17	frame(stream 0, #8, pts 267@1/1000)	track 1 #8	55	FILLED|PICTURE|PTS	0.267000	PLAYING	ok
+isolation-fifo-dir	play 1.0x	18	frame(stream 0, #9, pts 300@1/1000)	track 1 #9	56	FILLED|PICTURE|PTS	0.300000	PLAYING	ok
+isolation-fifo-dir	play 1.0x	19	frame(stream 0, #10, pts 333@1/1000)	track 1 #10	57	FILLED|PICTURE|PTS	0.333000	PLAYING	ok
+isolation-fifo-dir	play 1.0x	20	frame(stream 0, #11, pts 367@1/1000)	track 1 #11	58	FILLED|PICTURE|PTS	0.367000	PLAYING	ok
+isolation-fifo-dir	play 1.0x	21	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	59	FILLED|PICTURE|PTS	0.400000	PLAYING	ok
+isolation-fifo-dir	pause	22	frame(stream 0, #12, pts 400@1/1000)	track 1 #12	59	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok
+isolation-sidecar-dir	open	1	frame(stream 0, #pending, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS	0.000000	paused	ok
+isolation-sidecar-dir	open	2	frame(stream 0, #pending, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+isolation-sidecar-dir	open	3	frame(stream 0, #pending, pts 0@1/1000)	track 1 #0	23	FILLED|PICTURE|PTS|REDRAW|SAME	0.000000	paused	ok
+isolation-sidecar-dir	play 1.0x	4	frame(stream 0, #pending, pts 33@1/1000)	track 1 #1	24	FILLED|PICTURE|PTS	0.033000	PLAYING	ok
+isolation-sidecar-dir	play 1.0x	5	frame(stream 0, #pending, pts 67@1/1000)	track 1 #2	25	FILLED|PICTURE|PTS	0.067000	PLAYING	ok
+isolation-sidecar-dir	play 1.0x	6	frame(stream 0, #pending, pts 100@1/1000)	track 1 #3	26	FILLED|PICTURE|PTS	0.100000	PLAYING	ok
+isolation-sidecar-dir	play 1.0x	7	frame(stream 0, #pending, pts 117@1/1000)	track 1 #4	27	FILLED|PICTURE|PTS	0.117000	PLAYING	ok
+isolation-sidecar-dir	play 1.0x	8	frame(stream 0, #pending, pts 133@1/1000)	track 1 #5	28	FILLED|PICTURE|PTS	0.133000	PLAYING	ok
+isolation-sidecar-dir	play 1.0x	9	frame(stream 0, #pending, pts 167@1/1000)	track 1 #6	29	FILLED|PICTURE|PTS	0.167000	PLAYING	ok
+isolation-sidecar-dir	play 1.0x	10	frame(stream 0, #pending, pts 217@1/1000)	track 1 #7	30	FILLED|PICTURE|PTS	0.217000	PLAYING	ok
+isolation-sidecar-dir	play 1.0x	11	frame(stream 0, #pending, pts 267@1/1000)	track 1 #8	31	FILLED|PICTURE|PTS	0.267000	PLAYING	ok
+isolation-sidecar-dir	play 1.0x	12	frame(stream 0, #pending, pts 300@1/1000)	track 1 #9	32	FILLED|PICTURE|PTS	0.300000	PLAYING	ok
+isolation-sidecar-dir	play 1.0x	13	frame(stream 0, #pending, pts 333@1/1000)	track 1 #10	33	FILLED|PICTURE|PTS	0.333000	PLAYING	ok
+isolation-sidecar-dir	play 1.0x	14	frame(stream 0, #pending, pts 367@1/1000)	track 1 #11	34	FILLED|PICTURE|PTS	0.367000	PLAYING	ok
+isolation-sidecar-dir	play 1.0x	15	frame(stream 0, #pending, pts 400@1/1000)	track 1 #12	35	FILLED|PICTURE|PTS	0.400000	PLAYING	ok
+isolation-sidecar-dir	pause	16	frame(stream 0, #pending, pts 400@1/1000)	track 1 #12	35	FILLED|PICTURE|PTS|REDRAW|SAME	0.400000	paused	ok

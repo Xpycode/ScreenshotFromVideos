@@ -1,0 +1,8 @@
+// MKVPlayerShim: the MKV player's OpenGL render side (direct-MKV task 2.2) for Swift.
+// Found through the existing SWIFT_INCLUDE_PATHS entry $(SRCROOT)/MediaStack/module (Clang looks
+// for <include dir>/<ModuleName>/module.modulemap), so project.yml needs no new path. The header and
+// its C file live with the player in ScreenshotFromVideos/Core/MKV/PlayerShim/.
+module MKVPlayerShim {
+    header "../../../ScreenshotFromVideos/Core/MKV/PlayerShim/MKVPlayerShim.h"
+    export *
+}

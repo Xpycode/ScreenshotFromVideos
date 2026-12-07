@@ -34,6 +34,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 item.keyEquivalentModifierMask = [.command]
             }
         }
+        #if DEBUG
+        // Direct-MKV task 2.2 evidence window; inert unless SFV_MKV_SURFACE_TEST is set.
+        MKVSurfaceTestMode.startIfRequested()
+        #endif
     }
 }
 

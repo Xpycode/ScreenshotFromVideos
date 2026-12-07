@@ -1,0 +1,12 @@
+player FIFO hits: 0 (watched: Fixture A – VFR hold.srt, Fixture A – VFR hold.ass, Fixture A – VFR hold.mka, Fixture A – VFR hold.m3u)
+player vnodes: 45 distinct paths; clips seen: 2/2; sockets: ["family=1"]
+positive control .srt FIFO hits: 1; .mka FIFO hits: 1; fd sampler saw sidecar .mka: true
+hashes unchanged: true; folder listing unchanged: true
+
+hashes:
+5c240f084688b7b740dd5c56b6179f8fa8c83e36d4d4ab5af1546cbff27ed48d  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/.claude/worktrees/agent-a500be1420b60afd3/build/validation-2.2/headless/isolation/media/Prüfung fifo/Fixture A – VFR hold.mkv
+432df6b987a5039c21a9b3de5bf7a0c47a6e6f8da9ad46e4016b6b086f4ab653  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/.claude/worktrees/agent-a500be1420b60afd3/build/validation-2.2/headless/isolation/media/Prüfung sidecars/Fixture A – VFR hold.ass
+651ad44d0901b9c6d7808823373d95ec7b929a899b3312bd0c490f7fafbbbbf7  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/.claude/worktrees/agent-a500be1420b60afd3/build/validation-2.2/headless/isolation/media/Prüfung sidecars/Fixture A – VFR hold.m3u
+40c14f99ea1a75231546e3b1d9b5cf96883df16aaead61655e1db95cd5c6414f  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/.claude/worktrees/agent-a500be1420b60afd3/build/validation-2.2/headless/isolation/media/Prüfung sidecars/Fixture A – VFR hold.mka
+5c240f084688b7b740dd5c56b6179f8fa8c83e36d4d4ab5af1546cbff27ed48d  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/.claude/worktrees/agent-a500be1420b60afd3/build/validation-2.2/headless/isolation/media/Prüfung sidecars/Fixture A – VFR hold.mkv
+bf689a2e164ece6408ba5e2534a2861f902b39ac8f51eba70499adf725addf07  /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/.claude/worktrees/agent-a500be1420b60afd3/build/validation-2.2/headless/isolation/media/Prüfung sidecars/Fixture A – VFR hold.srt
