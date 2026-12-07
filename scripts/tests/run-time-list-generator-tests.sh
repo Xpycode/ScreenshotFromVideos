@@ -15,7 +15,7 @@ services=("$app/Services/"{SceneOutputFolder,FilenameTemplater,ImageExportServic
 final_status=0
 for suite in TimeListGenerator ManualCaptureBoundary; do
  sources=("${models[@]}" "${core[@]}" "${services[@]}" "$tests/WebPEncoderStub.swift" "$tests/RangeExportTestSupport.swift" "$tests/${suite}Tests.swift")
- if [ "$suite" = ManualCaptureBoundary ]; then sources+=("$app/App/"{ExtractionViewModel,Preferences}.swift "$app/Thumbnail/SeekCoalescer.swift"); fi
+ if [ "$suite" = ManualCaptureBoundary ]; then sources+=("$app/App/"{ExtractionViewModel,Preferences}.swift "$app/Thumbnail/SeekCoalescer.swift" "$app/Core/Media/"{MediaBackend,PlaybackController,OrdinalSelection,AVPlaybackController}.swift); fi
  executable="$run_dir/$suite-$(uuidgen)"
  set +e
  swiftc -target "$(uname -m)-apple-macos15.0" -swift-version 6 -strict-concurrency=complete -module-cache-path "$run_dir/module-cache" "${sources[@]}" -o "$executable" > "$run_dir/$suite.compile.log" 2>&1

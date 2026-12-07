@@ -32,7 +32,7 @@ import CoreMedia
   let requests = pairs.map { CMTime(seconds: Double($0.0 * 42 + $0.1) / Double(fps), preferredTimescale: 600) }
   for time in requests.reversed() { vm.captureFrame(at: time) }
   expect(vm.manualTimes == requests && vm.previewFrameCount == 12, "twelve original captures retain requested labels")
-  expect(vm.player == nil, "no AVPlayer startup")
+  expect(vm.playback == nil, "no player startup")
   print("\(failures == 0 ? "PASS" : "FAIL"): \(checks) manual capture checks; \(failures) failures")
   exit(failures == 0 ? 0 : 1)
  }
