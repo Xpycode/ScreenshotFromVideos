@@ -1,0 +1,11 @@
+Evidence: /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-4.2/build/4.2-evidence/old-pacing
+== case pacing
+FAIL pacing-B-1to2-1.0x: interval 453 ms, want 2000 ms +-200
+FAIL pacing-B-0to1-0.5x: interval 505 ms, want 1000 ms +-200
+FAIL pacing-F28-0to1-0.5x: interval 1005 ms, want 2000 ms +-200
+presentations audited: 25 (keyed 25, of which pending-ordinal 0; keyed while playing 4; no picture 0; equal-PTS refusals 0)
+WRONG KEYS: 0
+shots judged: 0; clock-key controls: 0, differing from the drawn key: 0
+distinct ordinals keyed while playing: pacing-B-0to1-0.5x=1, pacing-B-1to2-1.0x=2, pacing-F28-0to1-0.5x=1
+evidence: /Users/sim/ProgrammingProjects/1-macOS/ScreenshotFromVideos/build/worktrees/task-4.2/build/4.2-evidence/old-pacing
+FAIL mkv playback: 3 failure(s)
