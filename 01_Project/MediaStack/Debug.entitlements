@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Debug configuration only (project.yml configs.Debug.CODE_SIGN_ENTITLEMENTS).
+  Local Debug builds on a Mac without an Apple Development certificate are signed ad hoc, so the
+  app and its embedded media-stack dylibs have no Team ID, and hardened-runtime library validation
+  would refuse the dylibs. This entitlement turns library validation off for Debug builds only.
+  Release has no entitlements file: hardened runtime and library validation stay on there.
+  See 01_Project/MediaStack/README.md ("Debug builds and library validation").
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+</dict>
+</plist>

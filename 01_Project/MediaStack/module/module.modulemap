@@ -1,0 +1,7 @@
+// MediaStackC: the bundled libmpv (patched) and FFmpeg C APIs for Swift (task 1.1).
+// The headers come from the built stack: HEADER_SEARCH_PATHS = $(MEDIASTACK_DIR)/include,
+// where MEDIASTACK_DIR is build/mediastack-current (see 01_Project/MediaStack/README.md).
+module MediaStackC [system] {
+    header "MediaStackC.h"
+    export *
+}

@@ -18,6 +18,8 @@ settings:
     ENABLE_HARDENED_RUNTIME: YES
     CODE_SIGN_STYLE: Automatic
     SWIFT_STRICT_CONCURRENCY: complete
+    # arm64 only from the direct-MKV release on (decision 22); Intel Macs stay on the previous release.
+    ARCHS: arm64
 
 packages:
   SDWebImageWebPCoder:
@@ -53,6 +55,58 @@ targets:
       - package: AppCitizenshipKit
       - package: HelpMenu
         product: HelpMenu
+      # Media stack (direct-MKV task 1.1): built by MediaStack/build.sh, published as
+      # ../build/mediastack-current (git-ignored). Embedded in Contents/Frameworks and
+      # signed on copy; the app links the five libraries MediaStackC exposes, the rest
+      # are libmpv's own dependencies. MediaStack/check.sh verifies this exact set.
+      - framework: ../build/mediastack-current/lib/libmpv.2.dylib
+        link: true
+        embed: true
+        codeSign: true
+      - framework: ../build/mediastack-current/lib/libavformat.63.dylib
+        link: true
+        embed: true
+        codeSign: true
+      - framework: ../build/mediastack-current/lib/libavcodec.63.dylib
+        link: true
+        embed: true
+        codeSign: true
+      - framework: ../build/mediastack-current/lib/libavutil.61.dylib
+        link: true
+        embed: true
+        codeSign: true
+      - framework: ../build/mediastack-current/lib/libswscale.10.dylib
+        link: true
+        embed: true
+        codeSign: true
+      - framework: ../build/mediastack-current/lib/libavfilter.12.dylib
+        link: false
+        embed: true
+        codeSign: true
+      - framework: ../build/mediastack-current/lib/libswresample.7.dylib
+        link: false
+        embed: true
+        codeSign: true
+      - framework: ../build/mediastack-current/lib/libplacebo.387.dylib
+        link: false
+        embed: true
+        codeSign: true
+      - framework: ../build/mediastack-current/lib/libass.9.dylib
+        link: false
+        embed: true
+        codeSign: true
+      - framework: ../build/mediastack-current/lib/libfreetype.6.dylib
+        link: false
+        embed: true
+        codeSign: true
+      - framework: ../build/mediastack-current/lib/libharfbuzz.0.dylib
+        link: false
+        embed: true
+        codeSign: true
+      - framework: ../build/mediastack-current/lib/libfribidi.0.dylib
+        link: false
+        embed: true
+        codeSign: true
     info:
       path: ScreenshotFromVideos/Info.plist
       properties:
@@ -88,3 +142,19 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: StillsFromVideos-icon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         COMBINE_HIDPI_IMAGES: YES
+        # Media stack (task 1.1): headers of the built stack and the MediaStackC module map.
+        MEDIASTACK_DIR: $(SRCROOT)/../build/mediastack-current
+        SYSTEM_HEADER_SEARCH_PATHS: $(inherited) $(MEDIASTACK_DIR)/include
+        LIBRARY_SEARCH_PATHS: $(inherited) $(MEDIASTACK_DIR)/lib
+        SWIFT_INCLUDE_PATHS: $(inherited) $(SRCROOT)/MediaStack/module
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/../Frameworks
+      configs:
+        # Local Debug builds are ad-hoc signed on a Mac without an Apple Development
+        # certificate, so the embedded dylibs carry no Team ID. Debug alone turns library
+        # validation off; Release has no entitlements (hardened runtime + library validation).
+        # See MediaStack/README.md.
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: MediaStack/Debug.entitlements
+        # Release ships what it builds: no injected get-task-allow, no entitlements at all.
+        Release:
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
