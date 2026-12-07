@@ -1,0 +1,128 @@
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":121.10062500000001,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":61.595041,"element":{"at":[1016,330],"name":"Manual","role":"AXButton"},"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":132.405791,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":77.476,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":157.11525,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"mechanism":"accessibility","ok":true,"performed":1,"verification":"matched"}
+{"element":{"at":[845,636],"index":20,"name":"every frame · 1:1","role":"AXStaticText","size":[90,14]},"look":"78370fcyi","matched":true,"ok":true,"state":"exists","waitedMs":396}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":73.12337500000001,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":104.79641600000001,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"element":{"at":[550,636],"index":18,"name":"frame 0","role":"AXStaticText","size":[49,17]},"look":"78370fcyj","matched":true,"ok":true,"state":"exists","waitedMs":381}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":40.720458,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+picture 113,80 804x603
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":56.267792,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":73.452125,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":121.974708,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":82.02345799999999,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":120.68641600000001,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":108.724334,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":121.286417,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":71.178416,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":155.33170800000002,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":94.848417,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":140.072167,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":59.666167,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":89.9895,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":49.688165999999995,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":110.444,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":57.035042000000004,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":95.27333300000001,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":92.09125,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":130.461042,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":73.55241699999999,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":134.96433399999998,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":95.01374999999999,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":112.11758300000001,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":96.36033400000001,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"element":{"at":[555,636],"index":18,"name":"frame 12","role":"AXStaticText","size":[57,17]},"look":"78370fcym","matched":true,"ok":true,"state":"exists","waitedMs":393}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":58.477542,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+picture 113,80 804x603
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":88.786125,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":70.79733300000001,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":52.986042,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":38.678999999999995,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"element":{"at":[865,850],"index":38,"name":"1 captured","role":"AXStaticText","size":[51,13]},"look":"78370fcyp","matched":true,"ok":true,"state":"exists","waitedMs":349}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":76.095166,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+picture 113,80 804x603
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":139.42325,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":93.07370800000001,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":150.573917,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":97.388167,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":106.679583,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+picture 113,80 804x603
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":77.008792,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":55.392208,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":102.81733299999999,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":84.000375,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"element":{"at":[555,636],"index":18,"name":"frame 13","role":"AXStaticText","size":[57,17]},"look":"78370fcyu","matched":true,"ok":true,"state":"exists","waitedMs":413}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":100.61,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+picture 113,80 804x603
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":55.281749999999995,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":76.03262500000001,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":152.13716699999998,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":104.285083,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"element":{"at":[864,850],"index":38,"name":"2 captured","role":"AXStaticText","size":[53,13]},"look":"78370fcyy","matched":true,"ok":true,"state":"exists","waitedMs":341}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":102.639417,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+picture 113,80 804x603
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":58.599292,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":51.5895,"element":{"at":[509,603],"name":"Step forward one frame","role":"AXButton"},"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"element":{"at":[555,636],"index":18,"name":"frame 14","role":"AXStaticText","size":[57,17]},"look":"78370fczb","matched":true,"ok":true,"state":"exists","waitedMs":362}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":89.964,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+picture 113,80 804x603
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":93.63754200000001,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":33.765583,"element":{"at":[429,603],"name":"Step back one frame","role":"AXButton"},"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"element":{"at":[555,636],"index":18,"name":"frame 13","role":"AXStaticText","size":[57,17]},"look":"78370fcze","matched":true,"ok":true,"state":"exists","waitedMs":368}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":91.18858300000001,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+picture 113,80 804x603
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":106.468417,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"mechanism":"accessibility","ok":true,"performed":1,"verification":"matched"}
+{"element":{"at":[555,636],"index":18,"name":"frame 12","role":"AXStaticText","size":[57,17]},"look":"78370fczi","matched":true,"ok":true,"state":"exists","waitedMs":376}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":91.517084,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+picture 113,80 804x603
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":92.273042,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"mechanism":"accessibility","ok":true,"performed":1,"verification":"not-checked"}
+{"element":{"at":[555,636],"index":18,"name":"frame 29","role":"AXStaticText","size":[57,17]},"look":"78370fczm","matched":true,"ok":true,"state":"exists","waitedMs":2908}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":82.135792,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+picture 113,80 804x603
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":79.522083,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":54.782334,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":96.271917,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":65.007125,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":91.083,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":91.324,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":59.403666,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":62.420583,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"element":{"at":[864,850],"index":49,"name":"0 captured","role":"AXStaticText","size":[53,13]},"look":"78370fczp","matched":true,"ok":true,"state":"exists","waitedMs":429}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":57.089375,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":129.221041,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":121.8785,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":116.415959,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":122.131709,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":87.757666,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":88.839292,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":61.482457999999994,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"element":{"at":[550,636],"index":18,"name":"frame 0","role":"AXStaticText","size":[49,17]},"look":"78370fczv","matched":true,"ok":true,"state":"exists","waitedMs":351}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":60.416458,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+picture 113,80 804x603
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":92.84079100000001,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":53.305792,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"element":{"at":[1094,821],"index":29,"name":"Couldn’t open “HEVC.mkv”: Video encoded as HEVC isn't supported yet.","role":"AXStaticText","size":[351,13]},"look":"78370fczy","matched":true,"ok":true,"state":"exists","waitedMs":323}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":46.024375,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":104.102791,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":70.01525,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"element":{"at":[1065,821],"index":29,"name":"Couldn’t open “AudioOnly.mkv”: The file contains only audio.","role":"AXStaticText","size":[292,13]},"look":"78370fcaab","matched":true,"ok":true,"state":"exists","waitedMs":349}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":114.779125,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":98.047708,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":53.513334,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"element":{"at":[1138,821],"index":29,"name":"Couldn’t open “CorruptHeader.mkv”: The file can't be read: it isn't a readable Matroska file","role":"AXStaticText","size":[437,13]},"look":"78370fcaae","matched":true,"ok":true,"state":"exists","waitedMs":297}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":111.77375,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":73.330334,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":64.22066699999999,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"element":{"at":[1137,793],"index":54,"name":"Cut short: the file's data ends at 0.840 s, before its declared end at 2.000 s. Showing the 21 readable pictures.","role":"AXStaticText","size":[434,26]},"look":"78370fcaah","matched":true,"ok":true,"state":"exists","waitedMs":367}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":83.034417,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":76.161917,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":90.476291,"expect":{"pid":8126,"start":[1796639584,656535]},"ok":true,"performed":1}
+{"element":{"at":[550,636],"index":18,"name":"frame 0","role":"AXStaticText","size":[49,17]},"look":"78370fcaak","matched":true,"ok":true,"state":"exists","waitedMs":347}
+{"app":"Stills From Video","bundleId":"com.lucesumbrarum.ScreenshotFromVideos","elapsedMs":104.69262499999999,"expect":{"pid":8126,"start":[1796639584,656535],"window":107877},"ok":true,"performed":1}
+picture 113,80 804x603
+driver failures=0

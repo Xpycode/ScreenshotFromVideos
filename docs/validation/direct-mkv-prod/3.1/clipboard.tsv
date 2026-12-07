@@ -1,0 +1,6 @@
+step	want	clipboard_marker	pbsave
+C02-copy-12	12	track=1 ordinal=12 (320x240, clipboard/C02-copy-12.png)	saved 233766 bytes types=["public.tiff", "NeXT TIFF v4.0 pasteboard type"] changeCount=40
+C04-copy-during-pending-seek	12	track=1 ordinal=12 (320x240, clipboard/C04-copy-during-pending-seek.png)	saved 233766 bytes types=["public.tiff", "NeXT TIFF v4.0 pasteboard type"] changeCount=41
+C05-copy-13	13	track=1 ordinal=13 (320x240, clipboard/C05-copy-13.png)	saved 233766 bytes types=["public.tiff", "NeXT TIFF v4.0 pasteboard type"] changeCount=42
+C10-copy-final-29	29	track=1 ordinal=29 (320x240, clipboard/C10-copy-final-29.png)	saved 233766 bytes types=["public.tiff", "NeXT TIFF v4.0 pasteboard type"] changeCount=43
+C11-copy-native-mp4	B	track=3 ordinal=1 (320x240, clipboard/C11-copy-native-mp4.png)	saved 231282 bytes types=["public.tiff", "NeXT TIFF v4.0 pasteboard type"] changeCount=45
