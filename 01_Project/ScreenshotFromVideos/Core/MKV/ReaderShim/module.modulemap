@@ -1,0 +1,6 @@
+// MKVReaderShim: the C reader behind the MKV FrameSource (direct-MKV task 2.1). Its header exposes
+// no FFmpeg types. Swift finds this map through SWIFT_INCLUDE_PATHS (app) or -I (headless tests).
+module MKVReaderShim {
+    header "MKVReaderShim.h"
+    export *
+}

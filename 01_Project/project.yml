@@ -146,7 +146,8 @@ targets:
         MEDIASTACK_DIR: $(SRCROOT)/../build/mediastack-current
         SYSTEM_HEADER_SEARCH_PATHS: $(inherited) $(MEDIASTACK_DIR)/include
         LIBRARY_SEARCH_PATHS: $(inherited) $(MEDIASTACK_DIR)/lib
-        SWIFT_INCLUDE_PATHS: $(inherited) $(SRCROOT)/MediaStack/module
+        # MKVReaderShim (task 2.1): the C reader's module map lives beside its sources.
+        SWIFT_INCLUDE_PATHS: $(inherited) $(SRCROOT)/MediaStack/module $(SRCROOT)/ScreenshotFromVideos/Core/MKV/ReaderShim
         LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/../Frameworks
       configs:
         # Local Debug builds are ad-hoc signed on a Mac without an Apple Development
