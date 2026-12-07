@@ -72,7 +72,10 @@ struct ThumbnailCellView: View, Equatable {
         // its implicit hit region during the placeholder branch.
         .contentShape(Rectangle())
         .onTapGesture {
-            if NSEvent.modifierFlags.contains(.command) {
+            // The click's own modifiers (the global state is the fallback), so a posted
+            // Command-click is honoured the same way as one from the mouse.
+            let modifiers = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+            if modifiers.contains(.command) {
                 onCmdTap(request)
             } else {
                 onTap(request)

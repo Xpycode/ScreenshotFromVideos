@@ -1,6 +1,6 @@
 # PROJECT_STATE — ScreenshotFromVideos
 
-*Last updated December 7, 2026 — Wave 1 of the direct MKV production plan is complete; Wave 2 is ready.*
+*Last updated December 7, 2026 — Waves 1 and 2 of the direct MKV production plan are complete; Wave 3 is ready.*
 
 ## Identity
 macOS app that extracts still frames from a video as PNGs — every Nth frame or hand-picked timestamps — with optional timestamp burn-in and chronological filename numbering. Built to feed Claude Code visual context from screen recordings. Also exports JPG / HEIC / WebP.
@@ -10,17 +10,17 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Packages:** adopt MediaKit + FolderAccessKit · source for MediaKit + ImageIOKit — see `docs/PACKAGE-NOTES.md`.
 
 ## Now
-- **Phase** — plan → build: the direct MKV production plan passed planning review; ready to build. <!-- Phase changed: 2026-12-07 -->
-- **Execution** — [Direct MKV production plan](../IMPLEMENTATION_PLAN.md), 3/13. Scope: H.264 only, and the app becomes arm64 only ([§22](decisions.md)). **Wave 1 complete** (media stack linked into the app, neutral types, fixtures). **Ready:** Wave 2 (2.1–2.4), waiting for a new request because the user authorized Wave 1 only. A fresh checkout must run `01_Project/MediaStack/build.sh` before the app builds. **Gates:** U1 (MKV player controls, ask before 3.1), E1 (licence review, can start now), E2 (signed arm64 release) and E3 (a real recording).
+- **Phase** — build: the direct MKV production plan is being built (Waves 1 and 2 done). <!-- Phase changed: 2026-12-07 -->
+- **Execution** — [Direct MKV production plan](../IMPLEMENTATION_PLAN.md), 7/13. Scope: H.264 only, and the app becomes arm64 only ([§22](decisions.md)). **Wave 2 complete**: exact MKV reader, libmpv player surface (0 wrong keys), and native playback and export behind the shared interfaces with unchanged output. **Ready:** Wave 3 (3.1, 3.2), waiting for a new request because the user authorized Wave 2 only; ask U1 before 3.1. A fresh checkout must run `01_Project/MediaStack/build.sh` before the app builds. **Gates:** U1 (MKV player controls, ask before 3.1), E1 (licence review, can start now), E2 (signed arm64 release) and E3 (a real recording).
 - **Release verification** — the user passed Interval and Manual exports in the app copied from the notarized 1.1 (1100) disk image. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
-- **Current handoff** — [December 7, Wave 1 complete](sessions/2026-12-07.md#resume).
+- **Current handoff** — [December 7, Wave 2 complete](sessions/2026-12-07.md#resume).
 
 ## Recent
+- **2026-12-07** — MKV Wave 2 done: exact MKV reader (414 checks), libmpv player surface wired to it (0 wrong keys in 797 presentations), and native playback, strip, export and scene scan behind the shared interfaces with byte-identical output. Cut-short MKVs open with their readable pictures ([§24](decisions.md)). With audio on, libmpv's playback timing drifts; that goes to 3.2.
 - **2026-12-07** — MKV Wave 1 done: the arm64 media stack is built into the app (Release keeps library validation; Debug uses an entitlement, [§23](decisions.md)), plus neutral media types and 11 deterministic fixtures.
 - **2026-12-07** — The user scoped MKV support to H.264 only and the app to arm64 only. The production plan has 13 tasks in 5 waves.
 - **2026-12-07** — Finished the MKV experiment: a small libmpv patch lets the player prove which frame is on screen, and Copy and Save write exactly that frame. All 7 tasks passed.
 - **2026-12-07** — MKV Wave 2: the exact FFmpeg frame reader works; libmpv can't prove which frame is on screen, so the experiment needs a route choice.
-- **2026-12-06** — Started the MKV experiment: numbered test MKVs and a signed libmpv + FFmpeg library set both pass on Apple silicon. Intel runtime and the licence review remain open.
 
 ## Backlog (none blocking)
 - **Perf tuning ideas:** raise default zoom 1.0 → ~3 for a friendlier first view; re-tune prefetch pads for the grid layout; tune the 256 in-flight decode cap per hardware.

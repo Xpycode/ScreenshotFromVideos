@@ -2,7 +2,7 @@
 
 ## Active plan
 
-[Direct MKV support, production](IMPLEMENTATION_PLAN.md): 13 tasks in 5 waves, written December 7, 2026. Wave 1 (1.1 media stack, 1.2 neutral types and frame selection, 1.3 fixtures) is ready and has no prerequisites. Execution has not been requested. Open gates: U1 (MKV player controls), E1 (licence review), E2 (signed arm64 release) and E3 (a real recording). It builds on the [experiment](docs/sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md), which passed 7/7.
+[Direct MKV support, production](IMPLEMENTATION_PLAN.md): 13 tasks in 5 waves, written December 7, 2026. Waves 1 and 2 are complete (7/13). Wave 3 (3.1 the first MKV slice in the app, 3.2 latency profiling) is next, on a new request; ask U1 before 3.1. Open gates: U1 (MKV player controls), E1 (licence review), E2 (signed arm64 release) and E3 (a real recording). It builds on the [experiment](docs/sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md), which passed 7/7.
 
 ## Completed plans
 
@@ -57,4 +57,6 @@ Planning requested and completed November 14 using three agents, repository evid
 - Set the version above 1.1/1100 in `01_Project/project.yml` before the next release; 1.1 was built with one-off overrides and `main` still says 1.0/1000 (2026-12-06).
 
 ## Inbox
+- 2026-12-07 · Native, existing in 1.1: after J (reverse play) and then K, the picture shows a later frame than the frame counter, so Q and Copy take a different frame from the one on screen (Wave 2 build 145 vs 140; pre-Wave-2 build 145 vs 135). Evidence: `docs/validation/direct-mkv-prod/2.3/README.md`.
+- 2026-12-07 · `run-export-media-acceptance.sh --run --fixtures-only` fails while generating its own ProRes fixture on this Mac ("Encoded sample count 64 != 60"), before any export runs. It fails the same way on the pre-Wave-2 tree (task 2.4 evidence, `build/wave2-evidence/agents/evidence-2.4/`).
 - Existing zoom-out redraw slowness: distinguish cache eviction from never-cached frames (see archived performance plan’s July 19 evidence).

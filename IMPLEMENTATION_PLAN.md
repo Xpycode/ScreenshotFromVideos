@@ -5,7 +5,7 @@
 > Task state/evidence is authoritative here; TASKS links here and holds backlog/inbox.
 > Follow the master's `reference/task-state.md` for legacy reconciliation and archival.
 
-**Progress:** 3/13 tasks (Wave 1 complete); external acceptance: U1 (MKV player controls), E1 (licence review), E2 (signed arm64 release), E3 (real recording).
+**Progress:** 7/13 tasks (Waves 1 and 2 complete); external acceptance: U1 (MKV player controls), E1 (licence review), E2 (signed arm64 release), E3 (real recording).
 **Task states:** unchecked = pending / implemented-unverified / blocked (name gate);
 checked = complete with required evidence. Task identity includes this plan path plus ID.
 
@@ -42,7 +42,7 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
 
 ## Execution schedule and ownership
 
-- **Execution scope/limits:** on December 7, 2026 the user asked to execute Wave 1 only; it is complete. Wave 2 needs a new request. Desktop/app control follows the user's standing limits; visual checks run in the Atlas helper.
+- **Execution scope/limits:** on December 7, 2026 the user asked for Wave 1, then for Wave 2; both are complete. Wave 3 needs a new request, and U1 must be asked before 3.1. Desktop/app control follows the user's standing limits; visual checks run in the Atlas helper.
 - **Coordinator-owned files/resources:** `01_Project/project.yml` (after 1.1), regenerating the `.xcodeproj`, `build/`, `docs/validation/direct-mkv-prod/`, this plan, `TASKS.md`, `docs/PROJECT_STATE.md`, session logs and Git. Two agents never build the app into the same DerivedData folder at once, so each task uses its own `-derivedDataPath`.
 - **Interfaces to establish before dispatch (task 1.2 writes them, and Waves 2–4 consume them):**
   - `MediaFrame`: generation, stream index, presentation ordinal (optional while the index builds), integer PTS and rational time base, plus an exact `CMTime` bridge (`value = pts·num`, `timescale = den`). CMTime is used here only as a rational number. MKV keys never pass through the 600-tick clock, nominal FPS or millisecond dedupe.
@@ -81,7 +81,7 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
 
 ### Wave 2 (parallel — each consumes Wave 1; disjoint ownership)
 
-- [ ] **2.1**: MKV frame reader in the app → `Core/MKV/MKVFrameSource*`
+- [x] **2.1**: MKV frame reader in the app → `Core/MKV/MKVFrameSource*`
   - Depends on: 1.1 (module), 1.2 (`FrameSource`, `MediaFrame`), 1.3 (fixtures)
   - External gates: none
   - Owns: new `Core/MKV/` reader files (Swift plus a small C shim ported from `reader.c`), `scripts/tests/MKVReaderTests.swift` and its runner.
@@ -89,7 +89,7 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
   - Success: on fixtures A, B, 28-frame, cut and oriented, nonsequential reads match the manifest's track and ordinal and are rejected for ordinal+1. Gap and endpoint give specific errors. Stale generation is refused. Cancel releases all frames and packets. Peak cache is bounded and recorded. Corrupt, audio-only and HEVC give their typed errors. The source hash is unchanged.
   - Backpressure: `bash scripts/tests/run-mkv-reader-tests.sh "$fixtures"`.
 
-- [ ] **2.2**: MKV player surface in the app → `Core/MKV/MKVPlayback*`, `UI/MKVPlayerSurface.swift`
+- [x] **2.2**: MKV player surface in the app → `Core/MKV/MKVPlayback*`, `UI/MKVPlayerSurface.swift`
   - Depends on: 1.1, 1.2 (`PlaybackController`), 1.3
   - External gates: U1 applies only to visible controls. The surface, keying and transport API can be built before U1.
   - Owns: new `Core/MKV/MKVPlayback*.swift` (port of `mkv_player.c`), `UI/MKVPlayerSurface.swift`, a headless `scripts/tests/MKVPlaybackTests` runner, and the 2.2 Atlas evidence.
@@ -97,7 +97,7 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
   - Success: the spike's audit is repeated in-app with 0 wrong keys, including during playback. Atlas screenshots of the app surface agree with the reported key on both sides of a held seek and on the final picture. The direct-file sampler shows only the selected clip, and the sidecar controls are caught. First-picture and seek latency are recorded.
   - Backpressure: `bash scripts/tests/run-mkv-playback-tests.sh "$fixtures"` plus Atlas evidence under `docs/validation/direct-mkv-prod/2.2/`.
 
-- [ ] **2.3**: Native playback and strip behind `PlaybackController` (no MKV yet) → strip, player, view-model player parts
+- [x] **2.3**: Native playback and strip behind `PlaybackController` (no MKV yet) → strip, player, view-model player parts
   - Depends on: 1.2
   - External gates: none
   - Owns: `Thumbnail/*` (StripModel, ThumbnailStripView, ThumbnailRenderer, ThumbnailCache, ThumbnailCellView, SeekCoalescer, RangeCellHighlight), `UI/PlayerView.swift`, `UI/LeftPaneView.swift`, and the player/seek/strip-feeding members of `App/ExtractionViewModel.swift` (load creates the controller; Copy and Q read `presentedFrame`).
@@ -105,7 +105,7 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
   - Success: native behavior is unchanged. `run-seek-coalescer-tests.sh`, `StripSelectionTests`, `ThumbnailViewportTests`, `ThumbnailRendererRetryTests` and `RangeViewModelTests` pass, plus an Atlas check that play, scrub, J/K/L, arrows, Q, Command-click, Copy and range marking behave as in 1.1 on a release fixture.
   - Backpressure: the listed `scripts/tests/run-*.sh` scripts, then a Debug build into `build/dd-2.3`, then the Atlas run.
 
-- [ ] **2.4**: Native export and scene scan behind `FrameSource` (no MKV yet) → pipelines
+- [x] **2.4**: Native export and scene scan behind `FrameSource` (no MKV yet) → pipelines
   - Depends on: 1.2
   - External gates: none
   - Owns: `Core/ExtractionPipeline.swift`, `GroupedExtractionPipeline.swift`, `SequentialFrameReader.swift`, `SceneScan.swift`, `SourceFrameIndex.swift` (AV build moves behind `FrameSource`; the `Frame` shape is kept), `FrameExtractor.swift`, `VideoMetadataLoader.swift`, `Models/ExtractionRequest.swift`, and their tests. It must not edit `ExtractionViewModel.swift`. If a call-site signature changes, keep a compatible overload for 4.1 to migrate.
@@ -194,6 +194,11 @@ Taken from the [spec](specs/direct-mkv-support.md#acceptance-criteria), minus HE
 - mpv 0.42's cocoa view needs Metal/Vulkan, so the spike rendered through OpenGL with a VideoToolbox copy-back. Keep that unless 2.2 shows a measured reason to change.
 - Build paths appear in the libraries' config strings, so release builds need a neutral prefix (1.1).
 
+- From task 2.1: the clip's index comes from `MKVClip.frameIndex(progress:)`. It scans once, caches the result on the clip, and `completedIndex` returns it without waiting. The verified track is `clip.stream.track` (FFmpeg stream index plus a header fingerprint). Frame identity comes from each packet's decode index (`AV_CODEC_FLAG_COPY_OPAQUE`), never from timestamp matching. A cut-short file opens with its readable pictures and `indexReport.truncated` ([§24](docs/decisions.md)); 3.1 decides how that is shown. Mirroring and non-square pixel aspect are implemented but untested. Packets before the first keyframe are left out of the index.
+- From task 2.2: `MKVPlaybackController(url:generation:metadata:)` plus `setFrameIndex(_:)`; `MKVClip.makePlaybackController()` wires both and closes the player with the clip. Equal-PTS pictures show no key. Before the index arrives, a time seek shows libmpv's "first picture at or after". **With audio on, libmpv's timing drifts while the keys stay right:** on B the final picture came about 455 ms after the previous one instead of 2,000 ms, and at 0.5× B's second picture arrived at 1× timing. Silent clips stay within 33 ms. This goes to 3.2. The Debug-only `SFV_MKV_SURFACE_TEST` window has its own small stream picker and indexer; 3.1 can switch it to the reader, and 5.2 should review it. The `MKVPlayerShim` module map sits in `MediaStack/module/`.
+- From task 2.3: the view model holds `playback: (any PlaybackController)?`, created in `load()`. Native `presentedFrame` is the raw player clock (stream 0), as Q and Copy used in 1.1; index snapping happens only where it already did. `PlaybackController.pendingSeekTime` was added with a default of nil, and **the MKV controller should implement it in 3.1**, otherwise held arrows and I/O marks anchor on the clock. MKV thumbnails plug in through `ThumbnailProvider`, and `StripModel.thumbnailRequest(for:)` is where exact frames attach to cells. Command-click still queues `request.time`; 3.1 switches it to the frame key. The cell now reads the click event's own modifiers (the global flags are the fallback), so Atlas can drive Command-click. AVPlayer's clock and picture disagree after reverse play in 1.1 too (TASKS inbox).
+- From task 2.4: `ExtractionPipeline.run(_:frames:labelTimes:makeSource:…)` (exact Interval and Manual), `run(_ grouped:frames:makeSource:…)` (ranges) and `SceneScan.scan(frames:makeSource:progress:)` take `[MediaFrame]` and a `FrameSourceFactory`; the old signatures remain. The range export now opens its reader at the first decode and retries a fresh reader after a failed picture; this only differs from 1.1 when AVAssetReader itself fails. Native keys use stream 0 and `MediaFrame(presentationTime:)`. For edited movies with mixed timescales, the native index time base can differ from `metadata.timeBase`.
+
 ## Blocked Tasks
 None yet.
 
@@ -204,6 +209,7 @@ None yet.
 | Wave / task IDs | Assignments or serial reason | Validation / evidence | Commits or exception | Remaining gates / next action or stop reason |
 |---|---|---|---|---|
 | Wave 1: 1.1, 1.2, 1.3 | Three fresh parallel agents with disjoint files. 1.1 regenerated the project. The coordinator re-ran each check. | 1.1: `check.sh` exit 0, 0 failures (308 PASS with Debug, Release and 1.0 baseline; 192 PASS on the archive). Release build exit 0, `lipo` gives `arm64`. Debug, Release and archive logged mpv 0.42.0 and FFmpeg 9.1 (libavformat 63.16.100) in the Atlas helper. The Release copy refused an ad-hoc re-signed `libass` (different Team IDs). Zipped app is 17.5 MiB, against 7.0 MiB for 1.0 (no 1.1 build exists locally). Evidence: `build/mediastack-20261207-0920/`. 1.2: `run-media-selection-tests.sh` 609 checks, 0 failures. 1.3: `check.sh` exit 0 in two runs (`build/mkv-fixtures/run-20261207-092436-1` and `-2`), 246/246 expected, 18/18 rejected, 16/16 colour patches, identical SHA-256. | 1.2 `3a2ab9d`, 1.3 `1513e12`, 1.1 and docs in the Wave 1 close-out commit | Wave 1 done, as the user scoped it. Wave 2 (2.1–2.4) is ready and needs a new request. U1 is due before 3.1. E1 can start now that 1.1 is done (`MediaStack/NOTICES-draft.md`). |
+| Wave 2: 2.1, 2.2, 2.3, 2.4 | Four fresh parallel agents, each in its own git worktree, so a half-finished edit in one couldn't break another's test compile. Each worktree started before Wave 1 and was fast-forwarded to `e30c64b`. The coordinator cherry-picked the four commits, wired `MKVClip.makePlaybackController()` to 2.2's controller, fixed two runner breakages from the merge, reran everything and did the 2.3 Atlas check. | **Native** (merged `main`): seek-coalescer, strip-selection, thumbnail-viewport, thumbnail-renderer-retry, range-view-model, media-selection (609), frame-source, extraction-pipeline, range-export, range-index, scene-scan, scene-detection-probe, scene-folder, filename-containment, time-list-generator (1031 + 13), timestamp-formatter and release-preparation all exit 0. 2.4's byte-identity check: all 160 images from the existing runners hash the same before and after (`build/wave2-evidence/agents/evidence-2.4/`). `run-export-media-acceptance.sh` fails the same way before and after: its own ProRes fixture encodes 64 samples, not 60 (TASKS inbox). **MKV:** `run-mkv-reader-tests.sh` 414 checks, 0 failures (`build/wave2-evidence/reader/`); `run-mkv-playback-tests.sh` 797 presentations, **0 wrong keys**, 111 shots, 0 failures (`build/wave2-evidence/playback/`). 2.2 Atlas: 24 screenshots, 0 failures, and libmpv opened no sidecar ([evidence](docs/validation/direct-mkv-prod/2.2/README.md)). Latency: first picture 50–206 ms headless (305 ms in the app), seek 18–87 ms. **Build:** merged Debug into `build/dd-wave2` succeeded with no new warnings. **2.3 Atlas:** load, click-seek, arrows, Q, L/K, Copy (frame 173 on screen and on the clipboard) and range marking 39–79 match 1.1 behaviour. Command-click needed a one-line fix (the cell read the global modifier flags, which a posted click doesn't set); after it, Command-click, J/K and scrubbing pass too. The clock-versus-picture mismatch after reverse play also appears on the pre-Wave-2 build ([evidence](docs/validation/direct-mkv-prod/2.3/README.md)). | 2.3 `ed17a3d`, 2.4 `37f4b0e`, 2.1 `910ff32`, merge fix `a88a987`, 2.2 `a8640d1`, wiring `28d81a7`; the Command-click fix, plan and docs in the Wave 2 close-out commit | Wave 2 done, as the user scoped it. Next: ask U1 (MKV player controls), then Wave 3 (3.1 and 3.2 in parallel) on a new request. E1 can start any time. |
 
 ---
 *Keep active while required work or acceptance is incomplete. On completion, archive with execution
