@@ -58,6 +58,13 @@ final class MKVClip: MediaClip {
     /// The player for this generation, keyed by the drawn-frame tag. It shows pending keys until
     /// the clip's index is built (by any reader, or by a scan started here), then resolves ordinals.
     @MainActor func makePlaybackController() throws -> any PlaybackController {
+        try makeMKVPlaybackController(attachIndex: true)
+    }
+
+    /// The player for this generation. With `attachIndex` it scans (or adopts) the clip's index
+    /// itself; without it the caller passes the index through `setFrameIndex` (the app's view
+    /// model, which scans once for the player and the strip).
+    @MainActor func makeMKVPlaybackController(attachIndex: Bool) throws -> MKVPlaybackController {
         guard !isClosed else { throw MediaReadError.closed }
         let controller = try MKVPlaybackController(url: url, generation: generation, metadata: metadata)
         let registered = state.withLock { state -> Bool in
@@ -72,7 +79,7 @@ final class MKVClip: MediaClip {
         }
         if let index = completedIndex {
             controller.setFrameIndex(index)
-        } else {
+        } else if attachIndex {
             // A failed or cancelled scan leaves the player on pending keys; the reader reports the error.
             Task { @MainActor [weak controller] in
                 guard let index = try? await self.frameIndex(progress: { _ in }) else { return }
@@ -160,5 +167,16 @@ final class MKVClip: MediaClip {
             state.players = []
             return (sources, players)
         }
+    }
+}
+
+extension MKVClip: IndexedMediaClip {
+    var truncationReason: String? {
+        guard let report = indexReport, report.truncated else { return nil }
+        return report.truncationReason ?? "the file ends before its declared end"
+    }
+
+    @MainActor func makeIndexedPlaybackController() throws -> any IndexedPlaybackController {
+        try makeMKVPlaybackController(attachIndex: false)
     }
 }

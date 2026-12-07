@@ -155,12 +155,20 @@ struct RightPaneView: View {
                     .padding(.vertical, 8)
             } else {
                 VStack(spacing: 2) {
-                    ForEach(Array(vm.manualTimes.enumerated()), id: \.offset) { index, time in
+                    ForEach(Array(vm.manualCaptures.enumerated()), id: \.offset) { index, capture in
                         HStack {
-                            Text(TimestampFormatter.timecode(from: time, fps: vm.metadata?.nominalFrameRate ?? 30))
-                                .font(.system(size: 12).monospacedDigit())
-                                .foregroundStyle(theme.primaryText)
-                                .help("Captured position (hours:minutes:seconds:frames)")
+                            if let frame = capture.frame {
+                                // MKV: the queued picture's own key (ordinal and exact source time).
+                                Text("frame \(frame.ordinal.map(String.init) ?? "—") · \(TimestampFormatter.sourceString(from: capture.time))")
+                                    .font(.system(size: 12).monospacedDigit())
+                                    .foregroundStyle(theme.primaryText)
+                                    .help("Captured picture (frame number · minutes:seconds.milliseconds)")
+                            } else {
+                                Text(TimestampFormatter.timecode(from: capture.time, fps: vm.metadata?.nominalFrameRate ?? 30))
+                                    .font(.system(size: 12).monospacedDigit())
+                                    .foregroundStyle(theme.primaryText)
+                                    .help("Captured position (hours:minutes:seconds:frames)")
+                            }
                             Spacer()
                             Button {
                                 vm.removeManualTime(at: index)
@@ -343,6 +351,8 @@ struct RightPaneView: View {
 
     private var exportFooter: some View {
         VStack(alignment: .leading, spacing: 8) {
+            clipFacts
+
             if vm.metadata != nil && !vm.isRunning {
                 let n = vm.previewFrameCount
                 Text(vm.tab == .ranges
@@ -367,7 +377,8 @@ struct RightPaneView: View {
                 Text(vm.statusMessage)
                     .font(.caption)
                     .foregroundStyle(theme.secondaryText)
-                    .lineLimit(2)
+                    .lineLimit(3)
+                    .accessibilityIdentifier("status-message")
             }
 
             HStack(spacing: 8) {
@@ -397,6 +408,26 @@ struct RightPaneView: View {
 
                 Spacer()
             }
+        }
+    }
+
+    /// Standing facts about the loaded MKV clip: its frame index while it builds, and a
+    /// cut-short recording (decision §24), which keeps showing while the clip is open.
+    @ViewBuilder
+    private var clipFacts: some View {
+        if let progress = vm.indexedScanProgress {
+            Text("Indexing frames… \(Int((progress * 100).rounded(.down)))%")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(theme.secondaryText)
+                .accessibilityIdentifier("index-progress")
+        }
+        if let notice = vm.clipNotice {
+            Label(notice, systemImage: "exclamationmark.triangle")
+                .font(.caption)
+                .foregroundStyle(theme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .help("The file ends before its declared length. Only the pictures before that point can be shown, copied or exported.")
+                .accessibilityIdentifier("clip-notice")
         }
     }
 

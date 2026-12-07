@@ -25,6 +25,12 @@ final class StripModel {
     let cache: ThumbnailCache
     let provider: any ThumbnailProvider
     var cacheVersion: Int = 0
+    /// The clip's exact index (MKV). Cells then name the picture they show, and at every-frame
+    /// zoom there is one cell per indexed picture, keyed by its ordinal.
+    let frameIndex: MediaFrameIndex?
+    /// The outline, frame counter and arrow anchor follow the player's presented key (MKV)
+    /// instead of its clock.
+    let followsPresentedFrame: Bool
 
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var zoomBaseline: Double = 1.0
@@ -32,7 +38,10 @@ final class StripModel {
     @ObservationIgnored private var cachedTimes: (density: Double, times: [CMTime])?
 
     init(duration: Double, nominalFPS: Float, minimumFrameDuration: CMTime? = nil,
-         lastNominalFrame: Int? = nil, cache: ThumbnailCache, provider: any ThumbnailProvider) {
+         lastNominalFrame: Int? = nil, cache: ThumbnailCache, provider: any ThumbnailProvider,
+         frameIndex: MediaFrameIndex? = nil, followsPresentedFrame: Bool = false) {
+        self.frameIndex = frameIndex?.count == 0 ? nil : frameIndex
+        self.followsPresentedFrame = followsPresentedFrame || frameIndex != nil
         self.duration = max(0, duration)
         self.nominalFPS = nominalFPS.isFinite && nominalFPS > 0 ? nominalFPS : 30
         // A constant-rate track supplies the exact rational cadence (e.g. 1001/30000).
@@ -83,6 +92,30 @@ final class StripModel {
 
     private var samplesEveryFrame: Bool { density == Double(nominalFPS) }
 
+    /// Every-frame zoom of an indexed clip: cell i is picture i. The grid's density is the
+    /// clip's average picture rate, so viewport rows map to cell indices exactly as for native.
+    private var exactCells: [MediaFrame]? {
+        guard samplesEveryFrame, let frameIndex else { return nil }
+        return frameIndex.frames
+    }
+
+    /// The nominal rate an indexed clip's strip uses: its average picture rate, which makes
+    /// every-frame zoom one cell per picture.
+    static func averagePictureRate(of index: MediaFrameIndex) -> Float? {
+        let seconds = index.clipEnd.seconds
+        guard index.count > 0, seconds.isFinite, seconds > 0 else { return nil }
+        let rate = Float(Double(index.count) / seconds)
+        return rate.isFinite && rate > 0 ? rate : nil
+    }
+
+    /// The indexed picture held at a clip-clock time: the first picture in the leading gap, the
+    /// last at or after the endpoint (as the player shows them).
+    private func heldFrame(at time: CMTime) -> MediaFrame? {
+        guard let frameIndex, let first = frameIndex.frames.first, let last = frameIndex.frames.last,
+              let clipTime = MediaRational(time) ?? MediaRational(decimalSeconds: time.seconds) else { return nil }
+        return frameIndex.frame(at: clipTime) ?? (clipTime < first.clipTime ? first : last)
+    }
+
     private func nominalFrameStart(_ ordinal: Int) -> CMTime {
         if let frameDuration {
             return CMTimeMultiply(frameDuration, multiplier: Int32(ordinal))
@@ -104,6 +137,8 @@ final class StripModel {
     }
 
     func playheadTimecode(at time: CMTime) -> String {
+        // An indexed clip's frames are not on a nominal grid; show its exact source time.
+        if followsPresentedFrame { return TimestampFormatter.sourceString(from: time) }
         let displayTime = time.seconds >= duration || nominalFPS < 0.5
             ? time : nominalFrameStart(nominalFrame(at: time))
         return TimestampFormatter.timecode(from: displayTime, fps: nominalFPS)
@@ -117,12 +152,14 @@ final class StripModel {
     /// retain a nearest-sample selection and their existing endpoint navigation.
     var thumbnailCount: Int {
         guard duration.isFinite, duration > 0 else { return 0 }
+        if let exactCells { return exactCells.count }
         if samplesEveryFrame { return nominalFrame(at: endTime) + 1 }
         return Int(min(1_000_000_000, (duration * density).rounded(.down))) + 1
     }
 
     func activeThumbnail(at time: CMTime) -> Int? {
         guard time.isNumeric, duration.isFinite, duration > 0 else { return nil }
+        if exactCells != nil { return heldFrame(at: time)?.ordinal }
         if samplesEveryFrame { return nominalFrame(at: time) }
         let seconds = max(0, min(duration, time.seconds))
         return Int(min(Double(thumbnailCount - 1), (seconds * density).rounded()))
@@ -135,6 +172,11 @@ final class StripModel {
             return cached.times
         }
         let count = thumbnailCount
+        if let exactCells {
+            let times = exactCells.map(\.presentationTime)
+            cachedTimes = (density, times)
+            return times
+        }
         let times = samplesEveryFrame ? (0..<count).map(nominalFrameStart) : (0..<count).map {
             CMTime(seconds: Double($0) / density, preferredTimescale: 600)
         }
@@ -174,7 +216,47 @@ final class StripModel {
     /// The cell drawn at a grid time. Native cells are time samples with millisecond cache keys;
     /// a backend with an exact index can name the picture here instead.
     func thumbnailRequest(for time: CMTime) -> ThumbnailRequest {
-        ThumbnailRequest(time: time)
+        ThumbnailRequest(time: time, frame: heldFrame(at: time))
+    }
+
+    /// The request for one strip cell. At every-frame zoom of an indexed clip, cell i is picture i
+    /// (so equal-PTS pictures keep their own cells); otherwise the cell's time decides.
+    func thumbnailRequest(atCell index: Int, time: CMTime) -> ThumbnailRequest {
+        if let exactCells, exactCells.indices.contains(index) {
+            return ThumbnailRequest(time: exactCells[index].presentationTime, frame: exactCells[index])
+        }
+        return thumbnailRequest(for: time)
+    }
+
+    /// The cell that shows a presented picture: its ordinal at every-frame zoom, else the cell
+    /// nearest its time. nil when the key belongs to another clip or track.
+    func activeCell(for frame: MediaFrame) -> Int? {
+        if let frameIndex {
+            guard frame.generation == frameIndex.generation, frame.streamIndex == frameIndex.streamIndex else { return nil }
+            if exactCells != nil, let resolved = frameIndex.resolve(frame) { return resolved.ordinal }
+        }
+        return activeThumbnail(at: frame.presentationTime)
+    }
+
+    /// The frame counter for a presented picture: its ordinal, or nil while it has none.
+    func frameNumber(for frame: MediaFrame?) -> Int? {
+        guard let frame else { return nil }
+        return frame.ordinal ?? frameIndex?.resolve(frame)?.ordinal
+    }
+
+    /// Requests for every cell whose time falls in `range` (see `thumbnailTimes(in:)`).
+    func thumbnailRequests(in range: ClosedRange<Double>) -> [ThumbnailRequest] {
+        guard let first = thumbnailIndices(in: range) else { return [] }
+        let all = allTimes
+        return first.map { thumbnailRequest(atCell: $0, time: all[$0]) }
+    }
+
+    private func thumbnailIndices(in range: ClosedRange<Double>) -> ClosedRange<Int>? {
+        guard density > 0, range.upperBound > range.lowerBound, thumbnailCount > 0 else { return nil }
+        if range.lowerBound <= 0 && range.upperBound >= duration { return 0...(thumbnailCount - 1) }
+        let loIdx = max(0, Int((max(0, range.lowerBound) * density).rounded(.down)))
+        let hiIdx = min(thumbnailCount - 1, Int((min(duration, range.upperBound) * density).rounded(.down)))
+        return loIdx <= hiIdx ? loIdx...hiIdx : nil
     }
 
     func thumbnailTimes(in range: ClosedRange<Double>) -> [CMTime] {
@@ -289,7 +371,7 @@ final class StripModel {
         let bucket = widthBucket
         let tol = tolerance
         let range = prefetchRange
-        let batchTimes = thumbnailTimes(in: range)
+        let batchRequests = thumbnailRequests(in: range)
         let visibleCenter = (visibleTimeRange.lowerBound + visibleTimeRange.upperBound) / 2
         let shouldDebounce = isScrolling || isMagnifying
         // Slider/key zoom can emit new timestamps faster than a large source
@@ -306,7 +388,7 @@ final class StripModel {
                 catch { return }
             }
             guard !Task.isCancelled, let self else { return }
-            let missing = batchTimes.map(self.thumbnailRequest(for:)).filter { request in
+            let missing = batchRequests.filter { request in
                 self.cache.image(for: request.key(widthBucket: bucket)) == nil
             }
             if missing.isEmpty { return }

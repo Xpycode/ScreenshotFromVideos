@@ -104,6 +104,18 @@ struct ThumbnailStripView: View {
         stripFocused = true
     }
 
+    #if DEBUG
+    @State private var testPresentationHeld = false
+
+    private func toggleTestPresentationHold() -> KeyPress.Result {
+        guard ProcessInfo.processInfo.environment["STILLS_TEST_PRESENTATION_HOLD"] != nil,
+              let player = playback as? MKVPlaybackController else { return .ignored }
+        testPresentationHeld.toggle()
+        player.setPresentationHold(testPresentationHeld)
+        return .handled
+    }
+    #endif
+
     private var grid: some View {
         // Fixed columns must not contribute their combined minimum width to
         // the split view. In particular, zoom first grows the cells while the
@@ -124,8 +136,9 @@ struct ThumbnailStripView: View {
                     let highlighted = model.highlightedCells(in: vm.rangeHighlightTimes)
                     ForEach(allTimes.indices, id: \.self) { idx in
                         let time = allTimes[idx]
+                        let request = model.thumbnailRequest(atCell: idx, time: time)
                         ThumbnailCellView(
-                            request: model.thumbnailRequest(for: time),
+                            request: request,
                             widthBucket: model.widthBucket,
                             displaySize: CGSize(width: cellW, height: cellH),
                             cache: model.cache,
@@ -141,9 +154,14 @@ struct ThumbnailStripView: View {
                                 stripFocused = true
                             },
                             onCmdTap: { tapped in
-                                vm.captureFrame(at: tapped.time)
+                                // An exact cell queues its own picture's key, never the grid time.
+                                if let frame = tapped.frame {
+                                    vm.captureFrame(frame)
+                                } else {
+                                    vm.captureFrame(at: tapped.time)
+                                }
                             },
-                            manualPinned: isPinned(at: time),
+                            manualPinned: isPinned(request),
                             rangeHighlighted: highlighted.contains(idx)
                         )
                         .equatable()
@@ -246,6 +264,11 @@ struct ThumbnailStripView: View {
             return .handled
         }
         .rangeMarkKeys(vm)
+        #if DEBUG
+        // Atlas evidence only (STILLS_TEST_PRESENTATION_HOLD): H holds the MKV player's picture so a
+        // seek can be pending with the old picture on screen, as in task 2.2's harness.
+        .onKeyPress(keys: [.init("h")]) { _ in toggleTestPresentationHold() }
+        #endif
         .onKeyPress(keys: [.init("m"), .init("M"), .init("q"), .init("Q")]) { press in
             guard !press.modifiers.contains(.command),
                   !press.modifiers.contains(.option),
@@ -354,7 +377,11 @@ struct ThumbnailStripView: View {
         }
         .onChange(of: model.density) { _, _ in
             refreshViewport(scrollViewport)
-            updateActiveIndex(at: playback?.currentTime ?? .zero)
+            if model.followsPresentedFrame {
+                updateActiveIndex(presenting: playback?.presentedFrame)
+            } else {
+                updateActiveIndex(at: playback?.currentTime ?? .zero)
+            }
         }
         .onChange(of: model.thumbWidth) { _, _ in
             refreshViewport(scrollViewport)
@@ -438,6 +465,15 @@ struct ThumbnailStripView: View {
 
     // A cell is "pinned" if any manual time falls within half a cell-interval
     // of its timestamp. Linear contains is fine — the manual list is small.
+    // An exact cell is pinned when its own picture is queued.
+    private func isPinned(_ request: ThumbnailRequest) -> Bool {
+        if let frame = request.frame, let ordinal = frame.ordinal,
+           vm.manualCaptures.contains(where: { $0.frame != nil }) {
+            return vm.manualCaptures.contains { $0.frame?.ordinal == ordinal && $0.frame?.pts == frame.pts }
+        }
+        return isPinned(at: request.time)
+    }
+
     private func isPinned(at time: CMTime) -> Bool {
         guard !vm.manualTimes.isEmpty, model.density > 0 else { return false }
         let halfInterval = 0.5 / model.density
@@ -453,8 +489,14 @@ struct ThumbnailStripView: View {
         guard offset != 0 else { return }
         let current: Int
         if let playback {
-            let time = playback.pendingSeekTime ?? playback.currentTime
-            current = model.activeThumbnail(at: time) ?? max(0, activeIndex)
+            if let pending = playback.pendingSeekTime {
+                current = model.activeThumbnail(at: pending) ?? max(0, activeIndex)
+            } else if model.followsPresentedFrame, let frame = playback.presentedFrame {
+                // MKV: anchor on the picture on screen, not libmpv's clock.
+                current = model.activeCell(for: frame) ?? max(0, activeIndex)
+            } else {
+                current = model.activeThumbnail(at: playback.currentTime) ?? max(0, activeIndex)
+            }
         } else {
             current = max(0, activeIndex)
         }
@@ -471,7 +513,11 @@ struct ThumbnailStripView: View {
         let count = allTimes.count
         guard count > 0 else { return }
         let target = max(0, min(count - 1, index))
-        playback?.seek(to: allTimes[target])
+        if let frame = model.thumbnailRequest(atCell: target, time: allTimes[target]).frame {
+            playback?.seek(to: frame)
+        } else {
+            playback?.seek(to: allTimes[target])
+        }
         seekScrollTarget = target
     }
 
@@ -493,6 +539,12 @@ struct ThumbnailStripView: View {
 
     private func updateActiveIndex(at time: CMTime) {
         let index = model.activeThumbnail(at: time) ?? -1
+        if activeIndex != index { activeIndex = index }
+    }
+
+    /// MKV: the outline marks the presented picture's cell; no key (equal-PTS tie, nothing shown) clears it.
+    private func updateActiveIndex(presenting frame: MediaFrame?) {
+        let index = frame.flatMap(model.activeCell(for:)) ?? -1
         if activeIndex != index { activeIndex = index }
     }
 
@@ -520,7 +572,12 @@ struct ThumbnailStripView: View {
     private func observePlayerTime() async {
         guard let playback else { activeIndex = -1; return }
         var previousTime = playback.currentTime
-        updateActiveIndex(at: previousTime)
+        let followsPresented = model.followsPresentedFrame
+        if followsPresented {
+            updateActiveIndex(presenting: playback.presentedFrame)
+        } else {
+            updateActiveIndex(at: previousTime)
+        }
         defer {
             seekScrollWork?.cancel()
             seekScrollWork = nil
@@ -529,10 +586,14 @@ struct ThumbnailStripView: View {
         }
         // The controller's 30 Hz clock, which also reports time jumps and play/pause changes.
         for await event in playback.events() {
+            if followsPresented, case .presented(let frame) = event {
+                updateActiveIndex(presenting: frame)
+                continue
+            }
             guard case .time(let time) = event else { continue }
             let delta = abs(CMTimeGetSeconds(time) - CMTimeGetSeconds(previousTime))
             previousTime = time
-            updateActiveIndex(at: time)
+            if !followsPresented { updateActiveIndex(at: time) }
             // Preserve seek-sized jump detection and the 150 ms trailing debounce.
             if delta > 0.5 {
                 followScrollWork?.cancel()
@@ -595,6 +656,7 @@ private struct StripTransportBar: View {
     let togglePlayPause: () -> Void
     let stripFocused: FocusState<Bool>.Binding
     @State private var currentTime: CMTime = .zero
+    @State private var presentedFrame: MediaFrame?
     @State private var isPlaying = false
 
     // MARK: - Transport bar (play/pause · selected-frame timecode · zoom scale)
@@ -649,10 +711,17 @@ private struct StripTransportBar: View {
     }
 
     private var timecodeString: String {
-        model.playheadTimecode(at: currentTime)
+        if model.followsPresentedFrame {
+            // MKV: the presented picture's exact source time.
+            return model.playheadTimecode(at: presentedFrame?.presentationTime ?? currentTime)
+        }
+        return model.playheadTimecode(at: currentTime)
     }
 
     private var frameNumber: String {
+        if model.followsPresentedFrame {
+            return model.frameNumber(for: presentedFrame).map(String.init) ?? "—"
+        }
         if let frameIndex {
             return frameIndex.frame(at: currentTime).map { String($0.ordinal) } ?? "—"
         }
@@ -660,7 +729,8 @@ private struct StripTransportBar: View {
     }
 
     private var totalFrames: Int {
-        TimestampFormatter.frameNumber(
+        if let index = model.frameIndex { return max(0, index.count - 1) }
+        return TimestampFormatter.frameNumber(
             from: CMTime(seconds: model.duration, preferredTimescale: 600),
             fps: model.nominalFPS
         )
@@ -685,11 +755,14 @@ private struct StripTransportBar: View {
     private func observePlayback() async {
         guard let playback else { currentTime = .zero; isPlaying = false; return }
         currentTime = playback.currentTime
+        presentedFrame = playback.presentedFrame
         isPlaying = playback.rate != 0
         for await event in playback.events() {
             switch event {
             case .time(let time):
                 if currentTime != time { currentTime = time }
+            case .presented(let frame):
+                if presentedFrame != frame { presentedFrame = frame }
             case .rate(let rate):
                 isPlaying = rate != 0
             default:

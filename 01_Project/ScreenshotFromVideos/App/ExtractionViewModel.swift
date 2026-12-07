@@ -10,6 +10,7 @@ import AVFoundation
 import CoreMedia
 import Observation
 import AppKit
+import Synchronization
 
 /// Top-level mode picker on the right pane.
 enum ExtractionTab: String, CaseIterable, Identifiable {
@@ -28,6 +29,13 @@ enum IntervalUnit: String, CaseIterable, Identifiable {
 
 enum RangeEndpoint {
     case first, last
+}
+
+/// One queued Manual capture. `frame` is the exact key of an indexed (MKV) clip's picture;
+/// native captures keep only their time, as in 1.1.
+struct ManualCapture: Equatable {
+    let time: CMTime
+    let frame: MediaFrame?
 }
 
 struct MarkedRange: Equatable, Identifiable {
@@ -53,6 +61,25 @@ final class ExtractionViewModel {
     private(set) var playback: (any PlaybackController)?
     var metadata: VideoMetadata?
     private(set) var clipGeneration = UUID()
+
+    // MARK: Indexed (MKV) clip
+    /// Opens files the native AVFoundation path does not handle (MKV); nil keeps native only.
+    @ObservationIgnored private let indexedBackend: (any MediaBackend)?
+    /// The open indexed clip; nil for native clips.
+    private(set) var indexedClip: (any IndexedMediaClip)?
+    /// The indexed clip's frame index once its scan finished (drives the strip's exact cells).
+    private(set) var indexedFrameIndex: MediaFrameIndex?
+    /// 0...1 while the indexed clip's index is being scanned; nil otherwise.
+    private(set) var indexedScanProgress: Double?
+    /// A standing fact about the loaded clip, e.g. a cut-short recording (shown in the right pane).
+    private(set) var clipNotice: String?
+    /// Strip thumbnails for the indexed clip, read by their own reader.
+    @ObservationIgnored private(set) var indexedThumbnailSource: (@Sendable () async throws -> any FrameSource)?
+    @ObservationIgnored private var indexedOpenJob: Task<any MediaClip, Error>?
+    @ObservationIgnored private var indexedScanJob: Task<Void, Never>?
+    @ObservationIgnored private var playerEventsJob: Task<Void, Never>?
+    @ObservationIgnored private var clipboardReader: Task<any FrameSource, Error>?
+    @ObservationIgnored private let pasteboard: NSPasteboard
 
     @ObservationIgnored private var loadJob: Task<VideoMetadata, Error>?
     @ObservationIgnored private var indexJob: Task<Void, Never>?
@@ -85,7 +112,13 @@ final class ExtractionViewModel {
     var intervalFrames: Int {
         didSet { Preferences.setIntervalFrames(intervalFrames) }
     }
-    var manualTimes: [CMTime] = []
+    /// The Manual queue in export order. Indexed clips carry each picture's exact key.
+    private(set) var manualCaptures: [ManualCapture] = []
+    /// The queued times (what export reads today). Setting it replaces the queue with time-only captures.
+    var manualTimes: [CMTime] {
+        get { manualCaptures.map(\.time) }
+        set { manualCaptures = newValue.map { ManualCapture(time: $0, frame: nil) } }
+    }
 
     // MARK: Range selection
     var rangeIntervalText: String {
@@ -164,8 +197,13 @@ final class ExtractionViewModel {
 
     // MARK: - Init
 
-    init(sceneScanner: @escaping @Sendable (SourceFrameIndex, SceneScan.ProgressHandler) async -> SceneScan = SceneScan.scan(index:progress:)) {
+    /// `indexedBackend` opens the files it claims (the app passes the MKV backend); `pasteboard`
+    /// receives Copy (tests pass a private named pasteboard, never the user's general one).
+    init(sceneScanner: @escaping @Sendable (SourceFrameIndex, SceneScan.ProgressHandler) async -> SceneScan = SceneScan.scan(index:progress:),
+         indexedBackend: (any MediaBackend)? = nil, pasteboard: NSPasteboard = .general) {
         self.sceneScanner = sceneScanner
+        self.indexedBackend = indexedBackend
+        self.pasteboard = pasteboard
         // Read persisted settings from UserDefaults. Properties have no
         // default values, so these assignments are first-time inits and
         // do NOT trigger didSet — no redundant write-back on launch.
@@ -239,10 +277,19 @@ final class ExtractionViewModel {
 
     // MARK: - Source loading
 
+    /// True when `load` would open this file through the indexed (MKV) backend.
+    func opensAsIndexedClip(_ url: URL) -> Bool {
+        indexedBackend?.canOpen(url) ?? false
+    }
+
     func load(_ url: URL) async {
         clear()
         let generation = clipGeneration
         statusMessage = "Loading…"
+        if let indexedBackend, indexedBackend.canOpen(url) {
+            await loadIndexed(url, backend: indexedBackend, generation: generation)
+            return
+        }
         let task = Task { try await VideoMetadataLoader.load(url) }
         loadJob = task
         do {
@@ -269,6 +316,129 @@ final class ExtractionViewModel {
         loadJob = nil
     }
 
+    /// Opens an indexed (MKV) clip: the first picture shows while the index scan runs, then the
+    /// player, strip and queue get exact ordinals. Every callback checks the generation it was
+    /// started for, so a late result from an earlier clip never touches this one.
+    private func loadIndexed(_ url: URL, backend: any MediaBackend, generation: UUID) async {
+        let task = Task { try await backend.open(url, generation: generation) }
+        indexedOpenJob = task
+        do {
+            let opened = try await withTaskCancellationHandler {
+                try await task.value
+            } onCancel: { task.cancel() }
+            guard clipGeneration == generation, !Task.isCancelled else {
+                opened.close()
+                return
+            }
+            indexedOpenJob = nil
+            guard let clip = opened as? any IndexedMediaClip else {
+                opened.close()
+                throw MediaOpenError.unreadable("this file type has no frame index")
+            }
+            let player: any IndexedPlaybackController
+            do {
+                player = try clip.makeIndexedPlaybackController()
+            } catch {
+                clip.close()
+                throw error
+            }
+            indexedClip = clip
+            sourceURL = url
+            metadata = VideoMetadata(indexed: clip.metadata)
+            indexedThumbnailSource = { try await clip.makeFrameSource() }
+            playback = player
+            statusMessage = ""
+            observePlayer(player, url: url, generation: generation)
+            scanIndex(of: clip, player: player, url: url, generation: generation)
+            prepareRangeIndex()
+        } catch {
+            guard clipGeneration == generation else { return }
+            indexedOpenJob = nil
+            if Task.isCancelled || error is CancellationError {
+                statusMessage = ""
+            } else {
+                reportOpenFailure(url, error)
+            }
+        }
+    }
+
+    /// Message for a file that could not be opened, naming the file and the reason.
+    static func openFailureMessage(_ url: URL, _ error: any Error) -> String {
+        "Couldn’t open “\(url.lastPathComponent)”: \(error.localizedDescription)"
+    }
+
+    private func reportOpenFailure(_ url: URL, _ error: any Error) {
+        let message = Self.openFailureMessage(url, error)
+        lastError = message
+        statusMessage = message
+    }
+
+    /// Files dropped or picked that no backend can open. The loaded clip stays as it is.
+    func reportUnsupportedFiles(_ urls: [URL]) {
+        guard let first = urls.first else { return }
+        let others = urls.count > 1 ? " (and \(urls.count - 1) more)" : ""
+        let message = "“\(first.lastPathComponent)”\(others) isn’t a video file Stills From Video can open."
+        lastError = message
+        statusMessage = message
+    }
+
+    private func scanIndex(of clip: any IndexedMediaClip, player: any IndexedPlaybackController,
+                           url: URL, generation: UUID) {
+        indexedScanProgress = 0
+        let percent = ScanPercent()
+        let publish: @MainActor @Sendable (Double) -> Void = { [weak self] value in
+            guard let self, self.clipGeneration == generation, self.indexedFrameIndex == nil else { return }
+            self.indexedScanProgress = value
+        }
+        indexedScanJob = Task { [weak self] in
+            do {
+                let index = try await clip.frameIndex { fraction in
+                    // Reader thread: publish whole percents only, on the main actor, for this clip only.
+                    guard let value = percent.advance(to: fraction) else { return }
+                    Task { @MainActor in publish(value) }
+                }
+                guard let self, !Task.isCancelled, self.clipGeneration == generation else { return }
+                player.setFrameIndex(index)
+                self.indexedFrameIndex = index
+                self.indexedScanProgress = nil
+                if let metadata = self.metadata {
+                    // The clip clock ends where the last readable picture ends.
+                    self.metadata = metadata.withDuration(index.clipEnd.seconds)
+                }
+                self.manualCaptures = self.manualCaptures.map { capture in
+                    guard let frame = capture.frame, frame.ordinal == nil,
+                          let resolved = index.resolve(frame) else { return capture }
+                    return ManualCapture(time: resolved.presentationTime, frame: resolved)
+                }
+                if let reason = clip.truncationReason {
+                    self.clipNotice = "Cut short: \(reason). Showing the \(index.count) readable "
+                        + "picture\(index.count == 1 ? "" : "s")."
+                }
+            } catch {
+                guard let self, !Task.isCancelled, self.clipGeneration == generation,
+                      !(error is CancellationError) else { return }
+                self.indexedScanProgress = nil
+                let message = "Couldn’t index “\(url.lastPathComponent)”: \(error.localizedDescription)"
+                self.lastError = message
+                self.statusMessage = message
+            }
+        }
+    }
+
+    /// Surfaces a player failure (for example a file libmpv cannot decode) for this clip only.
+    private func observePlayer(_ player: any PlaybackController, url: URL, generation: UUID) {
+        playerEventsJob = Task { [weak self] in
+            for await event in player.events() {
+                guard let self, self.clipGeneration == generation else { return }
+                if case .status(.failed(let reason)) = event {
+                    let message = "“\(url.lastPathComponent)”: \(reason)"
+                    self.lastError = message
+                    self.statusMessage = message
+                }
+            }
+        }
+    }
+
     func setOutputFolder(_ url: URL) {
         outputFolder = url
     }
@@ -289,8 +459,22 @@ final class ExtractionViewModel {
         rangeNavigation = nil
         clipboardJob?.cancel()
         clipboardJob = nil
+        indexedOpenJob?.cancel()
+        indexedOpenJob = nil
+        indexedScanJob?.cancel()
+        indexedScanJob = nil
+        playerEventsJob?.cancel()
+        playerEventsJob = nil
         // Drops queued seeks and pauses, as before; the closed player publishes nothing more.
         playback?.close()
+        // Closes every reader the clip made (strip, Copy, index scan); late reads are refused.
+        indexedClip?.close()
+        indexedClip = nil
+        indexedFrameIndex = nil
+        indexedScanProgress = nil
+        indexedThumbnailSource = nil
+        clipboardReader = nil
+        clipNotice = nil
         sourceFrameIndex = nil
         draftFirst = nil
         markedRanges = []
@@ -302,7 +486,7 @@ final class ExtractionViewModel {
         sourceURL = nil
         playback = nil
         metadata = nil
-        manualTimes = []
+        manualCaptures = []
         progress = nil
         statusMessage = ""
         lastError = nil
@@ -313,6 +497,11 @@ final class ExtractionViewModel {
 
     private func prepareRangeIndex() {
         guard tab == .ranges, let url = sourceURL, sourceFrameIndex == nil, !isIndexing else { return }
+        guard indexedClip == nil else {
+            // The AVFoundation index cannot read MKV; MKV ranges arrive with the MKV export work.
+            indexError = "Scenes & Ranges doesn’t support MKV files yet."
+            return
+        }
         let generation = clipGeneration
         isIndexing = true
         indexError = nil
@@ -503,35 +692,57 @@ final class ExtractionViewModel {
 
     // MARK: - Manual capture
 
-    /// Q: queues the presented picture. Native keys carry the player clock exactly as before.
+    /// Q: queues the presented picture. Native keys carry the player clock exactly as before;
+    /// indexed clips queue the presented key itself.
     func captureCurrentFrame() {
         guard let frame = playback?.presentedFrame else { return }
-        insertManualTime(frame.presentationTime)
+        if indexedClip != nil {
+            captureFrame(frame)
+        } else {
+            insertManualTime(frame.presentationTime)
+        }
     }
 
     func captureFrame(at time: CMTime) {
         insertManualTime(time)
     }
 
+    /// Command-click on an exact thumbnail, or Q on an indexed clip: queues that picture's key.
+    /// A key from another clip generation (a stale cell or callback) is ignored.
+    func captureFrame(_ frame: MediaFrame) {
+        guard frame.generation == clipGeneration else { return }
+        let key = indexedFrameIndex?.resolve(frame) ?? frame
+        insertManualTime(key.presentationTime, frame: key)
+    }
+
     // Sorted insert: the right-pane list is a destination preview, so its
     // row order must match what export writes to disk (which sorts ascending
     // in TimeListGenerator before ordered decoding).
-    private func insertManualTime(_ time: CMTime) {
+    private func insertManualTime(_ time: CMTime, frame: MediaFrame? = nil) {
         guard let metadata,
               TimeListGenerator.convertedManualTime(time, duration: metadata.duration) != nil else {
             statusMessage = "Cannot capture here — choose a time before the end of the video"
             return
         }
-        if manualTimes.contains(time) { return }
-        let i = manualTimes.firstIndex {
-            CMTimeGetSeconds($0) > CMTimeGetSeconds(time)
-        } ?? manualTimes.count
-        manualTimes.insert(time, at: i)
+        if let frame {
+            // Exact keys dedupe by picture: equal-PTS pictures stay distinct by ordinal.
+            if manualCaptures.contains(where: { $0.frame == frame }) { return }
+        } else if manualTimes.contains(time) {
+            return
+        }
+        let seconds = CMTimeGetSeconds(time)
+        let i = manualCaptures.firstIndex {
+            let other = CMTimeGetSeconds($0.time)
+            if other != seconds { return other > seconds }
+            guard let mine = frame?.ordinal, let theirs = $0.frame?.ordinal else { return false }
+            return theirs > mine
+        } ?? manualCaptures.count
+        manualCaptures.insert(ManualCapture(time: time, frame: frame), at: i)
     }
 
     func removeManualTime(at index: Int) {
-        guard manualTimes.indices.contains(index) else { return }
-        manualTimes.remove(at: index)
+        guard manualCaptures.indices.contains(index) else { return }
+        manualCaptures.remove(at: index)
     }
 
     // MARK: - Clipboard
@@ -543,8 +754,13 @@ final class ExtractionViewModel {
     /// frame the playhead is on — same contract as the export path.
     func copyCurrentFrameToClipboard() {
         guard let frame = playback?.presentedFrame, let url = sourceURL else { return }
-        let time = frame.presentationTime
         let generation = clipGeneration
+        if let clip = indexedClip {
+            copyIndexedFrame(frame, of: clip, url: url, generation: generation)
+            return
+        }
+        let time = frame.presentationTime
+        let pasteboard = self.pasteboard
         clipboardJob?.cancel()
         clipboardJob = Task {
             let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
@@ -554,9 +770,36 @@ final class ExtractionViewModel {
             guard let result = try? await generator.image(at: time),
                   !Task.isCancelled, clipGeneration == generation else { return }
             let image = NSImage(cgImage: result.image, size: .zero)
-            let pasteboard = NSPasteboard.general
             pasteboard.clearContents()
             pasteboard.writeObjects([image])
+        }
+    }
+
+    /// Copy for an indexed clip: the presented key, decoded exactly at full resolution by the
+    /// clip's own Copy reader (never the player's surface or clock). Waits for the index scan so
+    /// a key shown before it finished resolves to its ordinal instead of starting a second scan.
+    private func copyIndexedFrame(_ frame: MediaFrame, of clip: any IndexedMediaClip, url: URL, generation: UUID) {
+        guard frame.generation == generation else { return }
+        let reader = clipboardReader ?? Task { try await clip.makeFrameSource() }
+        clipboardReader = reader
+        let scan = indexedScanJob
+        let pasteboard = self.pasteboard
+        clipboardJob?.cancel()
+        clipboardJob = Task { [weak self] in
+            await scan?.value
+            do {
+                let source = try await reader.value
+                let image = try await source.image(for: frame, maxSize: nil)
+                guard let self, !Task.isCancelled, self.clipGeneration == generation else { return }
+                pasteboard.clearContents()
+                pasteboard.writeObjects([NSImage(cgImage: image, size: .zero)])
+            } catch {
+                guard let self, !Task.isCancelled, self.clipGeneration == generation,
+                      !(error is CancellationError) else { return }
+                let message = "Couldn’t copy the frame from “\(url.lastPathComponent)”: \(error.localizedDescription)"
+                self.lastError = message
+                self.statusMessage = message
+            }
         }
     }
 
@@ -698,5 +941,39 @@ final class ExtractionViewModel {
         } else if let outputFolder {
             NSWorkspace.shared.activateFileViewerSelecting([outputFolder])
         }
+    }
+}
+
+extension VideoMetadata {
+    /// The native metadata shape for an indexed clip (display size after orientation and pixel
+    /// aspect). The nominal rate is display only; MKV keys never use it.
+    init(indexed meta: MediaMetadata) {
+        let seconds = meta.duration?.seconds ?? 0
+        let rate = meta.nominalFrameRate.map(Float.init) ?? 0
+        self.init(duration: seconds.isFinite && seconds > 0 ? seconds : 0,
+                  width: meta.displayWidth, height: meta.displayHeight,
+                  nominalFrameRate: rate.isFinite && rate > 0 ? rate : 30,
+                  minimumFrameDuration: nil, lastNominalFrame: nil)
+    }
+
+    func withDuration(_ seconds: Double) -> VideoMetadata {
+        VideoMetadata(duration: seconds, width: width, height: height, nominalFrameRate: nominalFrameRate,
+                      minimumFrameDuration: minimumFrameDuration, lastNominalFrame: lastNominalFrame)
+    }
+}
+
+/// Turns a reader's fractional progress into whole percents, each published once (thread-safe).
+private final class ScanPercent: Sendable {
+    private let last = Mutex(-1)
+
+    /// The new value when `fraction` reaches a whole percent not yet published; nil otherwise.
+    func advance(to fraction: Double) -> Double? {
+        let percent = Int((min(max(fraction, 0), 1) * 100).rounded(.down))
+        let published = last.withLock { last -> Bool in
+            guard percent > last else { return false }
+            last = percent
+            return true
+        }
+        return published ? Double(percent) / 100 : nil
     }
 }

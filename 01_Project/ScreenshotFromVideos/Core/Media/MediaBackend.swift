@@ -59,3 +59,18 @@ protocol MediaBackend: Sendable {
     /// Throws `MediaOpenError` (or `CancellationError`).
     func open(_ url: URL, generation: UUID) async throws -> any MediaClip
 }
+
+/// A clip whose pictures have an exact presentation-order index (MKV). The view model scans the
+/// index once, then hands it to the player and the strip, so nothing scans twice.
+protocol IndexedMediaClip: MediaClip {
+    /// The presentation-order index: scanned on the first call (0...1 progress, cancellable),
+    /// returned at once afterwards.
+    func frameIndex(progress: @escaping @Sendable (Double) -> Void) async throws -> MediaFrameIndex
+
+    /// Why the finished index stops before the file's declared end (a cut-short or damaged
+    /// recording, decision §24); nil when it is complete or not built yet.
+    var truncationReason: String? { get }
+
+    /// The clip's player, waiting for `setFrameIndex` instead of scanning on its own.
+    @MainActor func makeIndexedPlaybackController() throws -> any IndexedPlaybackController
+}

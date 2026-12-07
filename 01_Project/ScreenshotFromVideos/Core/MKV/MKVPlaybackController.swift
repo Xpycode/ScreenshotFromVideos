@@ -78,6 +78,12 @@ final class MKVPlaybackController: PlaybackController {
     private(set) var duration: CMTime
     private(set) var isSeeking = false
     private(set) var frameIndex: MediaFrameIndex?
+
+    /// The latest requested target while a seek or indexed step is unsettled: the target
+    /// picture's PTS when the index named it, otherwise the requested clip-clock time. Relative
+    /// input (held arrows, jumps, range marks) anchors here; it is never the presented key.
+    var pendingSeekTime: CMTime? { isSeeking ? seekTargetTime : nil }
+    private var seekTargetTime: CMTime?
     private(set) var diagnostics = MKVPlaybackDiagnostics()
 
     var rate: Float { paused ? 0 : Float(speed) }
@@ -251,9 +257,11 @@ final class MKVPlaybackController: PlaybackController {
             // The picture held at that instant; the leading gap shows the first picture, the
             // endpoint and beyond the last.
             let frame = index.frame(at: clipTime) ?? (clipTime < first.clipTime ? first : last)
+            seekTargetTime = frame.presentationTime
             enqueue(.seek(seconds: MKVPlaybackKey.seekSeconds(for: frame), ordinal: frame.ordinal))
         } else {
             // Without the index libmpv decides: the first picture at or after the time.
+            seekTargetTime = clipTime.cmTime ?? time
             enqueue(.seek(seconds: clipTime.seconds, ordinal: nil))
         }
     }
@@ -269,8 +277,10 @@ final class MKVPlaybackController: PlaybackController {
                 log("seek(to frame) ignored: \(frame) is not in the index")
                 return
             }
+            seekTargetTime = resolved.presentationTime
             enqueue(.seek(seconds: MKVPlaybackKey.seekSeconds(for: resolved), ordinal: resolved.ordinal))
         } else {
+            seekTargetTime = frame.presentationTime
             enqueue(.seek(seconds: MKVPlaybackKey.seekSeconds(for: frame), ordinal: nil))
         }
     }
@@ -284,8 +294,11 @@ final class MKVPlaybackController: PlaybackController {
             let target = min(max(anchor + delta, 0), index.count - 1)
             guard target != anchor else { return }
             let frame = index.frames[target]
+            seekTargetTime = frame.presentationTime
             enqueue(.seek(seconds: MKVPlaybackKey.seekSeconds(for: frame), ordinal: target))
         } else {
+            // libmpv steps relative to its own position; there is no target time to anchor on.
+            seekTargetTime = nil
             enqueue(delta > 0 ? .forwardStep : .backStep)
         }
     }
@@ -416,6 +429,7 @@ final class MKVPlaybackController: PlaybackController {
     private func settleIfIdle() {
         guard !operationInFlight, pendingOperation == nil, isSeeking else { return }
         isSeeking = false
+        seekTargetTime = nil
         emit(.seeking(false))
     }
 
@@ -791,3 +805,5 @@ final class MKVPlaybackSurfaceView: NSView {
         pictureLayer.contents = surface
     }
 }
+
+extension MKVPlaybackController: IndexedPlaybackController {}

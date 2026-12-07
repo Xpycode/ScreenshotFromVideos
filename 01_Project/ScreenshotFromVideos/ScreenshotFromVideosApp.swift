@@ -47,7 +47,9 @@ struct ScreenshotFromVideosApp: App {
 
     // VM lives at the App level so the Commands block and ContentView share
     // the same instance. Single-window app — no multi-window concerns.
-    @State private var vm = ExtractionViewModel()
+    // MKV files open through the bundled reader and player (direct-MKV task 3.1); MOV and MP4
+    // keep the AVFoundation paths.
+    @State private var vm = ExtractionViewModel(indexedBackend: MKVBackend())
 
     // Sparkle updater. @StateObject + the `UpdaterCommands` struct below (not an
     // inline closure) so "Check for Updates…" re-evaluates its disabled state

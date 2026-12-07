@@ -130,6 +130,16 @@ targets:
         SUEnableAutomaticChecks: true
         SUFeedURL: https://raw.githubusercontent.com/Xpycode/ScreenshotFromVideos/main/appcast.xml
         SUPublicEDKey: eH6joIk0G+i5Hur25e/9B4hF3jN8q5lBqXzMxuOfcxw=
+        # Direct-MKV task 3.1: Matroska is not a system type. Importing it (as players such
+        # as IINA and VLC do) makes .mkv files conform to public.movie, so the picker offers
+        # them and drops recognize them on Macs where no other app declares the type.
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: org.matroska.mkv
+            UTTypeDescription: Matroska Video
+            UTTypeConformsTo: [public.movie]
+            UTTypeTagSpecification:
+              public.filename-extension: [mkv]
+              public.mime-type: [video/x-matroska]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lucesumbrarum.ScreenshotFromVideos

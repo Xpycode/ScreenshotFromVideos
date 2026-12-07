@@ -35,6 +35,16 @@ struct ContentView: View {
                 vm.setOutputFolder(URL(fileURLWithPath: destination, isDirectory: true))
                 await vm.load(URL(fileURLWithPath: source))
             }
+            // Same drop routing as a Finder drop, for files Atlas cannot drag (3.1 evidence).
+            if let dropped = environment["STILLS_TEST_DROP"] {
+                let url = URL(fileURLWithPath: dropped)
+                let type = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType
+                if VideoFileTypes.isOpenable(url, contentType: type) {
+                    await vm.load(url)
+                } else {
+                    vm.reportUnsupportedFiles([url])
+                }
+            }
         }
         #endif
         .videoDropTarget(
@@ -43,7 +53,8 @@ struct ContentView: View {
                 if let first = urls.first {
                     Task { await vm.load(first) }
                 }
-            }
+            },
+            onRejected: { urls in vm.reportUnsupportedFiles(urls) }
         )
     }
 }

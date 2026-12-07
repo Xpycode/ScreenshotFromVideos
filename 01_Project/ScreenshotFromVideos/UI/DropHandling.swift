@@ -2,8 +2,10 @@
 //  DropHandling.swift
 //  ScreenshotFromVideos
 //
-//  Drop target accepting folders and video files from Finder. Both
-//  callbacks run on the main actor.
+//  Drop target accepting folders and video files from Finder. All
+//  callbacks run on the main actor. Files that are neither a folder nor an
+//  openable video (MKV included) are reported through `onRejected`, so the
+//  app can say why nothing happened instead of ignoring the drop.
 //
 //  Strict-concurrency note: NSItemProvider is non-Sendable, so the load
 //  callbacks must stay on a bg queue (no Task / TaskGroup capturing them).
@@ -19,6 +21,7 @@ private struct VideoDropModifier: ViewModifier {
 
     let onFolder: @MainActor (URL) -> Void
     let onVideos: @MainActor ([URL]) -> Void
+    let onRejected: @MainActor ([URL]) -> Void
 
     @State private var isTargeted = false
 
@@ -47,7 +50,8 @@ private struct VideoDropModifier: ViewModifier {
         let collector = DropCollector(
             total: total,
             onFolder: onFolder,
-            onVideos: onVideos
+            onVideos: onVideos,
+            onRejected: onRejected
         )
 
         for provider in relevant {
@@ -76,17 +80,21 @@ private final class DropCollector {
     private let total: Int
     private var received = 0
     private var videos: [URL] = []
+    private var rejected: [URL] = []
     private let onFolder: (URL) -> Void
     private let onVideos: ([URL]) -> Void
+    private let onRejected: ([URL]) -> Void
 
     init(
         total: Int,
         onFolder: @escaping @MainActor (URL) -> Void,
-        onVideos: @escaping @MainActor ([URL]) -> Void
+        onVideos: @escaping @MainActor ([URL]) -> Void,
+        onRejected: @escaping @MainActor ([URL]) -> Void
     ) {
         self.total = total
         self.onFolder = onFolder
         self.onVideos = onVideos
+        self.onRejected = onRejected
     }
 
     func record(url: URL?) {
@@ -97,14 +105,22 @@ private final class DropCollector {
             if let values = try? url.resourceValues(forKeys: keys) {
                 if values.isDirectory == true {
                     onFolder(url)
-                } else if values.contentType?.conforms(to: .movie) == true {
+                } else if VideoFileTypes.isOpenable(url, contentType: values.contentType) {
                     videos.append(url)
+                } else {
+                    rejected.append(url)
                 }
+            } else {
+                rejected.append(url)
             }
         }
 
-        if received == total, !videos.isEmpty {
+        guard received == total else { return }
+        if !videos.isEmpty {
             onVideos(videos)
+        } else if !rejected.isEmpty {
+            // Only when nothing loads: a new clip's load clears the status line anyway.
+            onRejected(rejected)
         }
     }
 }
@@ -114,8 +130,9 @@ extension View {
     /// Both callbacks run on the main actor.
     func videoDropTarget(
         onFolder: @MainActor @escaping (URL) -> Void,
-        onVideos: @MainActor @escaping ([URL]) -> Void
+        onVideos: @MainActor @escaping ([URL]) -> Void,
+        onRejected: @MainActor @escaping ([URL]) -> Void
     ) -> some View {
-        modifier(VideoDropModifier(onFolder: onFolder, onVideos: onVideos))
+        modifier(VideoDropModifier(onFolder: onFolder, onVideos: onVideos, onRejected: onRejected))
     }
 }

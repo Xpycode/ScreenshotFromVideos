@@ -15,6 +15,10 @@
 //  Live time is read from `vm.playback.currentTime` on each TimelineView
 //  tick — no `addPeriodicTimeObserver` token to manage, no leak risk.
 //
+//  Surface switch (direct-MKV task 3.1): native clips host AVPlayerView with its
+//  inline controls; an indexed (MKV) clip hosts the libmpv surface with the thin
+//  PlaybackTransportBar under it (decision U1), and its strip uses exact cells.
+//
 
 import SwiftUI
 import CoreMedia
@@ -59,6 +63,9 @@ struct LeftPaneView: View {
 
     @Bindable var vm: ExtractionViewModel
     @State private var stripModel: StripModel?
+    /// Generation the current strip model was built for, so a rebuild for the same clip
+    /// (its index arrived) keeps the zoom.
+    @State private var stripGeneration: UUID?
     @GestureState private var liveScale: Double = 1.0
 
     var body: some View {
@@ -111,10 +118,15 @@ struct LeftPaneView: View {
     private var loadedView: some View {
         VStack(spacing: 0) {
             VSplitView {
-                PlayerView(controller: vm.playback)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .frame(minHeight: 120)
-                    .overlay { burnInPreviewOverlay }
+                VStack(spacing: 0) {
+                    playerSurface
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .overlay { burnInPreviewOverlay }
+                    if vm.indexedClip != nil, let playback = vm.playback {
+                        PlaybackTransportBar(playback: playback, duration: indexedDuration)
+                    }
+                }
+                .frame(minHeight: 120)
 
                 Group {
                     if let stripModel {
@@ -133,7 +145,7 @@ struct LeftPaneView: View {
                 .padding(.vertical, 8)
                 .background(theme.secondaryBackground)
         }
-        .task(id: vm.clipGeneration) {
+        .task(id: StripIdentity(generation: vm.clipGeneration, indexed: vm.indexedFrameIndex != nil)) {
             rebuildStripModel()
         }
         .simultaneousGesture(pinch)
@@ -237,14 +249,34 @@ struct LeftPaneView: View {
 
     private var currentTimeString: String {
         guard let playback = vm.playback else { return "00:00:00:00" }
-        return stripModel?.playheadTimecode(at: playback.currentTime) ?? "00:00:00:00"
+        return stripModel?.playheadTimecode(at: displayTime(of: playback)) ?? "00:00:00:00"
+    }
+
+    /// MKV shows the presented picture's time; native keeps the player clock.
+    private func displayTime(of playback: any PlaybackController) -> CMTime {
+        guard vm.indexedClip != nil else { return playback.currentTime }
+        return playback.presentedFrame?.presentationTime ?? playback.currentTime
+    }
+
+    @ViewBuilder
+    private var playerSurface: some View {
+        if vm.indexedClip != nil, let playback = vm.playback {
+            MKVPlayerSurface(controller: playback)
+        } else {
+            PlayerView(controller: vm.playback)
+        }
+    }
+
+    private var indexedDuration: CMTime {
+        vm.indexedFrameIndex?.displayEndTime
+            ?? CMTime(seconds: vm.metadata?.duration ?? 0, preferredTimescale: 1_000_000)
     }
 
     // MARK: - Burn-in preview
 
     private var burnInTimestamp: String {
         guard vm.tab == .ranges else {
-            return TimestampFormatter.timecode(from: vm.playback?.currentTime ?? .zero,
+            return TimestampFormatter.timecode(from: vm.playback.map(displayTime(of:)) ?? .zero,
                                               fps: vm.metadata?.nominalFrameRate ?? 30)
         }
         guard let time = vm.playback?.currentTime, let frame = vm.sourceFrameIndex?.frame(at: time) else { return "" }
@@ -317,8 +349,14 @@ struct LeftPaneView: View {
     private func rebuildStripModel() {
         guard let meta = vm.metadata, let url = vm.sourceURL else {
             stripModel = nil
+            stripGeneration = nil
             return
         }
+        if vm.indexedClip != nil {
+            rebuildIndexedStripModel(meta)
+            return
+        }
+        stripGeneration = vm.clipGeneration
         let asset = AVURLAsset(url: url)
         // Native thumbnails; an exact-frame backend supplies its own ThumbnailProvider.
         let provider = ThumbnailRenderer(asset: asset)
@@ -332,4 +370,33 @@ struct LeftPaneView: View {
             provider: provider
         )
     }
+
+    /// MKV strip: exact cells from the clip's index (placeholders until it arrives), read by
+    /// the strip's own reader. Rebuilt once when the index arrives, keeping the zoom.
+    private func rebuildIndexedStripModel(_ meta: VideoMetadata) {
+        guard let makeSource = vm.indexedThumbnailSource else {
+            stripModel = nil
+            stripGeneration = nil
+            return
+        }
+        let previousZoom = stripGeneration == vm.clipGeneration ? stripModel?.zoomLevel : nil
+        let index = vm.indexedFrameIndex
+        let model = StripModel(
+            duration: index.map { $0.clipEnd.seconds } ?? meta.duration,
+            nominalFPS: index.flatMap(StripModel.averagePictureRate(of:)) ?? meta.nominalFrameRate,
+            cache: ThumbnailCache(totalCostLimit: ThumbnailCache.tier()),
+            provider: ExactThumbnailProvider(makeSource: makeSource),
+            frameIndex: index,
+            followsPresentedFrame: true
+        )
+        if let previousZoom { model.setZoom(previousZoom) }
+        stripModel = model
+        stripGeneration = vm.clipGeneration
+    }
+}
+
+/// Rebuild key for the strip: a new clip, or the same MKV clip once its index arrives.
+private struct StripIdentity: Hashable {
+    let generation: UUID
+    let indexed: Bool
 }

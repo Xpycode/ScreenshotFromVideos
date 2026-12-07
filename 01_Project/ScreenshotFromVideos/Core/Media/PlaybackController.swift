@@ -99,3 +99,10 @@ extension PlaybackController {
     /// Default for players that do not expose their queued target: relative input anchors on the clock.
     var pendingSeekTime: CMTime? { nil }
 }
+
+/// A player whose presented keys gain ordinals once it receives its clip's index (MKV).
+@MainActor
+protocol IndexedPlaybackController: PlaybackController {
+    /// The clip's index; indices for another generation, stream or time base are ignored.
+    func setFrameIndex(_ index: MediaFrameIndex)
+}

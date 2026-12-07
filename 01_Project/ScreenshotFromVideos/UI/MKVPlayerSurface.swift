@@ -3,7 +3,7 @@
 //  ScreenshotFromVideos
 //
 //  SwiftUI host for a player's surface view (direct-MKV task 2.2). It only shows the picture:
-//  transport controls wait for the U1 decision, and keys, seeks and Copy go through the
+//  LeftPaneView puts PlaybackTransportBar under it (U1), and keys, seeks and Copy go through the
 //  PlaybackController itself. Works for any PlaybackController; the MKV player's view shows its
 //  IOSurfaces aspect-fit on black.
 //

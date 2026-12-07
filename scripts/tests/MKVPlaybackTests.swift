@@ -501,6 +501,9 @@ final class Harness {
         s.action = "redraw"; s.controller.requestRedraw(); await s.settle(); s.shot("A07-redraw", want: 12)
         // Held seek A→B: the old picture stays on the surface and stays the reported key.
         s.hold(true); s.seek(ms: 2400)
+        // Task 3.1: relative input anchors on the pending target (#13), never on the presented key (#12).
+        check(s.controller.pendingSeekTime == s.frame(13).presentationTime && s.controller.presentedFrame == s.frame(12),
+              "pendingSeekTime: held seek to 2400 ms gives \(String(describing: s.controller.pendingSeekTime)) with key \(String(describing: s.controller.presentedFrame))")
         await s.sleep(150); s.shot("A08-held-A-to-B-150ms", want: 12)
         await s.sleep(500); s.shot("A09-held-A-to-B-650ms", want: 12)
         s.hold(false); await s.settle(); s.shot("A10-released-B", want: 13)
@@ -531,7 +534,11 @@ final class Harness {
             s.shot("A20-seek-#\(ordinal)", want: ordinal)
         }
         // Repeated steps during a seek accumulate from the latest target.
-        s.seek(ordinal: 5); s.step(1); s.step(1); s.step(1); await s.settle(); s.shot("A21-steps-accumulate", want: 8)
+        s.seek(ordinal: 5); s.step(1); s.step(1); s.step(1)
+        check(s.controller.pendingSeekTime == s.frame(8).presentationTime,
+              "pendingSeekTime: steps during a seek anchor on #8, got \(String(describing: s.controller.pendingSeekTime))")
+        await s.settle(); s.shot("A21-steps-accumulate", want: 8)
+        check(s.controller.pendingSeekTime == nil, "pendingSeekTime: nil once the seek settled")
         s.close()
     }
 
