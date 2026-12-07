@@ -2,7 +2,7 @@
 
 ## Active plan
 
-[Direct MKV support, production](IMPLEMENTATION_PLAN.md): 14 tasks in 5 waves, written December 7, 2026. Waves 1–3 are complete (9/14): MKV opens, plays, browses, copies and queues in the app. Wave 4 is running: 4.1 (MKV export) and 4.2 (the four 3.2 player fixes, taken December 7). U1 is answered (transport bar). Open gates: E1 (licence review), E2 (signed arm64 release) and E3 (a real recording). It builds on the [experiment](docs/sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md), which passed 7/7.
+[Direct MKV support, production](IMPLEMENTATION_PLAN.md): 14 tasks in 5 waves, written December 7, 2026. Waves 1–4 are complete (11/14): MKV opens, plays, browses, copies, queues and exports in the app, with the four 3.2 player fixes (4.2). Next: Wave 5 (5.1 integrated acceptance, 5.2 review) on a new request. U1 is answered (transport bar). Open gates: E1 (licence review), E2 (signed arm64 release) and E3 (a real recording). It builds on the [experiment](docs/sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md), which passed 7/7.
 
 ## Completed plans
 
