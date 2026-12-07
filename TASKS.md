@@ -2,7 +2,7 @@
 
 ## Active plan
 
-[Direct MKV support, production](IMPLEMENTATION_PLAN.md): 14 tasks in 5 waves, written December 7, 2026. Waves 1–4 are complete (11/14): MKV opens, plays, browses, copies, queues and exports in the app, with the four 3.2 player fixes (4.2). Next: Wave 5 (5.1 integrated acceptance, 5.2 review) on a new request. U1 is answered (transport bar). Open gates: E1 (licence review), E2 (signed arm64 release) and E3 (a real recording). It builds on the [experiment](docs/sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md), which passed 7/7.
+[Direct MKV support, production](IMPLEMENTATION_PLAN.md): 14 tasks in 5 waves, written December 7, 2026. Waves 1–5 have run (12/14): MKV opens, plays, browses, copies, queues and exports in the app; the review findings are fixed. 5.1 waits on U2 (three by-hand checks by the user). Then E1 (licence review), E2 (signed arm64 release) and E3 (a real recording).
 
 ## Completed plans
 
@@ -55,6 +55,15 @@ Planning requested and completed November 14 using three agents, repository evid
 - [v1.1] Add a justification comment to `CancellableGenerator` `@unchecked Sendable` in `Thumbnail/ThumbnailRenderer.swift:16` (pipeline copy has one) (#11).
 - [v1.1] Delete the unused `Assets.xcassets/AppIcon.appiconset` — the app icon is now `02_Design/StillsFromVideos-icon.icon` (2026-11-12).
 - Set the version above 1.1/1100 in `01_Project/project.yml` before the next release; 1.1 was built with one-off overrides and `main` still says 1.0/1000 (2026-12-06).
+
+- [MKV, from the Wave 5 review, 2026-12-07] Slim the FFmpeg build to Matroska + H.264/AAC + the file protocol (`MediaStack/build.sh` has 519 decoders / 359 demuxers enabled). Runtime options already restrict libmpv and the reader (`66a475f`); this shrinks the remaining attack surface and the download. Do before or with E2 ([review F2](docs/validation/direct-mkv-prod/5.2-review.md)).
+- [MKV, review F4] Each reader copies the full index (cap 8 M packets ≈ 350 MB per reader); share one immutable index or lower the cap with a typed refusal.
+- [MKV, review F5] A picture over the 16,384 px GL limit leaves the player black and stuck in loading; clamp the surface or fail after repeated render failures.
+- [MKV + native, review F9] A tiny typed Interval-seconds value makes export reserve an enormous array; clamp the interval or cap the planned count.
+- [MKV, 5.1] The right pane's fps hint shows the nominal rate for MKV ("≈ every 250 frames at 25 fps" on a VFR clip with 30 pictures in 2.94 s); show the average picture rate or drop the frame hint for VFR. Display only.
+- [MKV, 5.1] Ranges-mode burn-in preview (`LeftPaneView.burnInTimestamp`) shows the pending seek target's time (00:02.667) while picture and counter show 00:02.633; it agrees once the seek settles. Display only.
+- [MKV, 5.1] L (and J/K) only act when the strip or player has keyboard focus.
+- [MKV, fix note] `vd=h264,-` / `ad=aac,-` rely on mpv's deprecated trailing `-` (two warn lines per open); revisit on an mpv upgrade. A non-AAC audio track plays silent but `hasAudio` still reports true.
 
 ## Inbox
 - 2026-12-07 · `run-range-output-check.sh` with the `variable-repeat` manifest fails ("Burned timestamp differs from 00:00.950") on `main` at `5899042`, before Wave 3 (task 3.1 agent run).
