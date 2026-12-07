@@ -38,5 +38,17 @@ shot B11-barrier-reverse-held want=2
 release
 pump 1000
 shot B12-barrier-reverse-released want=0
+seek 500
+speed 0.5
+play
+pump 500
+shot B13-play-slow-500ms want=0
+pump 2500
+shot B13-play-slow-3000ms want=1
+pump 5000
+shot B13-play-slow-8000ms want=2
+pause
+pump 1000
+shot B14-pause-at-end want=2
 close
 

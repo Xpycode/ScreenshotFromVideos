@@ -1,38 +1,39 @@
 # Fixture B (offset tracks): default video stream 1 (marker track 3), pictures at 500/1000/3000 ms, display end 4000 ms.
 # The 500 ms leading gap is clip time 0..500. Cover art is an attachment, the other video stream is marker track 2.
 open $CLIP
+shot B00-before-first-frame expect=no-picture
 settle
-shot B01-first-picture
+shot B01-first-picture tag=new-id
 seek 0
 settle
-shot B02-clip-zero-inside-gap
+shot B02-clip-zero-inside-gap tag=new-id
 seek 499
 settle
-shot B03-gap-end
+shot B03-gap-end tag=new-id
 seek 1000
 settle
-shot B04-second-picture
+shot B04-second-picture tag=new-id
 seek 2999
 settle
-shot B05-seek-inside-hold
+shot B05-seek-inside-hold tag=new-id
 seek 3000
 settle
-shot B06-third-picture
+shot B06-third-picture tag=new-id
 seek 3999
 settle
-shot B07-last-held
+shot B07-last-held tag=new-id
 hold
 seek 1000
 sleep 500
 shot B08-hold-C-to-B control=naive-differs
 release
 settle
-shot B09-release-B
+shot B09-release-B tag=redraw-new
 hold
 seek 0
 sleep 500
 shot B10-hold-B-to-first control=naive-differs
 release
 settle
-shot B11-release-first
+shot B11-release-first tag=redraw-new
 close

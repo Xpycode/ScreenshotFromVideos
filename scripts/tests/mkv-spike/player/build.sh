@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Task 2.1 build: headless adapter checker and the visible test app, both signed with Developer ID,
+# Task 2.1/2.4 build: headless adapter checker and the visible test app, both signed with Developer ID,
 # hardened runtime, library validation ON (no entitlements), embedding the pinned dylibs by @rpath.
 #
 # Usage: build.sh RUN_DIR [stages...]      (RUN_DIR absolute; stages: cli app sign; default all)
 # Inputs (override by environment):
-#   DEPS_RUN  task 1.2 run folder holding universal/include, universal/lib and the signed probe bundle
+#   DEPS_RUN  dependency run folder holding universal/include, universal/lib and the signed probe bundle.
+#             Default: task 2.3's patched set (MPV_RENDER_PARAM_DRAWN_FRAME_INFO). An unpatched header fails
+#             the compile (#error in mkv_player.c); an unpatched library fails mkvp_open() at run time.
 #   SIGN_ID   Developer ID Application identity (default: first "(FDMSRXXN73)" one in the keychain)
 # Outputs: RUN_DIR/cli/{bin/player-check,Frameworks}   RUN_DIR/bundle/MKVSpikePlayer.app
 set -euo pipefail
@@ -13,7 +15,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../../.." && pwd)"
 RUN="$1"; shift
 STAGES=("$@"); [ ${#STAGES[@]} -eq 0 ] && STAGES=(cli app sign)
-DEPS_RUN="${DEPS_RUN:-$ROOT/build/mkv-spike/run-1.2-20261206-2322}"
+DEPS_RUN="${DEPS_RUN:-$ROOT/build/mkv-spike/run-2.3-20261207-0203}"
 SDK="$(xcrun --show-sdk-path)"
 MINOS=15.0
 SIGN_ID="${SIGN_ID:-$(security find-identity -v -p codesigning | awk '/"Developer ID Application: .*\(FDMSRXXN73\)"/{print $2; exit}')}"
@@ -28,7 +30,10 @@ copy_frameworks() {  # $1 = destination Frameworks dir; the probe bundle already
   mkdir -p "$1"
   cp "$DEPS_RUN"/bundle/MKVSpikeProbe.app/Contents/Frameworks/*.dylib "$1/"
 }
-[ -d "$DEPS_RUN/universal/lib" ] || { echo "missing $DEPS_RUN/universal/lib (task 1.2 output)" >&2; exit 2; }
+[ -d "$DEPS_RUN/universal/lib" ] || { echo "missing $DEPS_RUN/universal/lib (dependency run output)" >&2; exit 2; }
+log "dependencies: $DEPS_RUN"
+grep -q 'MPV_RENDER_HAS_DRAWN_FRAME_INFO' "$DEPS_RUN/universal/include/mpv/render.h" \
+  || log "WARNING: $DEPS_RUN/universal/include/mpv/render.h has no drawn-frame patch; the compile will fail by design"
 
 stage_cli() {
   log "build player-check (universal)"

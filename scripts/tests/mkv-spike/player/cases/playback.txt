@@ -1,0 +1,44 @@
+# Headless playback (task 2.4): every presentation made while playing is audited against the marker verifier.
+# $MODE is update (render on UPDATE_FRAME) or always (render every pump, display-link style host).
+open $CLIP
+mode $MODE
+settle
+seek 0
+settle
+play
+pump 3300
+shot P01-normal-speed-end want=29
+seek 0
+settle
+speed 0.5
+play
+pump 2000
+shot P02-playing-in-hold want=12
+pump 1300
+seek 2400
+pump 400
+shot P03-after-seek-while-playing
+pause
+settle
+shot P04-paused
+step -1
+settle
+shot P05-step-back-paused
+speed 2
+play
+pump 1500
+shot P06-fast-to-end want=29
+seek 2400
+settle
+speed 0.5
+play
+pump 100
+hold
+sleep 400
+shot P07-held-while-playing
+release
+pump 200
+shot P08-released-while-playing
+pump 3000
+shot P09-end-after-hold want=29
+close

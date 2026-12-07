@@ -1,4 +1,4 @@
-// Headless check driver for the libmpv player adapter (task 2.1).
+// Headless check driver for the libmpv player adapter (tasks 2.1, 2.4).
 //
 // Usage: player-check OUT_DIR SCRIPT_FILE
 // Runs a line-oriented action script against MKVPlayer (offscreen render, no window) and records, per
@@ -13,11 +13,14 @@
 //   seek MS              seek request, clip milliseconds, absolute+exact (asynchronous)
 //   step +1|-1           frame-step / frame-back-step
 //   play | pause
+//   speed X              playback speed
 //   hold | release       presentation barrier
 //   mode always|update   render on every pump (display-link host) or only when mpv reports a new frame
 //   redraw               force one redraw render (surface should show the same picture)
 //   sleep MS             wall-clock wait without pumping (lets mpv's threads run; the surface is untouched)
-//   shot ID [expect=key|unresolved] [control=naive-differs] [LABEL...]   record identify() + the surface PNG
+//   shot ID [expect=key|unresolved|no-picture] [control=naive-differs] [tag=redraw-new|same|new-id] [LABEL...]
+//                        record identify() + the surface PNG; tag= is checked by check_tools.py against the
+//                        drawn-frame flags/frame_id of this shot and the previous shot of the case
 //   close
 #include "mkv_player.h"
 
@@ -71,6 +74,10 @@ static int write_png(const char *path, const uint8_t *rgba, int w, int h) {
     return ok ? 0 : -1;
 }
 
+static const char *core_state(const MKVIdentity *id) {
+    return id->core_pause == 1 ? "paused" : id->core_pause == 0 ? "playing" : "unknown";
+}
+
 static void key_cols(const MKVIdentity *id, char *out, size_t n) {
     if (id->resolved)
         snprintf(out, n, "stream=%d\tordinal=%lld\tpts=%lld/%d/%d\tclip_us=%lld\tgen=%lld", id->key.stream_index,
@@ -105,7 +112,8 @@ static void record_presentation(void) {
     int w, h;
     const uint8_t *px = mkvp_surface(g_p, &w, &h);
     char claim[200];
-    snprintf(claim, sizeof claim, "%d/%lld/%s", ident.resolved, (long long)ident.key.ordinal, ident.resolved ? "" : ident.reason);
+    snprintf(claim, sizeof claim, "%d/%lld/%llu/%s", ident.resolved, (long long)ident.key.ordinal,
+             (unsigned long long)ident.frame_id, ident.resolved ? "" : ident.reason);
     uint64_t hash = fnv(px, (size_t)w * h * 4);
     if (hash == g_last_hash && !strcmp(claim, g_last_claim)) return;
     g_last_hash = hash;
@@ -115,14 +123,19 @@ static void record_presentation(void) {
     if (write_png(png, px, w, h) < 0) g_errors++;
     char k[300];
     key_cols(&ident, k, sizeof k);
-    fprintf(g_pres, "g%lld-%04llu\t%llu\t%s\t%s\t%s\t%s\n", (long long)g_generation, (unsigned long long)seq,
-            (unsigned long long)seq, k, ident.reason, png, ident.presented_new_frame ? "new-frame" : "redraw");
+    char fl[80];
+    mkvp_tag_flags_str(ident.tag_flags, fl, sizeof fl);
+    fprintf(g_pres, "g%lld-%04llu\t%llu\t%s\t%s\t%s\t%s\tframe_id=%llu\t%s\t%s\tvo_drops=%lld\n", (long long)g_generation,
+            (unsigned long long)seq, (unsigned long long)seq, k, ident.reason, png,
+            ident.presented_new_frame ? "new-picture" : "same-picture", (unsigned long long)ident.frame_id, fl,
+            core_state(&ident), ident.vo_drops);
     fflush(g_pres);
 }
 
 static int pump_rec(void) {
     int n = mkvp_pump(g_p);
     if (n) record_presentation();
+    if (mkvp_fatal(g_p)) { logf_("FATAL %s", mkvp_fatal(g_p)); fprintf(stderr, "FATAL %s\n", mkvp_fatal(g_p)); exit(3); }
     return n;
 }
 
@@ -145,7 +158,7 @@ static void settle_rec(int quiet_ms, int timeout_ms) {
     }
 }
 
-static void do_shot(const char *id, const char *expect, const char *control, const char *label) {
+static void do_shot(const char *id, const char *expect, const char *control, const char *tagx, const char *label) {
     MKVIdentity ident, naive;
     mkvp_identify(g_p, &ident);
     mkvp_naive_core_key(g_p, &naive);
@@ -158,8 +171,11 @@ static void do_shot(const char *id, const char *expect, const char *control, con
     key_cols(&ident, k, sizeof k);
     key_cols(&naive, nk, sizeof nk);
     
-    fprintf(g_tsv, "%s\t%s\t%s\t%s\t%llu\t%s\t%s\t%s\t%s\t%s\n", id, expect, control, g_last_request,
-            (unsigned long long)ident.present_seq, k, nk, ident.reason, png, label);
+    char fl[80];
+    mkvp_tag_flags_str(ident.tag_flags, fl, sizeof fl);
+    fprintf(g_tsv, "%s\t%s\t%s\t%s\t%llu\t%s\t%s\t%s\t%s\t%s\tframe_id=%llu\t%s\tvo_drops=%lld\t%s\t%s\n", id, expect, control,
+            g_last_request, (unsigned long long)ident.present_seq, k, nk, ident.reason, png, label,
+            (unsigned long long)ident.frame_id, fl, ident.vo_drops, tagx, core_state(&ident));
     fflush(g_tsv);
     logf_("SHOT %s request=[%s] present#%llu reported=%s | naive-core=%s | reason=%s | %s", id, g_last_request,
           (unsigned long long)ident.present_seq, ident.resolved ? "KEY" : "UNRESOLVED", naive.resolved ? "key" : "none",
@@ -194,6 +210,7 @@ int main(int argc, char **argv) {
             if (!g_p) { logf_("OPEN FAILED: %s", err); fprintf(stderr, "open failed: %s\n", err); g_errors++; break; }
             g_pres_recorded = 0; g_last_hash = 0; g_last_claim[0] = 0;
             snprintf(g_last_request, sizeof g_last_request, "open");
+            record_presentation();   // the adapter's pre-load self-check render (no picture) is audited too
             fprintf(g_tsv, "#open\t%s\tstream=%d\tmpv_track=%d\tauto_choice_matched=%d\tpictures=%d\n", arg, mkvp_stream_index(g_p),
                     mkvp_mpv_track_id(g_p), mkvp_mpv_auto_choice_matched(g_p), mkvp_picture_count(g_p));
         } else if (!g_p) {
@@ -220,6 +237,9 @@ int main(int argc, char **argv) {
         } else if (!strcmp(line, "play")) {
             snprintf(g_last_request, sizeof g_last_request, "play");
             mkvp_set_pause(g_p, false);
+        } else if (!strcmp(line, "speed")) {
+            snprintf(g_last_request, sizeof g_last_request, "speed %s", arg);
+            if (mkvp_set_speed(g_p, atof(arg)) < 0) g_errors++;
         } else if (!strcmp(line, "pause")) {
             snprintf(g_last_request, sizeof g_last_request, "pause");
             mkvp_set_pause(g_p, true);
@@ -237,15 +257,16 @@ int main(int argc, char **argv) {
             // shot ID [expect=key|unresolved] [label...]
             char *label = strchr(arg, ' ');
             if (label) { *label++ = 0; } else label = arg + strlen(arg);
-            const char *expect = "key", *control = "-";
+            const char *expect = "key", *control = "-", *tagx = "-";
             for (;;) {
                 if (!strncmp(label, "expect=", 7)) expect = label + 7;
                 else if (!strncmp(label, "control=", 8)) control = label + 8;
+                else if (!strncmp(label, "tag=", 4)) tagx = label + 4;
                 else break;
                 char *sp = strchr(label, ' ');
                 if (sp) { *sp = 0; label = sp + 1; } else { label = label + strlen(label); break; }
             }
-            do_shot(arg, expect, control, label);
+            do_shot(arg, expect, control, tagx, label);
         } else if (!strcmp(line, "close")) {
             mkvp_close(g_p); g_p = NULL;
         } else {

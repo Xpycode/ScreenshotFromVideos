@@ -54,11 +54,23 @@ shot A16-overlap-released want=14
 seek 0
 pump 1000
 shot A17-seek-first-again want=0
+speed 0.1
 play
-pump 700
-shot A18-play expect=unresolved
+pump 1500
+shot A18-play-slow-1500ms
+pump 3500
+shot A18-play-slow-5000ms want=12
 pause
 pump 1000
 shot A19-pause-after-play want=12
+seek 2400
+play
+pump 2000
+shot A20-play-slow-after-hold-2000ms
+pump 5000
+shot A20-play-slow-after-hold-7000ms want=29
+pause
+pump 1000
+shot A21-pause-at-end want=29
 close
 

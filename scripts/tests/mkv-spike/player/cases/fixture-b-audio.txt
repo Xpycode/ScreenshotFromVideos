@@ -1,6 +1,8 @@
 # Fixture B with its audio track enabled (MKV_SPIKE_AUDIO=yes, ao=null). Fixture B (offset tracks): default video stream 1 (marker track 3), pictures at 500/1000/3000 ms, display end 4000 ms.
 # The 500 ms leading gap is clip time 0..500. Cover art is an attachment, the other video stream is marker track 2.
+# Task 2.1 had to refuse B05/B07/B08: time-pos is the audio clock once video is at EOF. The drawn-frame tag keys them.
 open $CLIP
+shot B00-before-first-frame expect=no-picture
 settle
 shot B01-first-picture
 seek 0
@@ -14,25 +16,29 @@ settle
 shot B04-second-picture
 seek 2999
 settle
-shot B05-seek-inside-hold expect=unresolved
+shot B05-seek-inside-hold control=naive-differs
 seek 3000
 settle
 shot B06-third-picture
 seek 3999
 settle
-shot B07-last-held expect=unresolved
+shot B07-last-held control=naive-differs
 hold
 seek 1000
 sleep 500
-shot B08-hold-C-to-B expect=unresolved
+shot B08-hold-C-to-B control=naive-differs
 release
 settle
-shot B09-release-B
+shot B09-release-B tag=redraw-new
 hold
 seek 0
 sleep 500
 shot B10-hold-B-to-first control=naive-differs
 release
 settle
-shot B11-release-first
+shot B11-release-first tag=redraw-new
+# Play to the end with audio: the final picture (ordinal 2, pts 3000) while the audio clock runs on to 4 s.
+play
+pump 5000
+shot B12-played-to-end-with-audio control=naive-differs want=2
 close

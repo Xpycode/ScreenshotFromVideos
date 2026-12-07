@@ -1,10 +1,17 @@
-// Visible test app for the direct-MKV spike (task 2.1): one window, one libmpv-rendered picture drawn 1:1,
+// Visible test app for the direct-MKV spike (tasks 2.1, 2.4): one window, one libmpv-rendered picture drawn 1:1,
 // an accessibility-readable status field, and a scripted action list advanced with the `n` key.
 //
 // Environment:
 //   MKV_SPIKE_CLIP    absolute path of the MKV to open (required)
 //   MKV_SPIKE_SCRIPT  "A" (Fixture A actions) or "B" (Fixture B actions) (required)
+//   MKV_SPIKE_AUDIO   "yes" enables the audio track (ao=null); MKV_SPIKE_HWDEC e.g. "videotoolbox-copy"
 // Output: appends every action and every change of the reported key to $HOME/mkv-spike-player.log
+//
+// Picture/status coherence (task 2.4): the reported key is the drawn-frame tag of the render call whose pixels
+// are on the picture layer. Both the layer contents and the status text are replaced in ONE main-thread pass,
+// inside one explicit CATransaction with actions disabled, and the text field is drawn into its layer inside that
+// transaction (displayIfNeeded). The window server therefore receives the new picture and the new status in the
+// same commit; there is no frame in which one is new and the other old, and no cross-fade of the picture.
 #import <Cocoa/Cocoa.h>
 #import <QuartzCore/QuartzCore.h>
 
@@ -12,7 +19,7 @@
 
 typedef struct {
     const char *id;
-    const char *steps;   // ';'-separated primitives: open | seek MS | step +1/-1 | hold | release | play | pause
+    const char *steps;   // ';'-separated primitives: open | seek MS | step +1/-1 | hold | release | play | pause | speed X
     const char *expect;  // what the README script says the surface should show (not used by the adapter)
 } Action;
 
@@ -34,8 +41,10 @@ static const Action kScriptA[] = {
     {"A15-overlap-second-request-held", "seek 2433", "surface keeps ordinal 0; report ordinal 0 (a second seek while the first picture is held)"},
     {"A16-overlap-released", "release", "surface and report ordinal 14 (pts 2433): the last request wins, the held first request is never shown"},
     {"A17-seek-first-again", "seek 0", "ordinal 0"},
-    {"A18-play", "play", "playing: report UNRESOLVED (not paused), no key; surface moves"},
-    {"A19-pause-after-play", "pause", "paused: key must equal the marker on the surface (ordinal 12 once 0.4 s have elapsed)"},
+    {"A18-play-slow", "speed 0.1;play", "PLAYING at 0.1x: ordinals 0..11 change every 0.33 s for 3.7 s, then ordinal 12 stays 20 s (to 24 s). Key = marker of each picture. Screenshot during playback"},
+    {"A19-pause-after-play", "pause", "paused: key must equal the marker on the surface (ordinal 12 if paused 4 to 24 s after A18)"},
+    {"A20-play-slow-after-hold", "seek 2400;play", "PLAYING at 0.1x from ordinal 13: 13..29 change every 0.33 s for about 5.3 s, then the last picture (29) stays. Screenshot within 5 s"},
+    {"A21-pause-at-end", "pause", "paused at the final picture: ordinal 29, pts 2900 (wait at least 6 s after A20)"},
 };
 
 static const Action kScriptB[] = {
@@ -51,6 +60,8 @@ static const Action kScriptB[] = {
     {"B10-barrier-released", "release", "surface and report ordinal 2"},
     {"B11-barrier-reverse-held", "hold;seek 0", "surface keeps ordinal 2; report ordinal 2"},
     {"B12-barrier-reverse-released", "release", "surface and report ordinal 0 (pts 500)"},
+    {"B13-play-slow", "seek 500;speed 0.5;play", "PLAYING at 0.5x: ordinal 0 for 1 s, ordinal 1 for 4 s (1 to 5 s), ordinal 2 from 5 s on (final picture)"},
+    {"B14-pause-at-end", "pause", "paused at the final picture: ordinal 2, pts 3000 (wait at least 8 s after B13; with MKV_SPIKE_AUDIO=yes too)"},
 };
 
 @interface PictureView : NSView
@@ -110,7 +121,7 @@ static void adapter_log(void *ctx, const char *line) {
     // Open once to learn the picture size, then lay out the window around it.
     if (![self openClip]) return;
 
-    NSRect content = NSMakeRect(0, 0, MAX(_w + 40, 760), _h + 40 + 250);
+    NSRect content = NSMakeRect(0, 0, MAX(_w + 40, 760), _h + 40 + 310);
     _win = [[NSWindow alloc] initWithContentRect:content
                                            styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable
                                              backing:NSBackingStoreBuffered defer:NO];
@@ -125,7 +136,7 @@ static void adapter_log(void *ctx, const char *line) {
         return e;
     }];
     NSView *root = _win.contentView;
-    _picture = [[PictureView alloc] initWithFrame:NSMakeRect(20, 250 + 20, _w, _h)];  // top-left of the content view
+    _picture = [[PictureView alloc] initWithFrame:NSMakeRect(20, 310 + 20, _w, _h)];  // top-left of the content view
     _picture.wantsLayer = YES;
     _picture.layer.magnificationFilter = kCAFilterNearest;
     _picture.layer.minificationFilter = kCAFilterNearest;
@@ -133,7 +144,7 @@ static void adapter_log(void *ctx, const char *line) {
     _picture.layer.backgroundColor = NSColor.blackColor.CGColor;
     [root addSubview:_picture];
     _status = [NSTextField wrappingLabelWithString:@""];
-    _status.frame = NSMakeRect(20, 10, content.size.width - 40, 240);
+    _status.frame = NSMakeRect(20, 10, content.size.width - 40, 300);
     _status.font = [NSFont monospacedSystemFontOfSize:12 weight:NSFontWeightRegular];
     _status.selectable = YES;
     _status.accessibilityLabel = @"spike-status";
@@ -187,6 +198,7 @@ static void adapter_log(void *ctx, const char *line) {
         else if ([cmd isEqualToString:@"release"]) mkvp_set_hold(_player, false);
         else if ([cmd isEqualToString:@"play"]) mkvp_set_pause(_player, false);
         else if ([cmd isEqualToString:@"pause"]) mkvp_set_pause(_player, true);
+        else if ([cmd isEqualToString:@"speed"]) mkvp_set_speed(_player, arg);
     }
     [self refreshStatus:YES];
 }
@@ -194,6 +206,12 @@ static void adapter_log(void *ctx, const char *line) {
 - (void)tick {
     if (!_player) return;
     mkvp_pump(_player);
+    if (mkvp_fatal(_player)) {
+        const char *f = mkvp_fatal(_player);
+        mkvp_close(_player); _player = NULL;
+        [self fatal:[NSString stringWithUTF8String:f]];
+        return;
+    }
     uint64_t seq = mkvp_present_seq(_player);
     if (seq != _shownSeq) {
         _shownSeq = seq;
@@ -204,8 +222,15 @@ static void adapter_log(void *ctx, const char *line) {
         CGDataProviderRef prov = CGDataProviderCreateWithCFData((__bridge CFDataRef)data);
         CGImageRef img = CGImageCreate(w, h, 8, 32, (size_t)w * 4, cs, kCGBitmapByteOrderDefault | kCGImageAlphaNoneSkipLast,
                                        prov, NULL, false, kCGRenderingIntentDefault);
+        // One transaction: picture of presentation #seq and the status naming presentation #seq's tag.
+        [CATransaction begin];
+        [CATransaction setDisableActions:YES];
         _picture.layer.contents = (__bridge id)img;
+        [self refreshStatus:YES];
+        [_status displayIfNeeded];
+        [CATransaction commit];
         CGImageRelease(img); CGDataProviderRelease(prov); CGColorSpaceRelease(cs);
+        return;
     }
     [self refreshStatus:NO];
 }
@@ -222,8 +247,13 @@ static void adapter_log(void *ctx, const char *line) {
     } else {
         key = [NSString stringWithFormat:@"UNRESOLVED (%s)", id_.reason];
     }
+    char fl[80];
+    mkvp_tag_flags_str(id_.tag_flags, fl, sizeof fl);
+    NSString *tag = [NSString stringWithFormat:@"frame_id=%llu %s pts=%.6f s | core %@ when drawn",
+                     (unsigned long long)id_.frame_id, fl, id_.tag_pts,
+                     id_.core_pause == 0 ? @"PLAYING" : id_.core_pause == 1 ? @"paused" : @"?"];
     NSString *barrier = mkvp_is_held(_player) ? @"HELD (render calls suppressed)" : @"released";
-    NSString *claim = [NSString stringWithFormat:@"%@|%@|%llu", key, barrier, (unsigned long long)id_.present_seq];
+    NSString *claim = [NSString stringWithFormat:@"%@|%@|%llu|%@", key, barrier, (unsigned long long)id_.present_seq, tag];
     if (!force && [claim isEqualToString:_lastClaim]) return;
     BOOL changed = ![claim isEqualToString:_lastClaim];
     _lastClaim = claim;
@@ -233,17 +263,17 @@ static void adapter_log(void *ctx, const char *line) {
     NSRect content = _win.contentView.bounds;
     CGFloat top = content.size.height - NSMaxY(pr);                 // distance from the content top edge
     NSString *text = [NSString stringWithFormat:
-        @"action: %@\nrequest: %@\nreported key: %@\nbarrier: %@\npresentation: #%llu (%@)\n"
+        @"action: %@\nrequest: %@\nreported key: %@\ndrawn-frame tag: %@\nbarrier: %@\npresentation: #%llu (%@)\n"
         @"script expects: %@\n"
         @"picture crop (window content, points, origin top-left): x=%.0f y=%.0f w=%d h=%d | backing scale %.0f -> pixels x=%.0f y=%.0f w=%.0f h=%.0f\n"
         @"clip: %@ | verified stream %d, mpv track %d, mpv auto choice matched=%d",
-        _actionId, _request, key, barrier, (unsigned long long)id_.present_seq,
-        id_.presented_new_frame ? @"new mpv frame" : @"redraw", _expect, pr.origin.x, top, _w, _h, scale,
+        _actionId, _request, key, tag, barrier, (unsigned long long)id_.present_seq,
+        id_.presented_new_frame ? @"new picture" : @"same picture", _expect, pr.origin.x, top, _w, _h, scale,
         pr.origin.x * scale, top * scale, _w * scale, _h * scale, _clip, mkvp_stream_index(_player),
         mkvp_mpv_track_id(_player), mkvp_mpv_auto_choice_matched(_player)];
     _status.stringValue = text;
-    if (changed) [self logLine:[NSString stringWithFormat:@"STATUS action=%@ key=%@ barrier=%@ present#%llu detail=%s", _actionId, key,
-                                 barrier, (unsigned long long)id_.present_seq, id_.detail]];
+    if (changed) [self logLine:[NSString stringWithFormat:@"STATUS action=%@ key=%@ tag=[%@] barrier=%@ present#%llu detail=%s", _actionId, key,
+                                 tag, barrier, (unsigned long long)id_.present_seq, id_.detail]];
 }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)app { return YES; }

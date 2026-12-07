@@ -1,36 +1,45 @@
 # Fixture A (VFR hold, B-frames): ordinals 0..29; hold at ordinal 12 (400..2400 ms); last picture ordinal 29 (2900 ms).
 # $CLIP is substituted by check.sh. Expected keys are never given here: the verifier reads the markers.
+# tag= checks the drawn-frame flags/frame_id against the previous shot (task 2.4): new-id, same, redraw-new.
 open $CLIP
+# Before the first picture: the adapter's pre-load render drew only the background.
+shot A00-before-first-frame expect=no-picture
 settle
-shot A01-first-picture
+shot A01-first-picture tag=new-id
 seek 400
 settle
-shot A02-held-entry
+shot A02-held-entry tag=new-id
+# The same source picture decoded again by a new seek gets a new frame_id; the key stays ordinal 12.
+seek 400
+settle
+shot A02b-same-picture-new-seek tag=new-id
 seek 2399
 settle
-shot A03-seek-inside-hold
+shot A03-seek-inside-hold tag=new-id
 step +1
 settle
-shot A04-adjacent-after-hold
+shot A04-adjacent-after-hold tag=new-id
 step -1
 settle
-shot A05-step-back
+shot A05-step-back tag=new-id
 step -1
 settle
-shot A06-adjacent-before-hold
+shot A06-adjacent-before-hold tag=new-id
 redraw
 settle
-shot A07-redraw
-# Barrier A -> B: A (ordinal 11) stays on the surface while B (ordinal 13) is requested, decoded and queued.
+shot A07-redraw tag=same
+# Barrier A -> B: A (ordinal 12) stays on the surface while B (ordinal 13) is requested, decoded and queued.
 hold
 seek 2400
 sleep 150
 shot A08-hold-A-to-B-150ms control=naive-differs
 sleep 500
 shot A09-hold-A-to-B-650ms control=naive-differs
+# The held frame waited > 200 ms: mpv promoted it without a render call (dropped presentation). The forced
+# redraw on release draws it for the first time: REDRAW with a NEW frame_id, vo drop counter up.
 release
 settle
-shot A10-release-B
+shot A10-release-B tag=redraw-new
 # Barrier B -> A.
 hold
 seek 400
@@ -38,7 +47,7 @@ sleep 500
 shot A11-hold-B-to-A control=naive-differs
 release
 settle
-shot A12-release-A
+shot A12-release-A tag=redraw-new
 # A hold much longer than the VO's 200 ms flip_page wait (dropped presentation inside mpv).
 hold
 seek 0
@@ -46,11 +55,11 @@ sleep 1500
 shot A13-long-hold control=naive-differs
 release
 settle
-shot A14-after-long-hold
+shot A14-after-long-hold tag=redraw-new
 # Final delayed picture and a step past the end.
 seek 2900
 settle
-shot A15-final-delayed-picture
+shot A15-final-delayed-picture tag=new-id
 step +1
 settle
 shot A16-step-past-end
@@ -76,12 +85,12 @@ pump 30
 seek 33
 settle
 shot A19-rapid-reversals
-# Play, then pause. While playing the adapter must refuse; after pause it must settle on the picture shown.
+# Play, then pause. While playing the key comes from the tag of each presentation.
 seek 0
 settle
 play
 pump 700
-shot A20-playing expect=unresolved
+shot A20-playing
 pause
 settle
 shot A21-paused-after-play

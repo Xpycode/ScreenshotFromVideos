@@ -1,4 +1,4 @@
-// libmpv player adapter for the direct-MKV spike (task 2.1). See mkv_player.h and README.md.
+// libmpv player adapter for the direct-MKV spike (tasks 2.1, 2.4). See mkv_player.h and README.md.
 //
 // Threading: every function here is called from ONE thread (the "pump thread"). mpv's own core, demux,
 // decoder and VO threads are internal. The render API (mpv_render_context_*) is only touched from the
@@ -25,6 +25,12 @@
 #include <mpv/render.h>
 #include <mpv/render_gl.h>
 
+// Task 2.4 needs the task 2.3 libmpv patch. Building against an unpatched header is a compile error, not a
+// silent fallback to inference; an unpatched *library* at run time is caught by the FILLED check below.
+#ifndef MPV_RENDER_HAS_DRAWN_FRAME_INFO
+#error "mpv/render.h lacks MPV_RENDER_PARAM_DRAWN_FRAME_INFO: build against the task 2.3 patched libmpv (DEPS_RUN)"
+#endif
+
 // ------------------------------------------------------------------------------------------------
 typedef struct {
     int pause, seeking, core_idle;  // -1 unknown
@@ -42,6 +48,8 @@ typedef struct {
     uint64_t update_after;  // update() flags right after the render
     uint64_t mpv_time_us;
     char why[200];          // result of the identity rule at the time of presentation
+    int render_rc;
+    mpv_render_drawn_frame_info tag;  // filled by mpv_render_context_render() for the frame it drew
     bool resolved;
     int64_t ordinal;        // when resolved
     int64_t restarts_at;    // PLAYBACK_RESTART count at the time
@@ -83,8 +91,10 @@ struct MKVPlayer {
     int64_t ev_restart, ev_seek, ev_reconfig, ev_endfile, ev_loaded;
     int64_t seeks_issued;   // frame-producing commands issued (seek / step)
     bool eof;
+    char fatal[300];        // set when a render call returned without the drawn-frame tag
 };
 
+static int do_render(MKVPlayer *p, uint64_t update_flags);
 static void logf_(MKVPlayer *p, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 static void logf_(MKVPlayer *p, const char *fmt, ...) {
     if (!p->log) return;
@@ -355,6 +365,17 @@ MKVPlayer *mkvp_open(const char *path, int64_t generation, MKVLogFn log, void *l
     rc = mpv_render_context_create(&p->rc, p->mpv, rp);
     if (rc < 0) { seterr(err, errlen, "mpv_render_context_create: %s", mpv_error_string(rc)); mkvp_close(p); return NULL; }
 
+    // Prove the loaded library fills the drawn-frame tag before any picture exists: this first presentation
+    // must come back FILLED with "no picture" (background only). An unpatched libmpv fails here.
+    do_render(p, 0);
+    if (p->fatal[0]) { seterr(err, errlen, "%s", p->fatal); mkvp_close(p); return NULL; }
+    if (p->last.render_rc < 0 || (p->last.tag.flags & MPV_RENDER_DRAWN_FRAME_PICTURE)) {
+        seterr(err, errlen, "drawn-frame self-check before load: rc=%d flags=%llx (expected FILLED, no picture)",
+               p->last.render_rc, (unsigned long long)p->last.tag.flags);
+        mkvp_close(p); return NULL;
+    }
+    logf_(p, "drawn-frame tag self-check: FILLED, no picture before load (presentation #%llu)", (unsigned long long)p->present_seq);
+
     const char *cmd[] = {"loadfile", path, "replace", NULL};
     rc = mpv_command(p->mpv, cmd);
     if (rc < 0) { seterr(err, errlen, "loadfile: %s", mpv_error_string(rc)); mkvp_close(p); return NULL; }
@@ -456,6 +477,11 @@ int mkvp_step(MKVPlayer *p, int direction) {
     logf_(p, "command %s -> %s", cmd[0], mpv_error_string(rc));
     return rc;
 }
+int mkvp_set_speed(MKVPlayer *p, double speed) {
+    int rc = mpv_set_property(p->mpv, "speed", MPV_FORMAT_DOUBLE, &speed);
+    logf_(p, "set speed=%.3f -> %s", speed, mpv_error_string(rc));
+    return rc;
+}
 // Releasing always schedules one redraw: if the hold outlasted the VO's 200 ms wait in flip_page, mpv has
 // silently promoted the pending frame to its current frame without an UPDATE_FRAME flag (vo_libmpv.c
 // flip_page "Cleanup after the API user is not reacting"), so only a redraw shows it.
@@ -467,21 +493,28 @@ void mkvp_set_hold(MKVPlayer *p, bool hold) {
 bool mkvp_is_held(const MKVPlayer *p) { return p->hold; }
 
 // ---- identity rule -----------------------------------------------------------------------------------
-// Decide, at the moment of presentation, whether the surface picture can be tied to a source picture.
+// The key of a presentation is taken from the drawn-frame tag that mpv_render_context_render() filled for
+// that very call (task 2.3 patch: copied under ctx->lock from the vo_frame the call then hands to the
+// renderer). Core state (pause, seeking, time-pos) is NOT consulted; it is only logged.
 static void decide(MKVPlayer *p, Present *r) {
     r->resolved = false; r->ordinal = -1;
-    const Snap *b = &r->before, *a = &r->after;
-    if (b->pause != 1 || a->pause != 1) { snprintf(r->why, sizeof r->why, "not paused at presentation: the core runs ahead of the render thread"); return; }
-    if (b->seeking != 0 || a->seeking != 0) { snprintf(r->why, sizeof r->why, "seek in progress at presentation"); return; }
-    if (isnan(b->time_pos) || isnan(a->time_pos)) { snprintf(r->why, sizeof r->why, "mpv has no time-pos"); return; }
-    if (b->time_pos != a->time_pos) { snprintf(r->why, sizeof r->why, "mpv time-pos moved during the render call"); return; }
-    if (r->update_after & MPV_RENDER_UPDATE_FRAME) { snprintf(r->why, sizeof r->why, "a newer frame was already pending after the render call"); return; }
+    const mpv_render_drawn_frame_info *t = &r->tag;
+    if (!(t->flags & MPV_RENDER_DRAWN_FRAME_PICTURE)) { snprintf(r->why, sizeof r->why, "no picture: the render call drew only the background"); return; }
+    if (!(t->flags & MPV_RENDER_DRAWN_FRAME_PTS)) { snprintf(r->why, sizeof r->why, "drawn picture has no timestamp (frame_id %llu)", (unsigned long long)t->frame_id); return; }
     int tie = 0;
-    int64_t ord = ordinal_for_time(p, a->time_pos + p->clip_origin_s, &tie);
-    if (ord < 0) { snprintf(r->why, sizeof r->why, "time-pos %.6f is not a packet PTS of the verified stream", a->time_pos); return; }
-    if (tie) { snprintf(r->why, sizeof r->why, "equal-PTS pictures cannot be told apart by time"); return; }
+    // Tag pts is on the player timeline; with rebase-start-time=no that is the container timeline.
+    int64_t ord = ordinal_for_time(p, t->pts, &tie);
+    if (ord < 0) { snprintf(r->why, sizeof r->why, "drawn pts %.6f is not a packet PTS of the verified stream", t->pts); return; }
+    if (tie) { snprintf(r->why, sizeof r->why, "equal-PTS tie: pictures with pts %lld cannot be told apart", (long long)p->pts_sorted[ord]); return; }
     r->resolved = true; r->ordinal = ord;
-    snprintf(r->why, sizeof r->why, "settled");
+    snprintf(r->why, sizeof r->why, "drawn-frame tag");
+}
+
+void mkvp_tag_flags_str(uint64_t f, char *out, size_t n) {
+    snprintf(out, n, "%s%s%s%s%s%s", f & MPV_RENDER_DRAWN_FRAME_FILLED ? "FILLED" : "NOT-FILLED",
+             f & MPV_RENDER_DRAWN_FRAME_PICTURE ? "|PICTURE" : "", f & MPV_RENDER_DRAWN_FRAME_PTS ? "|PTS" : "",
+             f & MPV_RENDER_DRAWN_FRAME_REDRAW ? "|REDRAW" : "", f & MPV_RENDER_DRAWN_FRAME_SAME_PICTURE ? "|SAME" : "",
+             f & MPV_RENDER_DRAWN_FRAME_SKIPPED ? "|SKIPPED" : "");
 }
 
 // ---- rendering ---------------------------------------------------------------------------------------
@@ -499,13 +532,16 @@ static int do_render(MKVPlayer *p, uint64_t update_flags) {
     mpv_opengl_fbo fbo = {.fbo = (int)p->fbo, .w = p->width, .h = p->height, .internal_format = 0};
     int flip = 0;   // with an FBO target mpv's non-flipped output reads back top-down through glReadPixels here
     int block = 1;
+    mpv_render_drawn_frame_info tag;
+    memset(&tag, 0, sizeof tag);   // an unpatched libmpv ignores the parameter: FILLED then stays 0
     mpv_render_param params[] = {
         {MPV_RENDER_PARAM_OPENGL_FBO, &fbo},
         {MPV_RENDER_PARAM_FLIP_Y, &flip},
         {MPV_RENDER_PARAM_BLOCK_FOR_TARGET_TIME, &block},
+        {MPV_RENDER_PARAM_DRAWN_FRAME_INFO, &tag},
         {MPV_RENDER_PARAM_INVALID, NULL}};
     int rc = mpv_render_context_render(p->rc, params);
-    if (rc < 0) { logf_(p, "render failed: %s", mpv_error_string(rc)); return 0; }
+    // The surface is this call's output: read it back before anything else can render.
     glBindFramebuffer(GL_FRAMEBUFFER, p->fbo);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glReadPixels(0, 0, p->width, p->height, GL_RGBA, GL_UNSIGNED_BYTE, p->tmp);
@@ -516,13 +552,26 @@ static int do_render(MKVPlayer *p, uint64_t update_flags) {
     r.update_after = mpv_render_context_update(p->rc);
     snap_take(p, &r.after);
     r.seq = ++p->present_seq;
-    decide(p, &r);
+    r.render_rc = rc;
+    r.tag = tag;
+    if (rc < 0) {
+        snprintf(r.why, sizeof r.why, "render call failed: %s", mpv_error_string(rc));
+    } else if (!(tag.flags & MPV_RENDER_DRAWN_FRAME_FILLED)) {
+        snprintf(p->fatal, sizeof p->fatal,
+                 "loaded libmpv did not fill MPV_RENDER_PARAM_DRAWN_FRAME_INFO (FILLED unset): not the task 2.3 patched library");
+        snprintf(r.why, sizeof r.why, "FATAL: %s", p->fatal);
+    } else {
+        decide(p, &r);
+    }
     p->last = r; p->have_last = true;
-    char b[200], a[200];
+    char b[200], a[200], fl[80];
     snap_str(&r.before, b, sizeof b); snap_str(&r.after, a, sizeof a);
-    logf_(p, "present #%llu new=%d info(flags=%llx target=%lld) update_after=%llx | before: %s | after: %s | %s ord=%lld",
-          (unsigned long long)r.seq, r.consumed_new, (unsigned long long)r.info_flags, (long long)r.info_target,
-          (unsigned long long)r.update_after, b, a, r.resolved ? "RESOLVED" : r.why, (long long)r.ordinal);
+    mkvp_tag_flags_str(tag.flags, fl, sizeof fl);
+    logf_(p, "present #%llu tag(frame_id=%llu flags=%s pts=%.6f) same_picture=%d new=%d info(flags=%llx target=%lld) update_after=%llx | before: %s | after: %s | %s ord=%lld",
+          (unsigned long long)r.seq, (unsigned long long)tag.frame_id, fl, tag.pts,
+          (tag.flags & MPV_RENDER_DRAWN_FRAME_SAME_PICTURE) ? 1 : 0, r.consumed_new, (unsigned long long)r.info_flags,
+          (long long)r.info_target, (unsigned long long)r.update_after, b, a, r.resolved ? "RESOLVED" : r.why,
+          (long long)r.ordinal);
     return 1;
 }
 
@@ -537,6 +586,7 @@ int mkvp_pump(MKVPlayer *p) {
 }
 
 int mkvp_request_redraw(MKVPlayer *p) { p->redraw_requested = true; return 0; }
+const char *mkvp_fatal(const MKVPlayer *p) { return p->fatal[0] ? p->fatal : NULL; }
 void mkvp_set_redraw_always(MKVPlayer *p, bool on) { p->redraw_always = on; logf_(p, "render-every-pump %s", on ? "on" : "off"); }
 
 static int64_t now_ms(void) {
@@ -581,12 +631,20 @@ void mkvp_identify(MKVPlayer *p, MKVIdentity *out) {
     if (!p->have_last) { snprintf(out->reason, sizeof out->reason, "nothing presented yet"); return; }
     const Present *r = &p->last;
     out->present_seq = r->seq;
-    out->presented_new_frame = r->consumed_new;
     char b[200], a[200];
     snap_str(&r->before, b, sizeof b); snap_str(&r->after, a, sizeof a);
-    snprintf(out->detail, sizeof out->detail, "new=%d info=%llx upd_after=%llx restarts=%lld issued=%lld [%s | %s]", r->consumed_new,
+    char fl[80];
+    mkvp_tag_flags_str(r->tag.flags, fl, sizeof fl);
+    snprintf(out->detail, sizeof out->detail, "tag(frame_id=%llu %s pts=%.6f) new=%d info=%llx upd_after=%llx restarts=%lld issued=%lld [%s | %s]",
+             (unsigned long long)r->tag.frame_id, fl, r->tag.pts, r->consumed_new,
              (unsigned long long)r->info_flags, (unsigned long long)r->update_after, (long long)r->restarts_at,
              (long long)r->seeks_issued_at, b, a);
+    out->tag_flags = r->tag.flags;
+    out->frame_id = r->tag.frame_id;
+    out->tag_pts = r->tag.pts;
+    out->core_pause = r->after.pause;
+    out->vo_drops = r->after.drops;
+    out->presented_new_frame = (r->tag.flags & MPV_RENDER_DRAWN_FRAME_PICTURE) && !(r->tag.flags & MPV_RENDER_DRAWN_FRAME_SAME_PICTURE);
     if (!r->resolved) { snprintf(out->reason, sizeof out->reason, "%s", r->why); return; }
     out->resolved = true;
     fill_key(p, r->ordinal, &out->key);
