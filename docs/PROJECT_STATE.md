@@ -13,14 +13,14 @@ macOS app that extracts still frames from a video as PNGs — every Nth frame or
 - **Phase** — direct MKV feasibility experiment complete; awaiting the user's decision on production planning. <!-- Phase changed: 2026-12-07 -->
 - **Execution** — no active plan. The [direct MKV experiment](sessions/_archive/2026-12-07_DIRECT_MKV_EXPERIMENT_PLAN.md) passed all 7 tasks on December 7 with route (a), a small libmpv patch. Copy and Save provably use the picture on screen, even with a seek pending. **Awaiting:** the user's decision on production planning. Open gates: x86_64 runtime load, the licence review of the modified libmpv, and a real equal-PTS fixture. The [feature spec](../specs/direct-mkv-support.md) holds the release criteria.
 - **Release verification** — the user passed Interval and Manual exports in the app copied from the notarized 1.1 (1100) disk image. Counts from the installed v1.0 app remain unverified in the [historical checklist](../TASKS.md#v10-release-closeout).
-- **Current handoff** — [December 7, after MKV Wave 2](sessions/2026-12-07.md#resume).
+- **Current handoff** — [December 7, experiment complete](sessions/2026-12-07.md#resume).
 
 ## Recent
+- **2026-12-07** — Finished the MKV experiment: a small libmpv patch lets the player prove which frame is on screen, and Copy and Save write exactly that frame. All 7 tasks passed.
 - **2026-12-07** — MKV Wave 2: the exact FFmpeg frame reader works; libmpv can't prove which frame is on screen, so the experiment needs a route choice.
 - **2026-12-06** — Started the MKV experiment: numbered test MKVs and a signed libmpv + FFmpeg library set both pass on Apple silicon. Intel runtime and the licence review remain open.
 - **2026-12-06** — Merged the leftover 1.0.1 fixes into main and pushed; tidied old branches and test builds. A fresh test build is open for informal checks.
 - **2026-12-05** — The MKV plan defines how to check which picture gets copied and exported while a seek is pending.
-- **2026-12-05** — The user accepted the Appearance slider after reviewing dark and pale grey settings. Earlier helper tests verified dragging with the menu open and restoring the saved shade on launch.
 
 ## Backlog (none blocking)
 - **Perf tuning ideas:** raise default zoom 1.0 → ~3 for a friendlier first view; re-tune prefetch pads for the grid layout; tune the 256 in-flight decode cap per hardware.
