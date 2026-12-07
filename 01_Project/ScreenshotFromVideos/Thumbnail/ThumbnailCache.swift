@@ -10,8 +10,23 @@ import Foundation
 import CoreGraphics
 
 struct ThumbKey: Hashable {
-    let timeMillis: Int64
+    /// Which picture: native cells keep their millisecond time; exact-frame cells use the frame key.
+    enum Picture: Hashable {
+        case millis(Int64)
+        case frame(MediaFrame)
+    }
+    let picture: Picture
     let widthBucket: Int
+
+    init(timeMillis: Int64, widthBucket: Int) {
+        picture = .millis(timeMillis)
+        self.widthBucket = widthBucket
+    }
+
+    init(frame: MediaFrame, widthBucket: Int) {
+        picture = .frame(frame)
+        self.widthBucket = widthBucket
+    }
 }
 
 private final class WrappedKey: NSObject {

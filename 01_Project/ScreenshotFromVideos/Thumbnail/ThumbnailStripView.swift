@@ -9,20 +9,17 @@
 //
 
 import SwiftUI
-import AVFoundation
 import CoreMedia
 import AppKit
-import Combine
 
 struct ThumbnailStripView: View {
     @Environment(\.workspaceTheme) private var theme
 
     let model: StripModel
-    let player: AVPlayer?
+    let playback: (any PlaybackController)?
     let vm: ExtractionViewModel
 
     @State private var activeIndex: Int = -1
-    private var seekCoalescer: SeekCoalescer { vm.seekCoalescer }
     @State private var visibleRows: ClosedRange<Int> = 0...0
     @State private var scrollViewport = ThumbnailViewport(size: .zero, offsetY: 0)
     @State private var viewportSize: CGSize = .zero
@@ -52,7 +49,7 @@ struct ThumbnailStripView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            StripTransportBar(model: model, player: player,
+            StripTransportBar(model: model, playback: playback,
                               frameIndex: vm.tab == .ranges ? vm.sourceFrameIndex : nil,
                               togglePlayPause: togglePlayPause, stripFocused: $stripFocused)
             grid
@@ -61,11 +58,11 @@ struct ThumbnailStripView: View {
     }
 
     private func togglePlayPause() {
-        guard let player else { return }
-        if player.timeControlStatus == .playing {
-            player.pause()
+        guard let playback else { return }
+        if playback.rate != 0 {
+            playback.pause()
         } else {
-            player.play()
+            playback.play()
         }
         stripFocused = true
     }
@@ -80,8 +77,8 @@ struct ThumbnailStripView: View {
     /// so if the item can't play (fast-)reverse we beep and hold the current
     /// rate rather than stall the player silently at rate 0.
     private func shuttle(forward: Bool) {
-        guard let player else { return }
-        let r = player.rate
+        guard let playback else { return }
+        let r = playback.rate
         let next: Float
         if forward {
             next = r <= 0 ? 1 : (Self.shuttleLadder.first { $0 > r } ?? Self.shuttleLadder.last!)
@@ -91,13 +88,8 @@ struct ThumbnailStripView: View {
             let mag = -r
             next = -(Self.shuttleLadder.first { $0 > mag } ?? Self.shuttleLadder.last!)
         }
-        let item = player.currentItem
-        if next > 1, item?.canPlayFastForward != true { NSSound.beep(); return }
-        if next < 0 {
-            let ok = next < -1 ? (item?.canPlayFastReverse == true) : (item?.canPlayReverse == true)
-            if !ok { NSSound.beep(); return }
-        }
-        player.rate = next
+        // The controller refuses rates the item cannot play (fast-forward, (fast-)reverse).
+        if !playback.setRate(next) { NSSound.beep(); return }
         stripFocused = true
     }
 
@@ -105,10 +97,10 @@ struct ThumbnailStripView: View {
     /// clamped to the clip. The seek detector in observePlayerTime() then
     /// recenters the strip on the landing spot (debounced).
     private func jump(by seconds: Double) {
-        guard let player else { return }
-        let cur = CMTimeGetSeconds(seekCoalescer.pendingTarget(on: player) ?? player.currentTime())
+        guard let playback else { return }
+        let cur = CMTimeGetSeconds(playback.pendingSeekTime ?? playback.currentTime)
         let target = max(0, min(model.duration, cur + seconds))
-        seekCoalescer.request(CMTime(seconds: target, preferredTimescale: 600), on: player)
+        playback.seek(to: CMTime(seconds: target, preferredTimescale: 600))
         stripFocused = true
     }
 
@@ -133,19 +125,23 @@ struct ThumbnailStripView: View {
                     ForEach(allTimes.indices, id: \.self) { idx in
                         let time = allTimes[idx]
                         ThumbnailCellView(
-                            time: time,
+                            request: model.thumbnailRequest(for: time),
                             widthBucket: model.widthBucket,
                             displaySize: CGSize(width: cellW, height: cellH),
                             cache: model.cache,
                             cacheVersion: model.cacheVersion,
                             playerIdentity: playerIdentity,
                             captureOwnerIdentity: ObjectIdentifier(vm),
-                            onTap: { tappedTime in
-                                if let player { seekCoalescer.request(tappedTime, on: player) }
+                            onTap: { tapped in
+                                if let frame = tapped.frame {
+                                    playback?.seek(to: frame)
+                                } else {
+                                    playback?.seek(to: tapped.time)
+                                }
                                 stripFocused = true
                             },
-                            onCmdTap: { tappedTime in
-                                vm.captureFrame(at: tappedTime)
+                            onCmdTap: { tapped in
+                                vm.captureFrame(at: tapped.time)
                             },
                             manualPinned: isPinned(at: time),
                             rangeHighlighted: highlighted.contains(idx)
@@ -320,7 +316,7 @@ struct ThumbnailStripView: View {
             guard !press.modifiers.contains(.command),
                   !press.modifiers.contains(.option),
                   !press.modifiers.contains(.control) else { return .ignored }
-            player?.pause()
+            playback?.pause()
             stripFocused = true
             return .handled
         }
@@ -358,7 +354,7 @@ struct ThumbnailStripView: View {
         }
         .onChange(of: model.density) { _, _ in
             refreshViewport(scrollViewport)
-            updateActiveIndex(at: player?.currentTime() ?? .zero)
+            updateActiveIndex(at: playback?.currentTime ?? .zero)
         }
         .onChange(of: model.thumbWidth) { _, _ in
             refreshViewport(scrollViewport)
@@ -456,8 +452,8 @@ struct ThumbnailStripView: View {
     private func navigate(by offset: Int) {
         guard offset != 0 else { return }
         let current: Int
-        if let player {
-            let time = seekCoalescer.pendingTarget(on: player) ?? player.currentTime()
+        if let playback {
+            let time = playback.pendingSeekTime ?? playback.currentTime
             current = model.activeThumbnail(at: time) ?? max(0, activeIndex)
         } else {
             current = max(0, activeIndex)
@@ -475,7 +471,7 @@ struct ThumbnailStripView: View {
         let count = allTimes.count
         guard count > 0 else { return }
         let target = max(0, min(count - 1, index))
-        if let player { seekCoalescer.request(allTimes[target], on: player) }
+        playback?.seek(to: allTimes[target])
         seekScrollTarget = target
     }
 
@@ -518,16 +514,22 @@ struct ThumbnailStripView: View {
     // MARK: - Player time observation
 
     private var playerIdentity: ObjectIdentifier? {
-        player.map { ObjectIdentifier($0) }
+        playback.map { ObjectIdentifier($0) }
     }
 
     private func observePlayerTime() async {
-        guard let player else { activeIndex = -1; return }
-        var previousTime = player.currentTime()
-        let lifetime = TimeObservationLifetime()
+        guard let playback else { activeIndex = -1; return }
+        var previousTime = playback.currentTime
         updateActiveIndex(at: previousTime)
-        let update: @MainActor (CMTime) -> Void = { time in
-            guard lifetime.isActive else { return }
+        defer {
+            seekScrollWork?.cancel()
+            seekScrollWork = nil
+            followScrollWork?.cancel()
+            followScrollWork = nil
+        }
+        // The controller's 30 Hz clock, which also reports time jumps and play/pause changes.
+        for await event in playback.events() {
+            guard case .time(let time) = event else { continue }
             let delta = abs(CMTimeGetSeconds(time) - CMTimeGetSeconds(previousTime))
             previousTime = time
             updateActiveIndex(at: time)
@@ -548,20 +550,6 @@ struct ThumbnailStripView: View {
                 }
             }
         }
-        let token = player.addPeriodicTimeObserver(
-            forInterval: CMTime(value: 1, timescale: 30), queue: .main
-        ) { @Sendable time in
-            MainActor.assumeIsolated { update(time) }
-        }
-        defer {
-            lifetime.isActive = false
-            player.removeTimeObserver(token)
-            seekScrollWork?.cancel()
-            seekScrollWork = nil
-            followScrollWork?.cancel()
-            followScrollWork = nil
-        }
-        await waitForStripTaskCancellation()
     }
 }
 
@@ -569,12 +557,6 @@ struct ThumbnailStripView: View {
 private func waitForStripTaskCancellation() async {
     let lifetime = AsyncStream<Void> { _ in }
     for await _ in lifetime {}
-}
-
-/// Shared only on the main actor; queued observer callbacks become inert on teardown.
-@MainActor
-private final class TimeObservationLifetime {
-    var isActive = true
 }
 
 /// Identify the layout that produced a reduced measurement so a pending
@@ -608,7 +590,7 @@ private struct StripTransportBar: View {
     @Environment(\.workspaceTheme) private var theme
 
     let model: StripModel
-    let player: AVPlayer?
+    let playback: (any PlaybackController)?
     let frameIndex: SourceFrameIndex?
     let togglePlayPause: () -> Void
     let stripFocused: FocusState<Bool>.Binding
@@ -663,10 +645,7 @@ private struct StripTransportBar: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .background(theme.secondaryBackground)
-        .task(id: playerIdentity) { await observePlayerTime() }
-        .onReceive(playbackStatusPublisher) { status in
-            isPlaying = status == .playing
-        }
+        .task(id: playerIdentity) { await observePlayback() }
     }
 
     private var timecodeString: String {
@@ -698,36 +677,24 @@ private struct StripTransportBar: View {
     }
 
     private var playerIdentity: ObjectIdentifier? {
-        player.map { ObjectIdentifier($0) }
+        playback.map { ObjectIdentifier($0) }
     }
 
-    private func observePlayerTime() async {
-        guard let player else { currentTime = .zero; return }
-        currentTime = player.currentTime()
-        let lifetime = TimeObservationLifetime()
-        let update: @MainActor (CMTime) -> Void = { time in
-            guard lifetime.isActive else { return }
-            if currentTime != time { currentTime = time }
+    /// One event stream drives the readout and the play/pause icon. It starts with the current
+    /// state, and rate events also arrive when playback ends and the clock stops.
+    private func observePlayback() async {
+        guard let playback else { currentTime = .zero; isPlaying = false; return }
+        currentTime = playback.currentTime
+        isPlaying = playback.rate != 0
+        for await event in playback.events() {
+            switch event {
+            case .time(let time):
+                if currentTime != time { currentTime = time }
+            case .rate(let rate):
+                isPlaying = rate != 0
+            default:
+                break
+            }
         }
-        let token = player.addPeriodicTimeObserver(
-            forInterval: CMTime(value: 1, timescale: 30), queue: .main
-        ) { @Sendable time in
-            MainActor.assumeIsolated { update(time) }
-        }
-        defer {
-            lifetime.isActive = false
-            player.removeTimeObserver(token)
-        }
-        await waitForStripTaskCancellation()
-    }
-
-    // Keep status delivery attached to the view, without an AsyncPublisher
-    // demand gap between updates. KVO supplies the initial value and also
-    // updates the icon when playback ends and periodic time callbacks stop.
-    private var playbackStatusPublisher: AnyPublisher<AVPlayer.TimeControlStatus, Never> {
-        guard let player else { return Just(.paused).eraseToAnyPublisher() }
-        return player.publisher(for: \.timeControlStatus, options: [.initial, .new])
-            .receive(on: DispatchQueue.main)
-            .eraseToAnyPublisher()
     }
 }

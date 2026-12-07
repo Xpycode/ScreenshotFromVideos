@@ -2,7 +2,7 @@
 //  ThumbnailCellView.swift
 //  ScreenshotFromVideos
 //
-//  One cell in the thumbnail strip. Reads CGImage from ThumbnailCache by ThumbKey,
+//  One cell in the thumbnail strip. Reads CGImage from ThumbnailCache by the request's ThumbKey,
 //  falls back to a placeholder. cacheVersion forces re-eval on cache writes.
 //
 
@@ -13,15 +13,15 @@ import AppKit
 struct ThumbnailCellView: View, Equatable {
     @Environment(\.workspaceTheme) private var theme
 
-    let time: CMTime
+    let request: ThumbnailRequest
     let widthBucket: Int
     let displaySize: CGSize
     let cache: ThumbnailCache
     let cacheVersion: Int
     let playerIdentity: ObjectIdentifier?
     let captureOwnerIdentity: ObjectIdentifier
-    let onTap: (CMTime) -> Void
-    let onCmdTap: (CMTime) -> Void
+    let onTap: (ThumbnailRequest) -> Void
+    let onCmdTap: (ThumbnailRequest) -> Void
     let manualPinned: Bool
     let rangeHighlighted: Bool
 
@@ -31,7 +31,7 @@ struct ThumbnailCellView: View, Equatable {
     @State private var lastImage: CGImage?
 
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.widthBucket == rhs.widthBucket && lhs.time == rhs.time &&
+        lhs.widthBucket == rhs.widthBucket && lhs.request == rhs.request &&
         lhs.displaySize == rhs.displaySize && lhs.cache === rhs.cache &&
         lhs.cacheVersion == rhs.cacheVersion && lhs.manualPinned == rhs.manualPinned &&
         lhs.rangeHighlighted == rhs.rangeHighlighted &&
@@ -73,19 +73,15 @@ struct ThumbnailCellView: View, Equatable {
         .contentShape(Rectangle())
         .onTapGesture {
             if NSEvent.modifierFlags.contains(.command) {
-                onCmdTap(time)
+                onCmdTap(request)
             } else {
-                onTap(time)
+                onTap(request)
             }
         }
     }
 
-    private var timeMillis: Int64 {
-        Int64((CMTimeGetSeconds(time) * 1000).rounded())
-    }
-
     private var exactKey: ThumbKey {
-        ThumbKey(timeMillis: timeMillis, widthBucket: widthBucket)
+        request.key(widthBucket: widthBucket)
     }
 
     private var cellIdentity: ThumbKey { exactKey }
@@ -95,7 +91,7 @@ struct ThumbnailCellView: View, Equatable {
         // Same time at other buckets — SwiftUI's scaledToFill handles the resize.
         // Wider first: scaling down is visually free.
         for bucket in [240, 120, 60] where bucket != widthBucket {
-            if let img = cache.image(for: ThumbKey(timeMillis: timeMillis, widthBucket: bucket)) {
+            if let img = cache.image(for: request.key(widthBucket: bucket)) {
                 return img
             }
         }

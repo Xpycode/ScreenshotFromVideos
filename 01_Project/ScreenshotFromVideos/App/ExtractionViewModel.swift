@@ -48,10 +48,11 @@ final class ExtractionViewModel {
 
     // MARK: Source (per-clip, not persisted)
     var sourceURL: URL?
-    var player: AVPlayer?
+    /// The loaded clip's player (created by `load`, closed by `clear`). Transport, seeks and
+    /// the strip go through it; Copy and Q read its `presentedFrame`.
+    private(set) var playback: (any PlaybackController)?
     var metadata: VideoMetadata?
     private(set) var clipGeneration = UUID()
-    let seekCoalescer = SeekCoalescer()
 
     @ObservationIgnored private var loadJob: Task<VideoMetadata, Error>?
     @ObservationIgnored private var indexJob: Task<Void, Never>?
@@ -252,7 +253,8 @@ final class ExtractionViewModel {
             try Task.checkCancellation()
             sourceURL = url
             metadata = meta
-            player = AVPlayer(url: url)
+            playback = AVPlaybackController(url: url, generation: generation,
+                                            duration: CMTime(seconds: meta.duration, preferredTimescale: 600_000_000))
             statusMessage = ""
             prepareRangeIndex()
         } catch {
@@ -287,8 +289,8 @@ final class ExtractionViewModel {
         rangeNavigation = nil
         clipboardJob?.cancel()
         clipboardJob = nil
-        seekCoalescer.reset()
-        player?.pause()
+        // Drops queued seeks and pauses, as before; the closed player publishes nothing more.
+        playback?.close()
         sourceFrameIndex = nil
         draftFirst = nil
         markedRanges = []
@@ -298,7 +300,7 @@ final class ExtractionViewModel {
         lastExportedURLs = []
         lastGroupedFolder = nil
         sourceURL = nil
-        player = nil
+        playback = nil
         metadata = nil
         manualTimes = []
         progress = nil
@@ -399,10 +401,10 @@ final class ExtractionViewModel {
     }
 
     func showSelectedRange() {
-        guard tab == .ranges, let player, let first = endpointFrame(.first),
+        guard tab == .ranges, let playback, let first = endpointFrame(.first),
               selectedRangeIDs.count == 1 else { return }
-        player.pause()
-        seekCoalescer.request(first.presentationTime, on: player)
+        playback.pause()
+        playback.seek(to: first.presentationTime)
         rangeNavigation = RangeNavigation(time: first.presentationTime)
     }
 
@@ -421,8 +423,8 @@ final class ExtractionViewModel {
     }
 
     func markEndpoint(_ endpoint: RangeEndpoint) {
-        guard tab == .ranges, let player, let index = sourceFrameIndex else { return }
-        let playhead = seekCoalescer.pendingTarget(on: player) ?? player.currentTime()
+        guard tab == .ranges, let playback, let index = sourceFrameIndex else { return }
+        let playhead = playback.pendingSeekTime ?? playback.currentTime
         guard let frame = index.frame(at: playhead) else {
             rangeMessage = "There is no source frame at the playhead."
             return
@@ -473,7 +475,7 @@ final class ExtractionViewModel {
 
     func setEndpoint(_ endpoint: RangeEndpoint, to ordinal: Int) {
         guard tab == .ranges, let limits = endpointLimits(endpoint),
-              let player, let index = sourceFrameIndex else { return }
+              let playback, let index = sourceFrameIndex else { return }
         let target = min(max(ordinal, limits.lowerBound), limits.upperBound)
         guard target != endpointFrame(endpoint)?.ordinal else { return }
         if draftFirst != nil {
@@ -483,8 +485,8 @@ final class ExtractionViewModel {
             markedRanges[selected].bounds = endpoint == .first ? target...bounds.upperBound : bounds.lowerBound...target
         }
         rangeMessage = nil
-        player.pause()
-        seekCoalescer.request(index.frames[target].presentationTime, on: player)
+        playback.pause()
+        playback.seek(to: index.frames[target].presentationTime)
     }
 
     /// Check the timestamp returned by AVFoundation so a neighboring frame is never labeled as this endpoint.
@@ -501,9 +503,10 @@ final class ExtractionViewModel {
 
     // MARK: - Manual capture
 
+    /// Q: queues the presented picture. Native keys carry the player clock exactly as before.
     func captureCurrentFrame() {
-        guard let player else { return }
-        insertManualTime(player.currentTime())
+        guard let frame = playback?.presentedFrame else { return }
+        insertManualTime(frame.presentationTime)
     }
 
     func captureFrame(at time: CMTime) {
@@ -533,14 +536,14 @@ final class ExtractionViewModel {
 
     // MARK: - Clipboard
 
-    /// Renders the current playhead frame at full resolution and puts it on the
+    /// Renders the presented frame at full resolution and puts it on the
     /// general pasteboard (⌘C). The Task inherits this @MainActor context and
     /// the generator decodes off-thread internally, so no Sendable boundary is
     /// crossed in our code. Tolerance is .zero so the copied pixels match the
     /// frame the playhead is on — same contract as the export path.
     func copyCurrentFrameToClipboard() {
-        guard let player, let url = sourceURL else { return }
-        let time = player.currentTime()
+        guard let frame = playback?.presentedFrame, let url = sourceURL else { return }
+        let time = frame.presentationTime
         let generation = clipGeneration
         clipboardJob?.cancel()
         clipboardJob = Task {

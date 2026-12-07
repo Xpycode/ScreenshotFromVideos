@@ -23,7 +23,7 @@ final class StripModel {
     private let frameDuration: CMTime?
     private let lastNominalFrame: Int?
     let cache: ThumbnailCache
-    let renderer: ThumbnailRenderer
+    let provider: any ThumbnailProvider
     var cacheVersion: Int = 0
 
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -32,7 +32,7 @@ final class StripModel {
     @ObservationIgnored private var cachedTimes: (density: Double, times: [CMTime])?
 
     init(duration: Double, nominalFPS: Float, minimumFrameDuration: CMTime? = nil,
-         lastNominalFrame: Int? = nil, cache: ThumbnailCache, renderer: ThumbnailRenderer) {
+         lastNominalFrame: Int? = nil, cache: ThumbnailCache, provider: any ThumbnailProvider) {
         self.duration = max(0, duration)
         self.nominalFPS = nominalFPS.isFinite && nominalFPS > 0 ? nominalFPS : 30
         // A constant-rate track supplies the exact rational cadence (e.g. 1001/30000).
@@ -45,7 +45,7 @@ final class StripModel {
         }
         self.lastNominalFrame = lastNominalFrame
         self.cache = cache
-        self.renderer = renderer
+        self.provider = provider
     }
 
     var density: Double {
@@ -169,6 +169,12 @@ final class StripModel {
             }
         }
         return cells
+    }
+
+    /// The cell drawn at a grid time. Native cells are time samples with millisecond cache keys;
+    /// a backend with an exact index can name the picture here instead.
+    func thumbnailRequest(for time: CMTime) -> ThumbnailRequest {
+        ThumbnailRequest(time: time)
     }
 
     func thumbnailTimes(in range: ClosedRange<Double>) -> [CMTime] {
@@ -300,23 +306,19 @@ final class StripModel {
                 catch { return }
             }
             guard !Task.isCancelled, let self else { return }
-            let missing = batchTimes.filter { time in
-                let key = ThumbKey(
-                    timeMillis: Int64((CMTimeGetSeconds(time) * 1000).rounded()),
-                    widthBucket: bucket
-                )
-                return self.cache.image(for: key) == nil
+            let missing = batchTimes.map(self.thumbnailRequest(for:)).filter { request in
+                self.cache.image(for: request.key(widthBucket: bucket)) == nil
             }
             if missing.isEmpty { return }
             // Prioritize cells closest to the visible center, then cap.
             // Off-center prefetch loses first when we have to drop.
             let prioritized = missing.sorted {
-                abs(CMTimeGetSeconds($0) - visibleCenter) < abs(CMTimeGetSeconds($1) - visibleCenter)
+                abs(CMTimeGetSeconds($0.time) - visibleCenter) < abs(CMTimeGetSeconds($1.time) - visibleCenter)
             }
             // Select the nearest window first, then decode it in timeline order.
             // Center-out alternation repeatedly seeks across GOPs; chronological
             // requests measured ~3.4x faster on the 1920-wide test clip.
-            let capped = prioritized.prefix(Self.maxInFlight).sorted { $0 < $1 }
+            let capped = prioritized.prefix(Self.maxInFlight).sorted { $0.time < $1.time }
             // nil means "nothing bumped yet", so the batch's first image lands
             // immediately instead of waiting out a throttle window.
             var lastBump: ContinuousClock.Instant?
@@ -331,12 +333,10 @@ final class StripModel {
             defer {
                 if pendingSinceBump { self.cacheVersion &+= 1 }
             }
-            for await (time, image) in self.renderer.render(times: capped, targetWidth: bucket, tolerance: tol) {
+            for await (request, image) in self.provider.thumbnails(for: capped, targetWidth: bucket,
+                                                                   tolerance: tol) {
                 if Task.isCancelled { return }
-                let key = ThumbKey(
-                    timeMillis: Int64((CMTimeGetSeconds(time) * 1000).rounded()),
-                    widthBucket: bucket
-                )
+                let key = request.key(widthBucket: bucket)
                 self.cache.store(image, for: key, cost: ThumbnailCache.cost(of: image))
                 pendingSinceBump = true
                 let now = ContinuousClock.now

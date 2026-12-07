@@ -12,7 +12,7 @@
 //  The video drop modifier lives at the ContentView level, not here, so
 //  this view is purely a presenter of the view-model.
 //
-//  Live time is read from `vm.player.currentTime()` on each TimelineView
+//  Live time is read from `vm.playback.currentTime` on each TimelineView
 //  tick — no `addPeriodicTimeObserver` token to manage, no leak risk.
 //
 
@@ -63,7 +63,7 @@ struct LeftPaneView: View {
 
     var body: some View {
         Group {
-            if vm.player == nil {
+            if vm.playback == nil {
                 emptyView
             } else {
                 loadedView
@@ -111,14 +111,14 @@ struct LeftPaneView: View {
     private var loadedView: some View {
         VStack(spacing: 0) {
             VSplitView {
-                PlayerView(player: vm.player)
+                PlayerView(controller: vm.playback)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .frame(minHeight: 120)
                     .overlay { burnInPreviewOverlay }
 
                 Group {
                     if let stripModel {
-                        ThumbnailStripView(model: stripModel, player: vm.player, vm: vm)
+                        ThumbnailStripView(model: stripModel, playback: vm.playback, vm: vm)
                             .id(ObjectIdentifier(stripModel))
                     } else {
                         theme.secondaryBackground
@@ -236,18 +236,18 @@ struct LeftPaneView: View {
     }
 
     private var currentTimeString: String {
-        guard let player = vm.player else { return "00:00:00:00" }
-        return stripModel?.playheadTimecode(at: player.currentTime()) ?? "00:00:00:00"
+        guard let playback = vm.playback else { return "00:00:00:00" }
+        return stripModel?.playheadTimecode(at: playback.currentTime) ?? "00:00:00:00"
     }
 
     // MARK: - Burn-in preview
 
     private var burnInTimestamp: String {
         guard vm.tab == .ranges else {
-            return TimestampFormatter.timecode(from: vm.player?.currentTime() ?? .zero,
+            return TimestampFormatter.timecode(from: vm.playback?.currentTime ?? .zero,
                                               fps: vm.metadata?.nominalFrameRate ?? 30)
         }
-        guard let time = vm.player?.currentTime(), let frame = vm.sourceFrameIndex?.frame(at: time) else { return "" }
+        guard let time = vm.playback?.currentTime, let frame = vm.sourceFrameIndex?.frame(at: time) else { return "" }
         return TimestampFormatter.sourceString(from: frame.presentationTime)
     }
 
@@ -320,7 +320,8 @@ struct LeftPaneView: View {
             return
         }
         let asset = AVURLAsset(url: url)
-        let renderer = ThumbnailRenderer(asset: asset)
+        // Native thumbnails; an exact-frame backend supplies its own ThumbnailProvider.
+        let provider = ThumbnailRenderer(asset: asset)
         let cache = ThumbnailCache(totalCostLimit: ThumbnailCache.tier())
         stripModel = StripModel(
             duration: meta.duration,
@@ -328,7 +329,7 @@ struct LeftPaneView: View {
             minimumFrameDuration: meta.minimumFrameDuration,
             lastNominalFrame: meta.lastNominalFrame,
             cache: cache,
-            renderer: renderer
+            provider: provider
         )
     }
 }

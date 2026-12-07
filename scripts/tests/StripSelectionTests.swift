@@ -12,7 +12,7 @@ struct StripSelectionTests {
     @MainActor static func main() async throws {
         let renderer = ThumbnailRenderer(asset: AVMutableComposition())
         let cache = ThumbnailCache(totalCostLimit: 1024)
-        let model = StripModel(duration: 28, nominalFPS: 1, cache: cache, renderer: renderer)
+        let model = StripModel(duration: 28, nominalFPS: 1, cache: cache, provider: renderer)
         check(model.allTimes.count == 28 && model.allTimes.last?.seconds == 27,
               "28 seconds at 1 fps must have cells 0 through 27")
         for (ticks, frame) in [(0, 0), (1300, 13), (2700, 27), (1590, 15),
@@ -28,7 +28,7 @@ struct StripSelectionTests {
         let step = CMTime(value: 1001, timescale: 30000)
         let total = CMTimeMultiply(step, multiplier: 240)
         let ntsc = StripModel(duration: total.seconds, nominalFPS: Float(30000.0 / 1001.0),
-                              minimumFrameDuration: step, cache: cache, renderer: renderer)
+                              minimumFrameDuration: step, cache: cache, provider: renderer)
         let nearestCoarseCell = ntsc.allTimes[1]
         check(ntsc.activeThumbnail(at: CMTimeMultiplyByRatio(nearestCoarseCell, multiplier: 3, divisor: 4)) == 1,
               "coarse zoom still selects the nearest sample")
@@ -41,7 +41,7 @@ struct StripSelectionTests {
             check(ntsc.activeThumbnail(at: start - CMTime(value: 1, timescale: 60000)) == index - 1,
                   "one tick before the boundary still displays the earlier frame")
         }
-        let partial = StripModel(duration: 3.2, nominalFPS: 1, cache: cache, renderer: renderer)
+        let partial = StripModel(duration: 3.2, nominalFPS: 1, cache: cache, provider: renderer)
         check(partial.allTimes.map(\.seconds) == [0, 1, 2, 3], "keep the final partial frame")
         check(partial.activeThumbnail(at: .invalid) == nil, "invalid player time clears the outline")
         // 61 H.264 frames at 30000/1001 fps in a movie with a 1000 Hz container clock.
@@ -50,7 +50,7 @@ struct StripSelectionTests {
         let movie = try await VideoMetadataLoader.load(URL(fileURLWithPath: CommandLine.arguments[1]))
         let padded = StripModel(duration: movie.duration, nominalFPS: movie.nominalFrameRate,
                                 minimumFrameDuration: movie.minimumFrameDuration, lastNominalFrame: movie.lastNominalFrame,
-                                cache: cache, renderer: renderer)
+                                cache: cache, provider: renderer)
         padded.zoomLevel = 12
         check(padded.thumbnailCount == 61, "the 61-frame H.264 movie produced \(padded.thumbnailCount) cells")
         let movieEnd = CMTime(seconds: movie.duration, preferredTimescale: 1000)

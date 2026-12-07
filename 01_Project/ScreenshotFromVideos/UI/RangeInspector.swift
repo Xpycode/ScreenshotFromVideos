@@ -76,7 +76,7 @@ struct RangeInspector: View {
 
     private var sceneStatus: String? {
         if vm.isIndexing { return "Indexing source frames…" }
-        if vm.player == nil { return "Open a video to detect scenes." }
+        if vm.playback == nil { return "Open a video to detect scenes." }
         if vm.isScanning, let total = vm.sourceFrameIndex?.frames.count {
             return "Detecting scenes… \(vm.scannedFrameCount.formatted()) of \(total.formatted()) frames"
         }

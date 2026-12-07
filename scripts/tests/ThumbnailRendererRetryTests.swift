@@ -124,6 +124,31 @@ final class AVAssetImageGenerator: @unchecked Sendable {
             await waitUntil { state.lock.withLock { state.cancellations > 0 } }
             precondition(state.lock.withLock { state.calls.count == plans.count && state.cancellations == 1 })
         }
-        print("PASS: renderer success, missing-only retry, omitted results, bounded failure, thrown failure, cancellation in either pass, requested identity and configuration")
+        // Provider seam: native requests come back as themselves with the unchanged millisecond
+        // keys, an exact-frame key is distinct, and ending iteration still cancels the decoder.
+        let provider: any ThumbnailProvider = ThumbnailRenderer(asset: AVMutableComposition())
+        let requests = times.map { ThumbnailRequest(time: $0) }
+        state.reset([.success])
+        var answered: [ThumbnailRequest] = []
+        for await (request, _) in provider.thumbnails(for: requests, targetWidth: 240, tolerance: tolerance) {
+            answered.append(request)
+        }
+        precondition(answered == requests)
+        precondition(answered.map { $0.key(widthBucket: 120) } ==
+                     [3333, 3367, 3400].map { ThumbKey(timeMillis: $0, widthBucket: 120) })
+        let timeBase = MediaTimeBase(numerator: 1, denominator: 30)!
+        let frame = MediaFrame(generation: UUID(), streamIndex: 0, ordinal: 100, pts: 100, timeBase: timeBase)!
+        let exact = ThumbnailRequest(time: times[0], frame: frame)
+        precondition(exact.key(widthBucket: 120) == ThumbKey(frame: frame, widthBucket: 120) &&
+                     exact.key(widthBucket: 120) != requests[0].key(widthBucket: 120))
+        state.reset([.hanging])
+        let consumer = Task {
+            for await _ in provider.thumbnails(for: requests, targetWidth: 240, tolerance: tolerance) {}
+        }
+        await waitUntil { state.lock.withLock { state.calls.count == 1 } }
+        consumer.cancel()
+        _ = await consumer.value
+        await waitUntil { state.lock.withLock { state.cancellations > 0 } }
+        print("PASS: renderer success, missing-only retry, omitted results, bounded failure, thrown failure, cancellation in either pass, requested identity and configuration, provider request keys and cancellation")
     }
 }

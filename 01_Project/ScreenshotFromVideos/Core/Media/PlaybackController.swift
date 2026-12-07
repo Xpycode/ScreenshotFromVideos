@@ -64,6 +64,11 @@ protocol PlaybackController: AnyObject {
     /// True while a seek is in flight or queued.
     var isSeeking: Bool { get }
 
+    /// The latest requested clip-clock seek target while it has not settled; nil otherwise.
+    /// Relative input (held arrows, jumps, range marks) anchors here so repeats advance before
+    /// the player lands. It is intent, never the presented picture.
+    var pendingSeekTime: CMTime? { get }
+
     /// Starts playback at rate 1.
     func play()
 
@@ -88,4 +93,9 @@ protocol PlaybackController: AnyObject {
 
     /// Stops playback, releases the surface and decoder, and finishes every event stream. Idempotent.
     func close()
+}
+
+extension PlaybackController {
+    /// Default for players that do not expose their queued target: relative input anchors on the clock.
+    var pendingSeekTime: CMTime? { nil }
 }

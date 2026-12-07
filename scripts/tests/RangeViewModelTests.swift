@@ -35,7 +35,7 @@ import Observation
         try await checkSceneWorkflow(in: folder)
         try await checkDrainingWriter(vm, url: url, time: fixture.times[12])
         vm.clear()
-        try checkExport(vm.player == nil && vm.sourceFrameIndex == nil, "Clear retained clip")
+        try checkExport(vm.playback == nil && vm.sourceFrameIndex == nil, "Clear retained clip")
     }
 
     static func waitWhile(_ description: String, _ condition: () -> Bool) async throws {
@@ -47,10 +47,10 @@ import Observation
     }
 
     static func mark(_ endpoint: RangeEndpoint, at ordinal: Int, in vm: ExtractionViewModel) throws {
-        guard let index = vm.sourceFrameIndex, index.frames.indices.contains(ordinal), let player = vm.player else {
+        guard let index = vm.sourceFrameIndex, index.frames.indices.contains(ordinal), let playback = vm.playback else {
             throw ExportCheckError(vm.indexError ?? "No indexed frame \(ordinal)")
         }
-        vm.seekCoalescer.request(index.frames[ordinal].presentationTime, on: player)
+        playback.seek(to: index.frames[ordinal].presentationTime)
         vm.markEndpoint(endpoint)
     }
 
